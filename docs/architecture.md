@@ -1,47 +1,50 @@
-# Compiler Architecture
+# Architecture
 
-`svg2lottie` is designed as a deterministic, zero-browser 5-stage compiler pipeline that transforms static or animated SVG documents into standard Lottie JSON (`.json`) or DotLottie (`.lottie`) archives.
+This guide describes the implementation present in the repository, not a proposed roadmap. The public native entry point is `svg2lottie_core::compile_svg_to_lottie(svg: &str, fps: f64) -> Result<String, CompileError>` in `crates/core/src/lib.rs`; `crates/wasm/src/lib.rs` exposes it to JavaScript as `compile(svg, fps)`. There is no CLI, browser DOM, SMIL implementation, or DotLottie packager in this alpha version.
 
-## Pipeline Overview
+## Compiler flow
 
-```text
-Raw SVG -> [1. Parser & Sanitizer] -> [2. CSS & SMIL Animation Extractor] -> [3. Path Math & Bezier Solver] -> [4. Lottie JSON Generator] -> [5. Packaging & DotLottie Bundler]
+```mermaid
+flowchart TD
+    A["SVG source text"] --> B["1. Parse and resolve styles"]
+    B --> C["2. Build scene IR and keyframe tracks"]
+    C --> D["3. Resolve timing to output frames"]
+    D --> E["4. Lower paths and properties to Lottie"]
+    E --> F["5. Serialize Lottie v5 JSON"]
 ```
 
----
+The five-stage flow is exercised by the fixture integration tests: each compiles a source SVG, then assertions inspect serialized Lottie JSON for expected layers, path/paint properties, animation keyframes and frame bounds.
 
-## Stage 1: Parser & Sanitizer
-- **Input**: Raw UTF-8 SVG string or byte stream.
-- **Implementation**: Built on `roxmltree` / `usvg` for fast, memory-safe XML/SVG DOM parsing.
-- **Responsibilities**:
-  - Resolve `<defs>`, `<use>`, CSS class selectors, and inherited presentation attributes.
-  - Normalize units (`px`, `em`, `%`, `viewBox` coordinate mapping) into a unified canvas coordinate space.
-  - Strip unsupported or unsafe elements (scripts, external entities) deterministically.
+### 1. Parse SVG and resolve styles
 
-## Stage 2: CSS & SMIL Animation Extractor
-- **Input**: Validated SVG AST + embedded `<style>` stylesheets + SMIL elements.
-- **Responsibilities**:
-  - Parse CSS `@keyframes` rules, animation timing functions (`cubic-bezier()`, `ease`, `linear`), delays, and iteration counts.
-  - Extract SMIL `<animate>`, `<animateTransform>`, and `<animateMotion>` timelines.
-  - Lower all animations into a unified **Timeline Keyframe Intermediate Representation (IR)** normalized to frames (`fps` * `duration`).
+`crates/core/src/parser/mod.rs` parses XML with `roxmltree`, checks the root `<svg>`, reads the canvas and `viewBox`, and resolves the supported embedded CSS and presentation attributes. It recognizes SVG `<g>` and `<a>` as structural groups; supported drawable primitives become `kurbo::BezPath` values. CSS selector matching is limited to tag, class, ID, child and descendant components. It skips `<defs>`, `<title>`, `<desc>`, and metadata nodes; nested SVG viewports are unsupported.
 
-## Stage 3: Path Math & Bezier Solver
-- **Input**: SVG shape primitives + Timeline Keyframe IR.
-- **Implementation**: Powered by `kurbo` / `lyon`.
-- **Responsibilities**:
-  - Convert SVG primitives (`<rect>`, `<circle>`, `<ellipse>`, `<polygon>`, `<polyline>`, `<line>`) into normalized cubic Bezier paths.
-  - Compute path morphing interpolation compatibility (subdivision & vertex alignment) for animated `d` attributes.
-  - Decompose SVG/CSS `transform` matrices into Lottie-compatible `anchor`, `position`, `scale`, `rotation`, and `skew` properties.
+`parser/transform.rs` parses supported transform functions and decomposes the affine matrix. `parser/animation.rs` parses supported CSS `@keyframes` declarations and animation settings into per-property tracks. Their accepted subsets and explicit exclusions are listed in the [support matrix](supported-matrix.md).
 
-## Stage 4: Lottie JSON Generator
-- **Input**: Normalized Lottie shapes, layers, and keyframed properties.
-- **Responsibilities**:
-  - Emit compliant Lottie schema structures (`v`, `fr`, `ip`, `op`, `w`, `h`, `layers`, `shapes`).
-  - Map stroke styles (`stroke-linecap`, `stroke-linejoin`, `stroke-dasharray`, `stroke-dashoffset` -> Lottie Trim Paths).
-  - Apply numeric precision rounding and redundant keyframe pruning to minimize JSON size.
+### 2. Build scene IR
 
-## Stage 5: Packaging & DotLottie Bundler
-- **Input**: Compiled Lottie JSON structure + metadata.
-- **Responsibilities**:
-  - Output minified or pretty-printed `.json`.
-  - Optionally package into a `.lottie` (DotLottie v1/v2) ZIP archive containing `manifest.json` and compressed animation payloads.
+`crates/core/src/ir.rs` defines `SceneIr`, `LayerIr`, paint styles, transforms and typed animation values. Scene layers preserve source preorder and parent relationships; SVG viewport mapping is held separately so it can be applied once outside authored transforms. CSS animation tracks cover only transform, opacity and stroke dash offset.
+
+### 3. Resolve timing
+
+`crates/core/src/timeline.rs` converts supported CSS time values to output-frame keyframes at the requested positive finite FPS. It projects delays, finite counts and supported infinite/alternate behavior, interpolates the supported cubic timing functions, preserves relevant jumps at boundaries and computes a finite composition span. Projection is bounded to **120,000 frames** and **20,000 generated keyframes per track**; timing that cannot be represented is returned as an error. The output is a finite Lottie composition; looping beyond it is a player concern.
+
+### 4. Lower geometry and properties
+
+`crates/core/src/geometry.rs` converts `kurbo::BezPath` contours and tangents into Lottie shape paths and computes path perimeter/bounds. `crates/core/src/lottie/properties.rs` maps static and animated Rust values to Lottie property shapes. `crates/core/src/lottie/dash.rs` emits native dash patterns or uses Trim Paths only for the recognized single-contour cases.
+
+### 5. Emit Lottie JSON
+
+`crates/core/src/lottie/mod.rs` emits a Lottie v5 JSON object with canvas size, frame range, layers, shape items, assets, and an optional viewport transform layer. Layer/group opacity is expressed on the appropriate transform; groups with opacity and children are isolated into precomposition assets. When animation-driven Trim Paths are used, the emitter separates trimmed stroke geometry from fill geometry to keep fill untrimmed. It returns compact JSON text via `serde_json`; it does not wrap that JSON in a `.lottie` archive.
+
+## Tests
+
+- `crates/core/src/parser/mod.rs` includes fixture parsing and parser unit tests.
+- `crates/core/src/timeline.rs` tests timing projection, alternate direction, negative delays, fill behavior, finite endings, common periods and limits.
+- `crates/core/src/lottie/tests.rs` tests viewport/layer ordering, group opacity precompositions, rotation, Trim Paths and dashes.
+- `crates/core/tests/integration.rs` compiles all three SVG fixtures at 60 FPS and checks spinner rotation/dash travel, ordered checkmark stroke reveals, pulse scale/opacity tracks, and typed errors for invalid FPS and malformed SVG.
+- `scripts/smoke-wasm.mjs` checks the generated WASM package, fixture JSON validity and finite values, fixture-specific keyframes, error handling, and 500-call timing samples.
+
+The WASM crate's release metadata (`crates/wasm/Cargo.toml`) passes `-O`, `--enable-bulk-memory`, and `--enable-nontrapping-float-to-int` to `wasm-opt`; the latter two feature flags are required for the optimized output emitted by this compiler. The package command writes the web target to `playground/src/pkg`.
+
+Run the native tests with `cargo test --workspace --all-features`; `cargo check --workspace --target wasm32-unknown-unknown` checks the WASM target. CI additionally performs strict Clippy, optimized `wasm-pack` packaging, npm install/build, and the deterministic Node smoke script.

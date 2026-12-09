@@ -2,11 +2,9 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
   pull_request:
-    branches:
-      - main
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -21,157 +19,68 @@ env:
 
 jobs:
   rust-check:
-    name: Rust Format, Clippy & Tests
+    name: Rust checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check Cargo workspace exists
-        id: check_cargo
-        run: |
-          if [ -f "Cargo.toml" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "Cargo.toml not initialized yet; skipping Rust checks."
-          fi
-
-      - name: Setup Rust toolchain
-        if: steps.check_cargo.outputs.exists == 'true'
+      - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
           targets: wasm32-unknown-unknown
 
       - name: Cache Cargo dependencies
-        if: steps.check_cargo.outputs.exists == 'true'
         uses: Swatinem/rust-cache@v2
 
       - name: Check formatting
-        if: steps.check_cargo.outputs.exists == 'true'
         run: cargo fmt --all --check
 
       - name: Run Clippy
-        if: steps.check_cargo.outputs.exists == 'true'
         run: cargo clippy --workspace --all-targets --all-features -- -D warnings
 
       - name: Run workspace tests
-        if: steps.check_cargo.outputs.exists == 'true'
         run: cargo test --workspace --all-features
 
-  wasm-build:
-    name: WASM Package Build
+      - name: Check WebAssembly target
+        run: cargo check --workspace --target wasm32-unknown-unknown
+
+  wasm-playground:
+    name: WASM package and playground
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Check WASM crate or Cargo workspace exists
-        id: check_wasm
-        run: |
-          if [ -d "crates/svg2lottie-wasm" ] || [ -f "Cargo.toml" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "WASM crate not initialized yet; skipping wasm-pack build."
-          fi
-
-      - name: Setup Rust toolchain
-        if: steps.check_wasm.outputs.exists == 'true'
+      - name: Set up Rust toolchain
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
 
       - name: Cache Cargo dependencies
-        if: steps.check_wasm.outputs.exists == 'true'
         uses: Swatinem/rust-cache@v2
 
       - name: Install wasm-pack
-        if: steps.check_wasm.outputs.exists == 'true'
         uses: jetli/wasm-pack-action@v0.4.0
 
-      - name: Build WASM crate
-        if: steps.check_wasm.outputs.exists == 'true'
-        run: |
-          if [ -d "crates/svg2lottie-wasm" ]; then
-            wasm-pack build crates/svg2lottie-wasm --target web --release
-          elif [ -f "Cargo.toml" ]; then
-            wasm-pack build --target web --release
-          fi
-
-  playground-build:
-    name: Playground Build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Check playground exists
-        id: check_playground
-        run: |
-          if [ -f "playground/package.json" ] || [ -f "package.json" ]; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-            echo "Playground not initialized yet; skipping frontend build."
-          fi
-
-      - name: Check lockfile exists
-        id: check_lockfile
-        if: steps.check_playground.outputs.exists == 'true'
-        run: |
-          if [ -f "pnpm-lock.yaml" ] || [ -f "playground/pnpm-lock.yaml" ]; then
-            echo "has_pnpm_lock=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "has_pnpm_lock=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Setup pnpm
-        if: steps.check_playground.outputs.exists == 'true'
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9
-
-      - name: Setup Node.js (with cache)
-        if: steps.check_playground.outputs.exists == 'true' && steps.check_lockfile.outputs.has_pnpm_lock == 'true'
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
-          cache: pnpm
+          node-version: 22
+          cache: npm
+          cache-dependency-path: playground/package-lock.json
 
-      - name: Setup Node.js (without cache)
-        if: steps.check_playground.outputs.exists == 'true' && steps.check_lockfile.outputs.has_pnpm_lock != 'true'
-        uses: actions/setup-node@v4
-        with:
-          node-version: 20
+      - name: Build optimized web-target WASM package
+        run: wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg
 
-      - name: Install dependencies
-        if: steps.check_playground.outputs.exists == 'true'
-        run: |
-          if [ "${{ steps.check_lockfile.outputs.has_pnpm_lock }}" = "true" ]; then
-            pnpm install --frozen-lockfile
-          else
-            pnpm install
-          fi
-
-      - name: Lint playground
-        if: steps.check_playground.outputs.exists == 'true'
-        run: |
-          if [ -f "playground/package.json" ]; then
-            pnpm --filter playground lint || true
-          elif [ -f "package.json" ]; then
-            pnpm lint || true
-          fi
+      - name: Install locked playground dependencies
+        run: npm --prefix playground ci
 
       - name: Build playground
-        if: steps.check_playground.outputs.exists == 'true'
-        run: |
-          if [ -f "playground/package.json" ]; then
-            pnpm --filter playground build
-          elif [ -f "package.json" ]; then
-            pnpm build
-          fi
+        run: npm --prefix playground run build
+
+      - name: Run deterministic WASM smoke tests
+        run: node scripts/smoke-wasm.mjs

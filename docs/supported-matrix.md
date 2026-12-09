@@ -1,55 +1,65 @@
-# Feature Support Matrix
+# Support matrix
 
-This document tracks the support status of SVG elements, CSS properties, and animation features in `svg2lottie`.
+This matrix describes what the current alpha compiler actually accepts. ✅ means covered by the implementation and fixture/native tests. ⚠ means partial, constrained, or planned. ❌ means rejected or not implemented. A successful compile is not a promise that browser SVG semantics outside this table are preserved.
 
-> **Note**: The repository is currently in the initial scaffolding phase. Features below reflect the **v0.1.0 Target Baseline** design and implementation roadmap.
+## SVG structure and geometry
 
-**Legend**:
-- 🎯 v0.1 Target (In Progress)
-- 🚧 Planned / Backlog
-- ❌ Not Planned / Out of Scope
+| Feature | Status | Current behavior |
+| --- | :---: | --- |
+| Root `<svg>` | ✅ | Required root; positive `width`/`height` or a positive `viewBox` fallback. `viewBox` and `preserveAspectRatio` map the viewport. |
+| `<g>`, `<a>` groups | ✅ | Structural layers, inherited supported styles, nested transforms and parent links. |
+| `<path>` | ✅ | `kurbo` parses SVG path data and lowers contours/tangents to Lottie paths. |
+| `<rect>` | ✅ | Rectangles and `rx`/`ry` rounded corners. |
+| `<circle>`, `<ellipse>` | ✅ | Converted to cubic Bézier paths. |
+| `<line>`, `<polyline>`, `<polygon>` | ✅ | Open/closed paths from numeric point lists. |
+| Multiple contours in one path | ✅ | Preserved as separate Lottie shape paths. |
+| `<defs>`, `<title>`, `<desc>`, metadata | ⚠ | Ignored. `<use>`, symbol references and clip paths are not resolved. |
+| Gradients (`linearGradient`, `radialGradient`) | ⚠ | Not lowered to Lottie gradient fills/strokes; paint values outside supported colors fail. |
+| `<text>`, `<tspan>` | ⚠ | Not converted to outlines or text layers. |
+| Filters, masks, markers, patterns, images | ⚠ | Not implemented. |
+| Nested `<svg>` viewports | ❌ | Explicitly rejected as an unsupported feature. |
 
----
+## Paint, CSS and transforms
 
-## 1. SVG Elements
+| Feature | Status | Current behavior |
+| --- | :---: | --- |
+| `fill`, `stroke`, `currentColor` | ✅/⚠ | Supported solid CSS colors, `none`, alpha, and inherited `currentColor`; gradients, context paints and URL paints are not emitted. |
+| `fill-opacity`, `stroke-opacity`, `opacity` | ✅ | Clamped to `[0, 1]` and mapped to Lottie opacity. Group opacity with children uses an isolated precomposition. |
+| Stroke width and line cap | ✅ | Nonnegative numeric/`px` widths; `butt`, `round`, and `square` caps. |
+| Stroke line join | ⚠ | Lottie output uses the emitter's fixed join mapping; SVG `stroke-linejoin` is not independently resolved. |
+| `stroke-dasharray`, `stroke-dashoffset` | ✅/⚠ | Native dash patterns are emitted. Animation-driven Trim Paths is used only for recognized single-contour cases; general multi-contour/complex patterns retain native dashes or remain partial. |
+| CSS style attributes and presentation attributes | ✅ | Supported properties participate in a cascade with inline style, specificity, `!important`, and inheritance. |
+| CSS selectors | ⚠ | Tag, `.class`, `#id`, child (`>`) and descendant selectors only. Pseudo-classes/elements, attribute selectors, sibling combinators, namespaces and other complex selectors are ignored. |
+| CSS lengths and numbers | ⚠ | Unitless values and `px` are supported where applicable. Relative units (`em`, `rem`, viewport units), `calc()`, and CSS custom properties are not generally resolved. Percentages are supported for opacity and `transform-origin`, not for general geometry/stroke lengths. |
+| `transform` | ✅/⚠ | `translate`, `scale`, `rotate`/`rotateZ`, `skewX`, `skewY`, and `matrix`, including supported angle units. Other transform functions and unsupported transform-list semantics fail. |
+| `transform-origin` / `transform-box` | ✅/⚠ | Supported origins using unitless/`px` offsets, percentages and keywords; selected `view-box`/`fill-box`/`content-box` behavior. Unsupported boxes/values fail. |
+| Gradients and advanced color syntax | ⚠ | Not emitted as Lottie gradients; unsupported paint syntax returns a diagnostic. |
 
-| Element | Status | Notes |
-| :--- | :---: | :--- |
-| `<svg>` | 🎯 | `viewBox`, `width`, `height` canvas mapping |
-| `<g>` | 🎯 | Nested groups, inherited styles and transforms |
-| `<path>` | 🎯 | `M`, `L`, `H`, `V`, `C`, `S`, `Q`, `T`, `A`, `Z` commands |
-| `<rect>` | 🎯 | Including `rx`, `ry` rounded corners |
-| `<circle>` / `<ellipse>` | 🎯 | Converted to cubic Bezier paths |
-| `<line>` / `<polyline>` / `<polygon>` | 🎯 | Converted to open/closed shape paths |
-| `<defs>` / `<use>` | 🚧 | Symbol and clipPath resolution |
-| `<linearGradient>` / `<radialGradient>` | 🚧 | Planned for gradient fill/stroke support |
-| `<text>` / `<tspan>` | 🚧 | Path outlining planned |
-| `<filter>` | ❌ | Complex raster SVG filters are not supported by Lottie |
+## Animation and timing
 
----
+| Feature | Status | Current behavior |
+| --- | :---: | --- |
+| CSS `@keyframes` | ✅/⚠ | Keyframes for `transform`, `opacity`, and `stroke-dashoffset` are extracted and merged. Other animated properties are not emitted. |
+| `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `cubic-bezier()` | ✅ | Converted to Lottie interpolation. Cubic-bezier x control points must be in `[0, 1]`. |
+| `steps()` | ❌ | Rejected as unsupported easing. |
+| Delay and negative delay | ✅ | Projected into output frames, with clipping at composition start. |
+| Finite iteration counts, fractional counts | ✅ | Projected into a finite composition, including terminal partial iterations. |
+| `infinite` iteration count | ⚠ | Materialized as a finite preview span; the whole Lottie composition is not an unbounded timeline. |
+| `alternate` direction | ✅ | Supported, including mirrored easing. `reverse` and `alternate-reverse` are unsupported. |
+| `animation-fill-mode: none`, `forwards` | ✅ | Supported. Backwards/both fill behavior is unsupported. |
+| Paused animations | ❌ | `animation-play-state: paused` is rejected. |
+| Custom animation timelines | ❌ | Non-auto timelines are rejected. |
+| SMIL (`<animate>`, `<animateTransform>`, `<animateMotion>`) | ⚠ | Not implemented in the current parser. |
+| Animated path morphing (`d`) | ⚠ | Not implemented; geometry remains static. |
+| Timeline projection bounds | ✅ | Fails closed above 120,000 output frames or 20,000 generated keyframes per track. |
 
-## 2. CSS & Presentation Attributes
+## Outputs and environments
 
-| Property | Status | Lottie Mapping |
-| :--- | :---: | :--- |
-| `fill` / `fill-opacity` | 🎯 | Shape Fill (`fl`) |
-| `stroke` / `stroke-width` / `stroke-opacity` | 🎯 | Shape Stroke (`st`) |
-| `stroke-linecap` / `stroke-linejoin` | 🎯 | Stroke `lc` / `lj` properties |
-| `stroke-dasharray` / `stroke-dashoffset` | 🚧 | Mapped to Dash (`d`) / Trim Paths (`tm`) |
-| `opacity` | 🎯 | Layer / Group Transform Opacity (`o`) |
-| `transform` (`translate`, `rotate`, `scale`, `matrix`) | 🎯 | Decomposed to `p`, `r`, `s`, `a` |
-| `transform-origin` | 🚧 | Mapped to Lottie Anchor Point (`a`) |
-
----
-
-## 3. Animation Features
-
-| Feature | Status | Notes |
-| :--- | :---: | :--- |
-| CSS `@keyframes` | 🚧 | Transform, opacity, fill/stroke color interpolation |
-| CSS `animation-timing-function` | 🚧 | `linear`, `ease`, `cubic-bezier(...)` |
-| SMIL `<animate>` | 🚧 | Attribute keyframe extraction |
-| SMIL `<animateTransform>` | 🚧 | Translate, rotate, scale timelines |
-| SMIL `<animateMotion>` | 🚧 | Motion path translation and rotation |
-| Path Morphing (`d` animation) | 🚧 | Vertex alignment & Bezier interpolation |
-| `.lottie` (DotLottie) Output | 🚧 | Native ZIP archive with `manifest.json` |
+| Feature | Status | Current behavior |
+| --- | :---: | --- |
+| Lottie v5 JSON | ✅ | Compact JSON with canvas, frame range, layers, shape paths, paint and supported keyframes. |
+| JavaScript/WASM binding | ✅ | `compile(svg, fps)` returns JSON or throws a diagnostic `Error`. |
+| Native Rust API | ✅ | `compile_svg_to_lottie(svg, fps)` returns `Result<String, CompileError>`. |
+| `.lottie`/DotLottie archive | ❌ | No packager is present in this repository. |
+| CLI | ❌ | No command-line binary is present. |
+| Browser DOM execution | ❌ | The compiler is headless; the playground is a separate Vite + `lottie-web` demonstration. |
