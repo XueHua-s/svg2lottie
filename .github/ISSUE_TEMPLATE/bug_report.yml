@@ -1,0 +1,66 @@
+name: Bug Report
+description: Report a bug or unexpected conversion result in svg2lottie
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug! Please fill out the details below so we can reproduce and fix the issue quickly.
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected Component
+      options:
+        - Core Compiler (svg2lottie-core)
+        - CLI (svg2lottie-cli)
+        - WebAssembly / npm (@svg2lottie/wasm)
+        - Playground
+    validations:
+      required: true
+
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the Bug
+      description: A clear and concise description of what went wrong.
+      placeholder: e.g., CSS rotate transform on <g> element shifts anchor point unexpectedly.
+    validations:
+      required: true
+
+  - type: textarea
+    id: svg_input
+    attributes:
+      label: Minimal Reproducible SVG
+      description: Paste the minimal SVG code that triggers this issue.
+      render: xml
+      placeholder: |
+        <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          ...
+        </svg>
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected_behavior
+    attributes:
+      label: Expected Behavior
+      description: What did you expect the output Lottie JSON / .lottie animation to do?
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual_behavior
+    attributes:
+      label: Actual Behavior
+      description: What actually happened? Include any error messages, logs, or visual discrepancies.
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version / Commit
+      description: e.g., v0.1.0 or git commit hash
+      placeholder: main

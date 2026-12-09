@@ -1,0 +1,44 @@
+name: Feature Request
+description: Request support for new SVG elements, CSS properties, or animation features
+title: "[Feat]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Have an idea for a new SVG/CSS feature or Lottie capability? Let us know!
+
+  - type: dropdown
+    id: category
+    attributes:
+      label: Feature Category
+      options:
+        - SVG Geometry / Elements
+        - CSS Animation / Keyframes
+        - SMIL Animation
+        - Lottie / DotLottie Output
+        - CLI / WASM API
+        - Playground UI
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or Use Case
+      description: What are you trying to convert or achieve that isn't currently supported?
+    validations:
+      required: true
+
+  - type: textarea
+    id: example_svg
+    attributes:
+      label: Example SVG / CSS Snippet
+      description: Provide an example SVG/CSS snippet demonstrating the desired feature.
+      render: xml
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed Solution / Expected Lottie Mapping
+      description: Optional thoughts on how this should map to Lottie shapes, layers, or keyframes.

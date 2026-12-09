@@ -1,0 +1,57 @@
+# OS files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Editor & IDE configurations
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# Rust build artifacts
+/target/
+Cargo.lock
+# (Keep Cargo.lock if top-level binary/workspace decides to, but commonly ignored or checked in; in Rust binaries check-in is typical, but ignore target strictly)
+**/*.rs.bk
+
+# WASM build outputs
+/pkg/
+wasm-pack.log
+
+# Node & Frontend dependencies & build artifacts
+node_modules/
+/dist/
+/.next/
+/.out/
+/.turbo/
+.npm
+.pnpm-debug.log*
+.yarn-debug.log*
+yarn-error.log*
+pnpm-lock.yaml
+
+# Test and coverage outputs
+/coverage/
+*.lcov
+*.profraw
+*.profdata
+
+# Benchmarks & temporary outputs
+/benchmarks/results/
+/tmp/
+*.log
