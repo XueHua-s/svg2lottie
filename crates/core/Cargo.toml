@@ -1,0 +1,18 @@
+[package]
+name = "svg2lottie-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Pure Rust SVG and CSS animation compiler for Lottie"
+
+[dependencies]
+kurbo = { version = "0.11", features = ["serde"] }
+# Alpha 65 references its grid module even with default features disabled.
+lightningcss = { version = "=1.0.0-alpha.65", default-features = false, features = ["grid"] }
+# 0.28.3 uses cssparser 0.37 and is incompatible with alpha 65's cssparser 0.33.
+parcel_selectors = "=0.28.2"
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "2"
