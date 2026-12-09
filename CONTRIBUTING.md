@@ -2,7 +2,7 @@
 
 First off, thank you for considering contributing to `svg2lottie`! Modern, high-performance tooling thrives when supported by a vibrant, passionate community.
 
-Please take a moment to review this document to ensure a smooth and pleasant collaboration process.
+Please take a moment to review this document to ensure a smooth and pleasant collaboration process. All contributors and participants are expected to adhere to our [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ---
 
@@ -109,5 +109,5 @@ pnpm --filter playground build
 2. **Atomic Commits**: Ensure commits are logical and conform to Conventional Commits.
 3. **Tests**: Add unit tests or visual regression test fixtures under `tests/fixtures/` for any new parser or compiler feature.
 4. **Documentation**: Update `README.md`, `README.zh-CN.md`, or relevant files in `docs/` if modifying public APIs or behavior.
-5. **PR Description**: Fill out all sections in the [Pull Request Template](.github/pull_request_template.md).
+5. **PR Description**: Fill out all sections in the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
 6. **Pass CI**: Ensure all GitHub Actions checks are green.

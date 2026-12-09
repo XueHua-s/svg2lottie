@@ -24,34 +24,35 @@ Thumbs.db
 *.sublime-workspace
 
 # Rust build artifacts
-/target/
-Cargo.lock
-# (Keep Cargo.lock if top-level binary/workspace decides to, but commonly ignored or checked in; in Rust binaries check-in is typical, but ignore target strictly)
+target/
 **/*.rs.bk
 
 # WASM build outputs
-/pkg/
+pkg/
 wasm-pack.log
 
 # Node & Frontend dependencies & build artifacts
 node_modules/
-/dist/
-/.next/
-/.out/
-/.turbo/
+dist/
+.next/
+.out/
+.turbo/
 .npm
 .pnpm-debug.log*
 .yarn-debug.log*
 yarn-error.log*
-pnpm-lock.yaml
+.eslintcache
+*.tsbuildinfo
 
 # Test and coverage outputs
-/coverage/
+coverage/
+playwright-report/
+test-results/
 *.lcov
 *.profraw
 *.profdata
 
 # Benchmarks & temporary outputs
-/benchmarks/results/
-/tmp/
+benchmarks/results/
+tmp/
 *.log

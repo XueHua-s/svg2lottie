@@ -12,9 +12,9 @@
 
 [![CI](https://img.shields.io/github/actions/workflow/status/XueHua-s/svg2lottie/ci.yml?branch=main&style=flat-square&logo=github)](https://github.com/XueHua-s/svg2lottie/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](https://opensource.org/licenses/MIT)
-[![WASM Size](https://img.shields.io/badge/WASM%20体积-~350KB%20(gzipped)-success?style=flat-square&logo=webassembly)](https://github.com/XueHua-s/svg2lottie)
+[![WASM Size](https://img.shields.io/badge/WASM%20%E4%BD%93%E7%A7%AF-~350KB%20%28gzipped%29-success?style=flat-square&logo=webassembly)](https://github.com/XueHua-s/svg2lottie)
 [![Version](https://img.shields.io/github/v/release/XueHua-s/svg2lottie?style=flat-square&color=orange)](https://github.com/XueHua-s/svg2lottie/releases)
-[![PRs Welcome](https://img.shields.io/badge/PRs-欢迎提交-brightgreen.svg?style=flat-square)](./CONTRIBUTING.md)
+[![PRs Welcome](https://img.shields.io/badge/PRs-%E6%AC%A2%E8%BF%8E%E6%8F%90%E4%BA%A4-brightgreen.svg?style=flat-square)](./CONTRIBUTING.md)
 
 </div>
 
@@ -32,11 +32,11 @@
 
 ## 📊 方案特性对比
 
-| 能力指标 | `svg2lottie` | After Effects (Bodymovin) | LottieFiles 在线转换器 | Puppeteer / DOM 截屏推导 |
+| 能力指标 | `svg2lottie`（预期目标） | After Effects (Bodymovin) | LottieFiles 在线转换器 | Puppeteer / DOM 截屏推导 |
 | :--- | :---: | :---: | :---: | :---: |
 | **运行时依赖** | **零外部依赖（原生/WASM）** | 庞大的 Adobe 套件桌面客户端 | 专有云端服务 / 闭源平台 | 臃肿无头 Chrome (~300MB+) |
-| **转换耗时** | **< 10ms（纯 Rust 极致性能）** | 手工调整并导出 | 网络往返延迟 + 任务排队 | 1.5s - 5.0s 浏览器实例拉起 |
-| **边缘与浏览器 WASM** | ✅ **原生 WASM 支持（~350KB）** | ❌ 无法运行 | ❌ 仅限云端服务器计算 | ❌ 无法在浏览器端运行 |
+| **转换耗时** | **< 10ms（纯 Rust 极致性能预估）** | 手工调整并导出 | 网络往返延迟 + 任务排队 | 1.5s - 5.0s 浏览器实例拉起 |
+| **边缘与浏览器 WASM** | ✅ **原生 WASM 支持（~350KB 目标）** | ❌ 无法运行 | ❌ 仅限云端服务器计算 | ❌ 无法在浏览器端运行 |
 | **原生 `.lottie` 封装** | ✅ **内置 ZIP 打包引擎** | ⚠️ 需额外插件配合 | ⚠️ 依赖高级云端功能 | ❌ 仅能输出 JSON |
 | **CI/CD 与批量自动化** | ✅ **首选 CLI 与 SDK** | ❌ 极难接入自动化流水线 | ⚠️ 存在速率与计费限制 | ⚠️ 极其脆弱且占用高内存 |
 | **开源开放性** | ✅ **MIT 宽松开源协议** | ❌ 商业闭源方案 | ❌ 商业专有闭源方案 | ⚠️ 私有轮子缝合 |
@@ -84,6 +84,8 @@
 
 ### 1. 命令行 CLI
 
+> **说明**：包发布正在筹备中（即将发布）。以下命令为规划中的 CLI 使用流程演示。
+
 通过 Cargo 一键安装独立执行文件：
 
 ```bash
@@ -97,6 +99,8 @@ svg2lottie input.svg -o output.lottie --fps 60 --duration 3.0
 ```
 
 ### 2. npm / WebAssembly（Node.js 与 Web 浏览器）
+
+> **说明**：包发布正在筹备中（即将发布）。以下代码块为规划中的 SDK 调用演示。
 
 通过包管理器安装：
 
@@ -155,7 +159,13 @@ pnpm dev:playground
 
 我们非常欢迎来自社区的各类贡献！无论是提交 Issue 反馈缺陷、补充支持测试用例，还是提交核心算法 PR，都是推动项目前进的重要动力。
 
-在提交代码前，请务必阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 了解代码风格、Conventional Commits 提交规范以及本地开发构建流程。
+在提交代码前，请务必阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 了解代码风格、Conventional Commits 提交规范以及本地开发构建流程。所有社区参与者均需遵守我们的 [行为准则](CODE_OF_CONDUCT.md)。
+
+---
+
+## 📜 变更日志（Changelog）
+
+详细版本更新记录与迁移指南，请参阅 [CHANGELOG.md](CHANGELOG.md)。
 
 ---
 

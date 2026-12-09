@@ -13,3 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Governance and community files (`LICENSE`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `SECURITY.md`).
 - GitHub Issue forms, Pull Request template, and GitHub Actions CI workflow.
 - Architecture and feature support matrix documentation under `docs/`.
+
+<!--
+Reference links will be maintained below as releases are tagged:
+[Unreleased]: https://github.com/XueHua-s/svg2lottie/compare/v0.1.0...HEAD
+-->

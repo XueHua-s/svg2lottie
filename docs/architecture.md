@@ -5,7 +5,7 @@
 ## Pipeline Overview
 
 ```text
-Raw SVG -> [1. Parse & Sanitize] -> [2. Animation Extraction] -> [3. Geometry & Bezier Solver] -> [4. Lottie JSON Synthesis] -> [5. Packaging]
+Raw SVG -> [1. Parser & Sanitizer] -> [2. CSS & SMIL Animation Extractor] -> [3. Path Math & Bezier Solver] -> [4. Lottie JSON Generator] -> [5. Packaging & DotLottie Bundler]
 ```
 
 ---
