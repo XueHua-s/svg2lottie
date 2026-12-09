@@ -107,7 +107,7 @@ pnpm --filter playground build
 
 1. **Fork & Branch**: Create a descriptive feature or fix branch from `main`.
 2. **Atomic Commits**: Ensure commits are logical and conform to Conventional Commits.
-3. **Tests**: Add unit tests or visual regression test fixtures under `tests/fixtures/` for any new parser or compiler feature.
+3. **Tests**: Add unit tests or visual regression test fixtures under `fixtures/` for any new parser or compiler feature.
 4. **Documentation**: Update `README.md`, `README.zh-CN.md`, or relevant files in `docs/` if modifying public APIs or behavior.
 5. **PR Description**: Fill out all sections in the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
 6. **Pass CI**: Ensure all GitHub Actions checks are green.
