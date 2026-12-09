@@ -2,9 +2,15 @@
 
 use wasm_bindgen::prelude::*;
 
-/// Return Lottie JSON, or throw an error with the compiler diagnostic.
-#[wasm_bindgen(js_name = convertSvgToLottie)]
-pub fn convert_svg_to_lottie(svg: &str, fps: f64) -> Result<String, JsError> {
+/// Compile an SVG document with embedded CSS animations into Lottie JSON.
+/// `fps` sets the output frame rate and must be finite and positive.
+///
+/// # Errors
+///
+/// Throws a JavaScript `Error` with the native compiler diagnostic if the
+/// frame rate is invalid or the document cannot be converted.
+#[wasm_bindgen]
+pub fn compile(svg: &str, fps: f64) -> Result<String, JsValue> {
     svg2lottie_core::compile_svg_to_lottie(svg, fps)
-        .map_err(|error| JsError::new(&error.to_string()))
+        .map_err(|error| JsError::new(&error.to_string()).into())
 }

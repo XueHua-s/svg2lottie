@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <meta name="description" content="Convert SVG and CSS animations to Lottie JSON with WebAssembly.">
+    <title>SVG to Lottie Playground</title>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="site-header-inner">
+        <div class="brand"><span class="brand-icon" aria-hidden="true">⇄</span>svg2lottie</div>
+        <span class="header-caption">Playground</span>
+      </div>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>SVG <span aria-hidden="true">→</span><span class="sr-only"> to </span> Lottie</h1>
+        <p>Edit an SVG with embedded CSS and see the Lottie animation update as you type.</p>
+      </div>
+
+      <div class="workspace">
+        <section class="panel source-panel" aria-labelledby="source-heading">
+          <div class="panel-header">
+            <h2 id="source-heading"><label for="source">SVG source</label></h2>
+            <div class="fps-control">
+              <label for="fps">FPS</label>
+              <input id="fps" type="number" min="0" step="any" value="60" inputmode="decimal" aria-describedby="fps-help">
+              <span id="fps-help" class="sr-only">Enter a frame rate greater than zero.</span>
+            </div>
+          </div>
+          <div class="templates" role="group" aria-label="SVG templates">
+            <button type="button" data-template="spinner" aria-pressed="false">Spinner</button>
+            <button type="button" data-template="checkmark" aria-pressed="false">Checkmark</button>
+            <button type="button" data-template="pulse" aria-pressed="false">Pulse</button>
+          </div>
+          <textarea id="source" rows="21" placeholder="Paste your SVG here…" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off"></textarea>
+        </section>
+
+        <section class="results" aria-labelledby="previews-heading">
+          <div class="results-header">
+            <h2 id="previews-heading">Previews</h2>
+            <button id="replay" class="secondary-button" type="button" disabled><span aria-hidden="true">↻</span> Replay</button>
+          </div>
+          <div class="preview-grid">
+            <figure class="panel preview-card">
+              <figcaption>SVG + CSS</figcaption>
+              <div class="preview-stage">
+                <iframe id="svg-preview" title="SVG with embedded CSS preview" sandbox referrerpolicy="no-referrer" hidden></iframe>
+                <p id="svg-placeholder" class="placeholder">Enter SVG to preview it.</p>
+              </div>
+            </figure>
+            <figure class="panel preview-card">
+              <figcaption>Lottie</figcaption>
+              <div class="preview-stage">
+                <div id="lottie-preview" role="img" aria-label="Lottie animation preview" hidden></div>
+                <p id="lottie-placeholder" class="placeholder">Loading compiler…</p>
+              </div>
+            </figure>
+          </div>
+
+          <section class="panel output" aria-labelledby="output-heading">
+            <div class="panel-header">
+              <h2 id="output-heading">Lottie JSON</h2>
+              <p id="status" role="status">Loading compiler…</p>
+            </div>
+            <p id="error" role="alert" hidden></p>
+            <dl class="metrics">
+              <div><dt>Compile time</dt><dd id="compile-time">—</dd></div>
+              <div><dt>JSON size</dt><dd id="json-size">—</dd></div>
+            </dl>
+            <div class="output-actions">
+              <button id="copy" class="secondary-button" type="button" disabled>Copy JSON</button>
+              <button id="download" class="primary-button" type="button" disabled>Download JSON</button>
+            </div>
+          </section>
+        </section>
+      </div>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

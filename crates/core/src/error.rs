@@ -15,6 +15,4 @@ pub enum CompileError {
     InvalidTimeline(String),
     #[error("could not serialize Lottie JSON: {0}")]
     Serialization(#[from] serde_json::Error),
-    #[error("the SVG-to-Lottie compiler pipeline is not available yet")]
-    CompilerUnavailable,
 }

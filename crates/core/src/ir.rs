@@ -2,7 +2,7 @@
 //!
 //! The compiler connects `parser::parse_svg(&str) -> Result<SceneIr, CompileError>`,
 //! `timeline::resolve_timeline(&SceneIr, f64) -> Result<Timeline, CompileError>`,
-//! and `emitter::emit_lottie(&SceneIr, &Timeline) -> Result<String, CompileError>`.
+//! and `lottie::emit_lottie(&SceneIr, &Timeline) -> Result<String, CompileError>`.
 //! These stage boundaries keep SVG coordinates, CSS timing, and Lottie fields
 //! independent. The public compiler takes the SVG text and an output frame rate.
 
