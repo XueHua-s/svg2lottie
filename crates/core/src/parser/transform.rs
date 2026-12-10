@@ -1,7 +1,7 @@
 use crate::{error::CompileError, geometry::bbox_origin, ir::Transform};
 use kurbo::{Affine, BezPath, Rect, Vec2};
 
-use super::{finite_number, parse_length};
+use super::numbers::{finite_number, parse_length};
 
 pub(super) fn parse_transform(text: Option<&str>) -> Result<Transform, CompileError> {
     let Some(text) = text.map(str::trim).filter(|s| *s != "none") else {
