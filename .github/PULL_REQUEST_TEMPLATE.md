@@ -21,13 +21,8 @@
 
 ## Verification
 
-- [ ] `cargo fmt --all --check`
-- [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings`
-- [ ] `cargo test --workspace --all-features`
-- [ ] `cargo check --workspace --target wasm32-unknown-unknown`
-- [ ] `wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg` (when WASM bindings or core behavior is affected)
-- [ ] `npm --prefix playground ci` and `npm --prefix playground run build` (when playground or generated WASM behavior is affected)
-- [ ] `node scripts/smoke-wasm.mjs` (when the generated package is available)
+- [ ] `./scripts/preflight.sh full` (the same check CI runs; see [prerequisites](../CONTRIBUTING.md#development-setup)).
+- [ ] If I couldn't run the full check locally, I listed the checks I ran instead (for example, `./scripts/preflight.sh fast`).
 
 Describe any checks not run and why:
 

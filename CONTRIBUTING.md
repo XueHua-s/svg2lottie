@@ -4,24 +4,26 @@ Thanks for your interest in contributing. This project is an alpha Rust/WASM lib
 
 ## Development setup
 
-Install a current stable Rust toolchain with `rustfmt`, `clippy`, and the `wasm32-unknown-unknown` target using [rustup](https://rustup.rs/). The project uses the Rust 2021 edition. To build the WASM package and playground, also install Node.js and npm, then install `wasm-pack` using its [official installation instructions](https://rustwasm.github.io/wasm-pack/installer/).
+Install [rustup](https://rustup.rs/) and a Node.js version allowed by [`playground/package.json`](playground/package.json), with npm. Rustup uses [`rust-toolchain.toml`](rust-toolchain.toml) to select the pinned Rust version, `rustfmt`, Clippy, and the `wasm32-unknown-unknown` target. CI uses Node.js 22.
+
+Install the pinned WASM builder and Rust dependency auditor for the full check:
+
+```sh
+cargo install wasm-pack --version 0.13.1 --locked
+cargo install cargo-audit --version 0.23.0 --locked --no-default-features
+```
 
 The core and WASM crates are workspace members. The npm project is only the private playground (`playground/package.json` has `"private": true`); it is not an installable/published compiler package.
 
-From the repository root, run the same checks used by CI:
+From the repository root, run `./scripts/preflight.sh fast` for Rust formatting and playground linting, or run the same full check as CI:
 
 ```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace --all-features
-cargo check --workspace --target wasm32-unknown-unknown
-wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg
-npm --prefix playground ci
-npm --prefix playground run build
-node scripts/smoke-wasm.mjs
+./scripts/preflight.sh full
 ```
 
-The generated `playground/src/pkg/` output is ignored by Git. The smoke script requires the WASM package from the preceding build. To run the Vite playground after those steps:
+Full mode also runs Clippy, Rust tests, the WASM target check, Rust and npm dependency audits, the release WASM package build, playground type checking and build, and the WASM smoke test. Use `./scripts/preflight.sh --help` for details, including opt-in Git hooks.
+
+The generated `playground/src/pkg/` output is ignored by Git. To run the Vite playground after the full check:
 
 ```sh
 npm --prefix playground run dev
@@ -34,7 +36,7 @@ Open the local URL printed by Vite. Do not commit generated `pkg/`, `node_module
 - Keep changes focused and use a descriptive branch name if you work in a branch (for example, `fix/css-cascade` or `docs/support-matrix`). Use the repository's normal review workflow; this guide does not imply a particular branch-protection setting.
 - For parser/compiler changes, add or adjust unit tests and representative SVG fixtures under the repository-root `fixtures/` directory. Integration tests live in `crates/core/tests/`.
 - Check both successful output and unsupported/invalid inputs where relevant. Keep feature claims aligned with implementation and update the support matrix when the supported behavior changes.
-- For WASM or playground changes, run the corresponding package build, npm build, and smoke checks from the command list above.
+- For WASM or playground changes, run the full preflight so the playground builds and the smoke test runs against the generated WASM package.
 - Avoid unrelated formatting, generated files, dependency updates, and changes to `Cargo.lock`/`package-lock.json` unless required by the contribution.
 
 ## Pull requests

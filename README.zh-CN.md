@@ -79,18 +79,13 @@ wasm-pack build crates/wasm --target web --release --out-dir ../../playground/sr
 
 ## 开发与验证
 
+在仓库根目录运行与 CI 相同的验证命令：
+
 ```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace --all-features
-cargo check --workspace --target wasm32-unknown-unknown
-wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg
-npm --prefix playground ci
-npm --prefix playground run build
-node scripts/smoke-wasm.mjs
+./scripts/preflight.sh full
 ```
 
-CI 会在 Ubuntu 上使用 stable Rust、`wasm32-unknown-unknown`、Cargo 缓存、release `wasm-pack` 构建以及锁定的 npm 安装执行这些检查。实际编译阶段见[架构说明](docs/architecture.md)，边界见[功能支持矩阵](docs/supported-matrix.md)。
+完整检查涵盖 Rust 格式、Clippy、测试、WASM 目标及 release 包、Playground 的 lint、类型检查和构建、依赖审计以及 WASM 冒烟测试。CI 在 Ubuntu 上运行，使用 [`rust-toolchain.toml`](rust-toolchain.toml) 固定的 Rust 版本与目标。前置条件和本地快速检查见[贡献指南](CONTRIBUTING.md#development-setup)，编译阶段见[架构说明](docs/architecture.md)，功能边界见[支持矩阵](docs/supported-matrix.md)。
 
 ## 项目与社区
 

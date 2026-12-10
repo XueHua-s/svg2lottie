@@ -17,11 +17,11 @@ The five-stage flow is exercised by the fixture integration tests: each compiles
 
 ### 1. Parse SVG and resolve styles
 
-`crates/core/src/parser/mod.rs` parses XML with `roxmltree`, checks the root `<svg>`, reads the canvas and `viewBox`, and resolves the supported embedded CSS and presentation attributes. It recognizes SVG `<g>` and `<a>` as structural groups; supported drawable primitives become `kurbo::BezPath` values. CSS selector matching is limited to tag, class, ID, child and descendant components. It skips `<defs>`, `<title>`, `<desc>`, and metadata nodes; nested SVG viewports are unsupported.
+`crates/core/src/parser/scene.rs` parses XML with `roxmltree`, checks the root `<svg>`, reads the canvas and `viewBox`, and resolves the supported embedded CSS and presentation attributes. It recognizes SVG `<g>` and `<a>` as structural groups; supported drawable primitives become `kurbo::BezPath` values. CSS selector matching is limited to tag, class, ID, child and descendant components. It skips `<defs>`, `<title>`, `<desc>`, and metadata nodes; nested SVG viewports are unsupported.
 
 The parser accepts only the documented CSS/SVG subset: it is not a browser CSS engine. Unsupported selectors or declarations are not a promise of browser-equivalent cascade behavior; use the support matrix when deciding whether an input is in scope.
 
-`crates/core/src/parser/transform.rs` parses supported transform functions and decomposes the affine matrix. `crates/core/src/parser/animation.rs` parses supported CSS `@keyframes` declarations and animation settings into per-property tracks. Their accepted subsets and explicit exclusions are listed in the [support matrix](supported-matrix.md).
+`crates/core/src/parser/transform.rs` parses supported transform functions and decomposes the affine matrix. `crates/core/src/parser/css.rs` reads CSS `@keyframes`; the `parser/animation/` modules resolve animation settings and build per-property tracks. Their accepted subsets and explicit exclusions are listed in the [support matrix](supported-matrix.md).
 
 ### 2. Build scene IR
 
@@ -41,7 +41,7 @@ The parser accepts only the documented CSS/SVG subset: it is not a browser CSS e
 
 ## Tests
 
-- `crates/core/src/parser/mod.rs` includes fixture parsing and parser unit tests.
+- `crates/core/src/parser/tests.rs` covers basic shape parsing, viewport mapping, and fixture parsing.
 - `crates/core/src/timeline.rs` tests timing projection, alternate direction, negative delays, fill behavior, finite endings, common periods and limits.
 - `crates/core/src/lottie/tests.rs` tests viewport/layer ordering, group opacity precompositions, rotation, Trim Paths and dashes.
 - `crates/core/tests/integration.rs` compiles all three SVG fixtures at 60 FPS and checks spinner rotation/dash travel, ordered checkmark stroke reveals, pulse scale/opacity tracks, and typed errors for invalid FPS and malformed SVG.
@@ -49,4 +49,4 @@ The parser accepts only the documented CSS/SVG subset: it is not a browser CSS e
 
 The WASM crate's release metadata (`crates/wasm/Cargo.toml`) passes `-O`, `--enable-bulk-memory`, and `--enable-nontrapping-float-to-int` to `wasm-opt`; the latter two feature flags are required for the optimized output emitted by this compiler. The package command writes the web target to `playground/src/pkg`.
 
-Run the native tests with `cargo test --workspace --all-features`; `cargo check --workspace --target wasm32-unknown-unknown` checks the WASM target. CI additionally performs strict Clippy, optimized `wasm-pack` packaging, npm install/build, and the deterministic Node smoke script.
+Run the native tests with `cargo test --workspace --all-features`; `cargo check --workspace --target wasm32-unknown-unknown` checks the WASM target. For the same full check as CI, run `./scripts/preflight.sh full` from the repository root after installing the [development prerequisites](../CONTRIBUTING.md#development-setup).

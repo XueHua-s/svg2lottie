@@ -79,18 +79,13 @@ These are fixture measurements, not latency guarantees. Results vary with CPU, r
 
 ## Development and verification
 
+From the repository root, run the same verification command as CI:
+
 ```sh
-cargo fmt --all --check
-cargo clippy --workspace --all-targets --all-features -- -D warnings
-cargo test --workspace --all-features
-cargo check --workspace --target wasm32-unknown-unknown
-wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg
-npm --prefix playground ci
-npm --prefix playground run build
-node scripts/smoke-wasm.mjs
+./scripts/preflight.sh full
 ```
 
-The CI workflow runs these checks on Ubuntu with the stable Rust toolchain, `wasm32-unknown-unknown`, Cargo caching, the release `wasm-pack` build, and the locked npm install. See [the architecture guide](docs/architecture.md) for the actual compiler stages and [the support matrix](docs/supported-matrix.md) for boundaries.
+The full check covers Rust formatting, Clippy, tests, the WASM target and release package, playground lint, type checking and build, dependency audits, and the WASM smoke test. CI runs it on Ubuntu with the Rust version and target pinned in [`rust-toolchain.toml`](rust-toolchain.toml). See [Contributing](CONTRIBUTING.md#development-setup) for prerequisites and the faster local check, [the architecture guide](docs/architecture.md) for compiler stages, and [the support matrix](docs/supported-matrix.md) for boundaries.
 
 ## Project and community
 
