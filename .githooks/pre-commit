@@ -4,4 +4,4 @@ set -euo pipefail
 repo_root=$(git rev-parse --show-toplevel)
 cd "$repo_root"
 git diff --cached --check
-exec ./scripts/preflight.sh fast
+exec ./scripts/preflight.sh fast --staged

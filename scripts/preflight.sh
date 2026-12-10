@@ -3,13 +3,14 @@ set -euo pipefail
 
 usage() {
     cat <<'HELP'
-Usage: scripts/preflight.sh [fast|full] (default: fast)
-  fast  Check Rust formatting and lint the playground with locked npm dependencies.
+Usage: scripts/preflight.sh [fast|full] [--staged] (default: fast)
+  fast  Check source line limits, Rust formatting and playground lint.
   full  Also run Clippy, Rust tests and audits, the WASM build and smoke tests,
         and the playground typecheck, build, and dependency audit.
+  --staged  Check source line limits against the Git index instead of the worktree.
 
-Requires Rust via rustup (see rust-toolchain.toml), Node.js (see playground/package.json)
-and npm. Full mode also requires wasm-pack and cargo-audit:
+Requires Git, Rust via rustup (see rust-toolchain.toml), Node.js
+(see playground/package.json) and npm. Full mode also requires wasm-pack and cargo-audit:
   cargo install wasm-pack --version 0.13.1 --locked
   cargo install cargo-audit --version 0.23.0 --locked --no-default-features
 
@@ -19,7 +20,7 @@ Otherwise, chain the repository hooks from your existing hooks instead.
 HELP
 }
 
-if (( $# > 1 )); then
+if (( $# > 2 )) || { (( $# == 2 )) && [[ $2 != --staged ]]; }; then
     usage >&2
     exit 2
 fi
@@ -44,8 +45,12 @@ run() {
     "$@"
 }
 
-require cargo
+require git
 require node
+run node scripts/check-source-lines.mjs ${2:+"$2"}
+run node --test scripts/check-source-lines.test.mjs
+
+require cargo
 require npm
 if [[ $mode == full ]]; then
     require wasm-pack
