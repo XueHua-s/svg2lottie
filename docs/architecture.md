@@ -29,7 +29,7 @@ The parser accepts only the documented CSS/SVG subset: it is not a browser CSS e
 
 ### 3. Resolve timing
 
-`crates/core/src/timeline.rs` converts supported CSS time values to output-frame keyframes at the requested positive finite FPS. It projects delays, finite counts and supported infinite/alternate behavior, interpolates the supported cubic timing functions, preserves relevant jumps at boundaries and computes a finite composition span. Projection is bounded to **120,000 frames** and **20,000 generated keyframes per track**; timing that cannot be represented is returned as an error. The output is a finite Lottie composition; looping beyond it is a player concern.
+`crates/core/src/timeline/` owns frame-space timing: it selects the composition horizon and projects typed time tracks at the requested positive finite FPS, including delays, finite/infinite iteration counts, alternate direction and cubic easing. It preserves discontinuities such as resets when relevant to the output. The emitted composition is finite and may be clipped at **120,000 frames**; excessive key generation returns a diagnostic when a projected track exceeds **20,000 keys**. This is an IR projection budget, not a promised limit on the number of keys in serialized JSON. Looping beyond the preview is a player concern.
 
 ### 4. Lower geometry and properties
 
@@ -39,14 +39,20 @@ The parser accepts only the documented CSS/SVG subset: it is not a browser CSS e
 
 `crates/core/src/lottie/mod.rs` emits a Lottie v5 JSON object with canvas size, frame range, layers, shape items, assets, and an optional viewport transform layer. Layer/group opacity is expressed on the appropriate transform; groups with opacity and children are isolated into precomposition assets. When animation-driven Trim Paths are used, the emitter separates trimmed stroke geometry from fill geometry to keep fill untrimmed. It returns compact JSON text via `serde_json`; it does not wrap that JSON in a `.lottie` archive.
 
+## Consumers and distribution
+
+- `crates/wasm/` maps one compiler call and its error to the JavaScript interface. It does not reimplement SVG/CSS behavior.
+- `playground/` is a private Vite development app. Its WASM web build goes into ignored `playground/src/pkg/`; the app uses `lottie-web` to render the resulting JSON.
+- [`packages/svg2lottie/`](../packages/svg2lottie/) contains the npm distribution and tests the packed library as a separate consumer. It uses the same WASM crate, not the playground bundle. See the [release guide](releasing.md) for version derivation, release authorization and the no-publish verification path.
+
 ## Tests
 
 - `crates/core/src/parser/tests.rs` covers basic shape parsing, viewport mapping, and fixture parsing.
-- `crates/core/src/timeline.rs` tests timing projection, alternate direction, negative delays, fill behavior, finite endings, common periods and limits.
+- `crates/core/src/timeline/` unit tests cover timing projection, alternate direction, negative delays, fill behavior, finite endings, common periods and limits.
 - `crates/core/src/lottie/tests.rs` tests viewport/layer ordering, group opacity precompositions, rotation, Trim Paths and dashes.
 - `crates/core/tests/integration.rs` compiles all three SVG fixtures at 60 FPS and checks spinner rotation/dash travel, ordered checkmark stroke reveals, pulse scale/opacity tracks, and typed errors for invalid FPS and malformed SVG.
 - `scripts/smoke-wasm.mjs` checks the generated WASM package, fixture JSON validity and finite values, fixture-specific keyframes, error handling, and 500-call timing samples.
 
-The WASM crate's release metadata (`crates/wasm/Cargo.toml`) passes `-O`, `--enable-bulk-memory`, and `--enable-nontrapping-float-to-int` to `wasm-opt`; the latter two feature flags are required for the optimized output emitted by this compiler. The package command writes the web target to `playground/src/pkg`.
+The WASM crate's release metadata (`crates/wasm/Cargo.toml`) passes `-O`, `--enable-bulk-memory`, and `--enable-nontrapping-float-to-int` to `wasm-opt`; the latter two feature flags are required for the optimized output emitted by this compiler. The playground preflight writes the web target to `playground/src/pkg`; the npm pack command validates its separate distribution output.
 
-Run the native tests with `cargo test --workspace --all-features`; `cargo check --workspace --target wasm32-unknown-unknown` checks the WASM target. For the same full check as CI, run `./scripts/preflight.sh full` from the repository root after installing the [development prerequisites](../CONTRIBUTING.md#development-setup).
+Run the native tests with `cargo test --locked --workspace --all-features`; `cargo check --locked --workspace --target wasm32-unknown-unknown` checks the WASM target. For the same full check as CI, run `./scripts/preflight.sh full` from the repository root after installing the [development prerequisites](../CONTRIBUTING.md#development-setup).

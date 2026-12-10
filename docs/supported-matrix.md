@@ -51,7 +51,7 @@ This matrix describes what the current alpha compiler actually accepts. ✅ mean
 | Custom animation timelines | ❌ | Non-auto timelines are rejected. |
 | SMIL (`<animate>`, `<animateTransform>`, `<animateMotion>`) | ⚠ | Not implemented in the current parser. |
 | Animated path morphing (`d`) | ⚠ | Not implemented; geometry remains static. |
-| Timeline projection bounds | ✅ | Fails closed above 120,000 output frames or 20,000 generated keyframes per track. |
+| Timeline projection bounds | ✅ | The finite preview may be clipped at 120,000 output frames. More than 20,000 generated keys in one projected IR track returns an invalid-timeline diagnostic. |
 
 ## Outputs and environments
 
@@ -59,6 +59,7 @@ This matrix describes what the current alpha compiler actually accepts. ✅ mean
 | --- | :---: | --- |
 | Lottie v5 JSON | ✅ | Compact JSON with canvas, frame range, layers, shape paths, paint and supported keyframes. |
 | JavaScript/WASM binding | ✅ | `compile(svg, fps)` returns JSON or throws a diagnostic `Error`. |
+| npm distribution artifact | ✅ | A locally packed WASM library, separate from the playground. See the [package documentation](../packages/svg2lottie/README.md) for tested consumers and [release guide](releasing.md) for registry prerequisites. |
 | Native Rust API | ✅ | `compile_svg_to_lottie(svg, fps)` returns `Result<String, CompileError>`. |
 | `.lottie`/DotLottie archive | ❌ | No packager is present in this repository. |
 | CLI | ❌ | No command-line binary is present. |

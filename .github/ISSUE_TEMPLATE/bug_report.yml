@@ -1,12 +1,12 @@
 name: Bug Report
-description: Report a reproducible compiler, WASM binding, or playground problem
+description: Report a reproducible compiler, WASM binding, npm package, or playground problem
 title: "[Bug]: "
 labels: ["bug", "triage"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report. Please remove secrets and proprietary SVG content. For a suspected security vulnerability, use the private process in SECURITY.md instead of a public issue.
+        Thanks for the report. Please remove secrets and proprietary SVG content. For a suspected security vulnerability, use the [private process](https://github.com/XueHua-s/svg2lottie/blob/main/SECURITY.md) instead of a public issue.
 
   - type: dropdown
     id: component
@@ -15,6 +15,7 @@ body:
       options:
         - Core compiler (svg2lottie-core)
         - WebAssembly binding (svg2lottie-wasm)
+        - npm distribution
         - Playground (Vite + lottie-web)
         - Documentation or CI
     validations:
@@ -42,7 +43,7 @@ body:
     id: reproduction
     attributes:
       label: Reproduction steps
-      description: Include the exact command or smallest safe SVG/CSS input needed to reproduce the issue.
+      description: Include exact steps. For conversion issues, include FPS and the smallest safe SVG/CSS input.
       render: shell
     validations:
       required: true
@@ -51,7 +52,7 @@ body:
     id: expected_behavior
     attributes:
       label: Expected behavior
-      description: What should the compiler, JSON output, WASM binding, or playground do?
+      description: What should the compiler, JSON output, WASM binding, npm package, or playground do?
     validations:
       required: true
 

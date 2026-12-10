@@ -4,7 +4,7 @@
 
 ## Supported versions
 
-There is no stable release or published compiler package yet. This project has no formal supported-version schedule; security fixes are assessed for the current alpha codebase and, when applicable, the latest release.
+There is no stable release or formal supported-version schedule. Security fixes are assessed for the current alpha codebase and, when applicable, the latest maintainer-approved alpha release. A locally packed tarball is not a supported registry release.
 
 ## Reporting a vulnerability
 
@@ -14,11 +14,11 @@ Preferred: submit a private report through [GitHub Security Advisories](https://
 
 Include, when safe to share:
 
-- A concise description of impact and affected component (`svg2lottie-core`, `svg2lottie-wasm`, or the playground).
-- A minimal SVG/CSS input or proof of concept, with secrets and unrelated data removed.
+- A concise description of impact and affected component (`svg2lottie-core`, `svg2lottie-wasm`, npm distribution, playground, or build/release tooling).
+- The smallest safe reproduction or input you can share privately, with secrets and unrelated data removed. For distribution issues, include the affected artifact version or checksum where known.
 - The affected commit/version and reproduction steps.
 - Relevant Rust, OS, Node.js, and browser/runtime versions.
 
 ## Response and disclosure
 
-The maintainers will make a reasonable effort to acknowledge and investigate reports, but no response or resolution deadline is guaranteed. Please coordinate public disclosure with maintainers after the issue has been assessed and a fix or mitigation is available. Do not include exploit details in a public pull request until coordinated disclosure is agreed.
+The maintainers will make a reasonable effort to acknowledge and investigate reports, but no response or resolution deadline is guaranteed. Please coordinate public disclosure with maintainers after the issue has been assessed and a fix or mitigation is available. Do not include sensitive details in a public pull request until coordinated disclosure is agreed. For non-security reports, follow the [triage policy](docs/maintenance.md).

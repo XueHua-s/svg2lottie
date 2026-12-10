@@ -6,7 +6,6 @@
 
 <p><a href="./README.zh-CN.md">简体中文</a> · <a href="./README.md">English</a></p>
 
-[![CI](https://img.shields.io/github/actions/workflow/status/XueHua-s/svg2lottie/ci.yml?branch=main&style=flat-square&logo=github)](https://github.com/XueHua-s/svg2lottie/actions)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![WASM](https://img.shields.io/badge/WebAssembly-supported-654FF0?style=flat-square&logo=webassembly)](crates/wasm)
 
@@ -42,7 +41,7 @@ svg2lottie-core = { path = "crates/core" }
 
 ### WebAssembly
 
-`crates/wasm` exports the same operation for JavaScript. A `wasm-pack` web build produces `svg2lottie_wasm.js` and its `.wasm` companion:
+`crates/wasm` exports the same operation for JavaScript. A `wasm-pack` web build produces `svg2lottie_wasm.js` and its `.wasm` companion. In a browser module, adjust the import to the generated output path:
 
 ```js
 import init, { compile } from "./pkg/svg2lottie_wasm.js";
@@ -53,19 +52,31 @@ const json = compile(svgSource, 60);
 
 `compile(svg, fps)` returns a JSON string or throws a JavaScript `Error` containing the native compiler diagnostic.
 
-## Playground
+### npm package (local artifact)
 
-From the repository root, this single command builds the WASM package, installs the locked playground dependencies, and starts Vite:
+The [package source](packages/svg2lottie/) is separate from the playground. To build and smoke-test a tarball in a clean consumer, use Node.js 22 and run this from the repository root after [development setup](CONTRIBUTING.md#development-setup) and installing the smoke-test dependencies and Chromium as described in the [release guide](docs/releasing.md):
 
 ```sh
-wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg && npm --prefix playground ci && npm --prefix playground run dev
+node packages/svg2lottie/pack.mjs
+```
+
+See the [package README](packages/svg2lottie/README.md) for entry points and tested environments, and the [release guide](docs/releasing.md) for versioning and maintainer approvals. `@xuehua-s/svg2lottie` is a proposed restricted npm name; these steps do not publish the package or confirm that it can be installed from the registry.
+
+## Playground
+
+After [development setup](CONTRIBUTING.md#development-setup), run these commands from the repository root to build WASM, install locked playground dependencies, and start Vite:
+
+```sh
+wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg -- --locked
+npm --prefix playground ci --include=dev --engine-strict --no-audit
+npm --prefix playground run dev
 ```
 
 Open the local URL printed by Vite. The playground imports the generated package, compiles the three checked-in fixtures (`spinner`, `checkmark`, and `pulse`), and renders the resulting JSON with `lottie-web`. The generated `playground/src/pkg/` directory is ignored by Git and must be rebuilt after a fresh checkout.
 
 ## Measured WASM smoke results
 
-The integrated Node smoke script (`scripts/smoke-wasm.mjs`) warms each fixture with 50 calls and measures 500 synchronous `compile(svg, 60)` calls with `performance.now()`. The following are means from the release package used for the alpha integration run:
+The integrated Node smoke script (`scripts/smoke-wasm.mjs`) warms each fixture with 50 calls and measures 500 synchronous `compile(svg, 60)` calls with `performance.now()`. These are historical measurements from an early alpha release build, first recorded in `e118039`, not measurements of the current build:
 
 | Fixture | Mean per call | p95 | Calls |
 | --- | ---: | ---: | ---: |
@@ -75,7 +86,7 @@ The integrated Node smoke script (`scripts/smoke-wasm.mjs`) warms each fixture w
 
 Environment: Apple M5 arm64, macOS 27.3, Node v26.14.0, `wasm-pack` 0.13.1, release build with the workspace optimizer settings. The generated `playground/src/pkg/svg2lottie_wasm_bg.wasm` was **1,816,703 bytes raw** and **470,303 bytes gzip-compressed** for that build.
 
-These are fixture measurements, not latency guarantees. Results vary with CPU, runtime, SVG size/complexity, allocator/runtime versions, browser, and optimization toolchain. They exclude Vite startup, module loading, rendering, and JSON parsing. The compiler also enforces timeline projection limits (120,000 frames and 20,000 generated keyframes per track); it is not a promise of bounded time for arbitrary input.
+These are fixture measurements, not latency guarantees. Results vary with CPU, runtime, SVG size/complexity, allocator/runtime versions, browser, and optimization toolchain. They exclude Vite startup, module loading, rendering, and JSON parsing. Timeline projection clips the preview at 120,000 frames and reports a diagnostic when it generates more than 20,000 keyframes for a single projected track. These limits do not bound the runtime of arbitrary inputs.
 
 ## Development and verification
 
@@ -85,11 +96,11 @@ From the repository root, run the same verification command as CI:
 ./scripts/preflight.sh full
 ```
 
-The full check covers Rust formatting, Clippy, tests, the WASM target and release package, playground lint, type checking and build, dependency audits, and the WASM smoke test. CI runs it on Ubuntu with the Rust version and target pinned in [`rust-toolchain.toml`](rust-toolchain.toml). See [Contributing](CONTRIBUTING.md#development-setup) for prerequisites and the faster local check, [the architecture guide](docs/architecture.md) for compiler stages, and [the support matrix](docs/supported-matrix.md) for boundaries.
+The [compiler CI workflow](.github/workflows/ci.yml) runs this on Ubuntu with the Rust version and target pinned in [`rust-toolchain.toml`](rust-toolchain.toml). Full mode checks the 300-physical-line source cap, formatting, Clippy, Rust tests, the WASM target and build, playground lint/typecheck/build, dependency audits, and the WASM smoke test. npm package verification is separate; see the [release guide](docs/releasing.md). See [Contributing](CONTRIBUTING.md#development-setup) for prerequisites and the fast check, and the [architecture guide](docs/architecture.md) and [support matrix](docs/supported-matrix.md) for compiler boundaries.
 
 ## Project and community
 
-This is an alpha project. The playground is a private npm application for development and is not a published compiler package. For development prerequisites, verified commands, fixture locations, and pull request guidance, see [Contributing](CONTRIBUTING.md). See the [Code of Conduct](CODE_OF_CONDUCT.md), [Security Policy](SECURITY.md), [issue templates](.github/ISSUE_TEMPLATE/), and [pull request template](.github/PULL_REQUEST_TEMPLATE.md) for community and reporting processes.
+This is an alpha project. The playground is a private development app and is not published. See [Contributing](CONTRIBUTING.md), the [maintenance and triage policy](docs/maintenance.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and the [Security Policy](SECURITY.md). The repository includes [issue templates](.github/ISSUE_TEMPLATE/) and a [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md). [Agent instructions](AGENTS.md) cover source and verification rules. The [Cherry Studio comparison](docs/engineering-comparison.md) explains why the toolchain stays small; it is not a claim of comparable maturity.
 
 ## License
 

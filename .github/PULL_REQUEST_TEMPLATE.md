@@ -1,31 +1,30 @@
 ## Summary
 
-<!-- Describe the problem, the implementation, and the user-visible effect. Link related issues with `Fixes #123` when applicable. -->
-
-## Type of change
-
-- [ ] `feat`: New SVG/CSS/Lottie capability
-- [ ] `fix`: Bug fix
-- [ ] `docs`: Documentation update
-- [ ] `refactor`: Internal refactor without intended behavior change
-- [ ] `perf`: Performance or WASM-size improvement
-- [ ] `test`: Tests or fixtures
-- [ ] `chore`: Build, CI, or dependency maintenance
+<!-- Describe the problem, the change, and the user-visible effect. Link a related issue when applicable. -->
 
 ## Scope and compatibility
 
-- Affected component(s): `svg2lottie-core`, `svg2lottie-wasm`, playground, docs, or CI: <!-- fill in -->
-- [ ] I checked the [support matrix](../docs/supported-matrix.md) and updated it if supported behavior changed.
-- [ ] I did not claim a CLI, published npm package, `.lottie` packager, or other component that is not present.
-- [ ] I avoided unrelated generated files and dependency lockfile changes.
+- Affected component(s): core, WASM binding, npm distribution, playground, docs, or CI.
+- Compatibility impact: <!-- State any change to input support, output, diagnostics, package API, or setup. -->
+- Reproduction: <!-- For conversion changes: minimal safe SVG/CSS or regression test, FPS, runtime, expected and observed output. Remove secrets and unauthorized assets. -->
+
+## Review checklist
+
+- [ ] The change keeps behavior at the owning boundary and meets the 300-physical-line limit for production source.
+- [ ] Behavior changes have regression tests for output and relevant diagnostics; any exceptions are explained below.
+- [ ] Applicable READMEs (EN/ZH), support matrix, architecture, and changelog are up to date.
+- [ ] No unrelated lockfile updates, generated artifacts, credentials, or claims that publication, registry availability, or remote settings were verified without evidence.
 
 ## Verification
 
-- [ ] `./scripts/preflight.sh full` (the same check CI runs; see [prerequisites](../CONTRIBUTING.md#development-setup)).
-- [ ] If I couldn't run the full check locally, I listed the checks I ran instead (for example, `./scripts/preflight.sh fast`).
+<!-- List exact commands, results, and any skipped/blocked checks with reasons. Fast is not equivalent to full. Use the release guide for the separate pack/clean-consumer check. -->
 
-Describe any checks not run and why:
+| Check | Result or reason not run |
+| --- | --- |
+| `./scripts/preflight.sh full` | |
+| Focused regression, visual check, or other relevant tests | |
+| No-publish tarball and clean-consumer check (for package/release changes) | |
 
 ## Output or screenshots (optional)
 
-<!-- Include reduced JSON/output samples or screenshots when they make the change easier to review. Remove secrets and proprietary input. -->
+<!-- Include small output examples or a visual side-by-side with the browser/player version. Do not upload private data. -->

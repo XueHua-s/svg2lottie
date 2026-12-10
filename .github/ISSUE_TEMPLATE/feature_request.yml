@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check the support matrix and existing issues first. Feature requests should describe a concrete input or workflow; implementation is not guaranteed for this alpha project.
+        Please check the [support matrix](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) and existing issues first. Feature requests should describe a concrete input or workflow; implementation is not guaranteed for this alpha project.
 
   - type: dropdown
     id: category
@@ -17,7 +17,7 @@ body:
         - CSS selectors, properties, or transforms
         - CSS animation or timing
         - Lottie JSON output
-        - WebAssembly binding
+        - WebAssembly binding or npm distribution
         - Playground or developer workflow
         - Documentation or CI
     validations:
