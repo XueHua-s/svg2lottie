@@ -72,9 +72,13 @@ jobs:
         run: cargo install wasm-pack --version 0.13.1 --locked
       - name: Install locked package smoke tools
         working-directory: packages/svg2lottie/smoke
-        run: |
-          npm ci --ignore-scripts --no-audit --no-fund
-          ./node_modules/.bin/playwright-core install --with-deps chromium
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Audit package smoke dependencies
+        working-directory: packages/svg2lottie/smoke
+        run: npm audit --include=dev --audit-level=high
+      - name: Install Chromium for package smoke tests
+        working-directory: packages/svg2lottie/smoke
+        run: ./node_modules/.bin/playwright-core install --with-deps chromium
       - name: Build, pack and test from a clean npm consumer
         run: node packages/svg2lottie/pack.mjs
       - name: Record the checked release tarball

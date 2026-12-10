@@ -10,7 +10,9 @@ updates:
       - rust
 
   - package-ecosystem: npm
-    directory: /playground
+    directories:
+      - /playground
+      - /packages/svg2lottie/smoke
     schedule:
       interval: weekly
     open-pull-requests-limit: 10

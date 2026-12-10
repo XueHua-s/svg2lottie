@@ -18,7 +18,8 @@ From the repository root, with Node.js 22+, npm, the Rust tools in
 [`rust-toolchain.toml`](../rust-toolchain.toml), and `wasm-pack` 0.13.1:
 
 ```sh
-npm --prefix packages/svg2lottie/smoke ci --ignore-scripts
+npm --prefix packages/svg2lottie/smoke ci --ignore-scripts --no-audit --no-fund
+npm --prefix packages/svg2lottie/smoke audit --include=dev --audit-level=high
 npm --prefix packages/svg2lottie/smoke exec -- playwright-core install chromium
 node packages/svg2lottie/pack.mjs
 ```
@@ -33,8 +34,11 @@ Node ESM, TypeScript NodeNext and Bundler resolution, and a Vite production buil
 in headless Chromium. The tests cover all three golden fixtures and invalid SVG
 and frame rate. Only the JS entry points/glue, WASM binary, declarations, manifest,
 README, and license ship; no source, fixtures, playground, or lifecycle scripts.
-The [npm workflow](../.github/workflows/npm.yml) runs the same checks on PRs and
-main pushes with read-only repository access, no release artifact or credential.
+The [npm workflow](../.github/workflows/npm.yml) audits the smoke dependency tree
+before downloading Chromium and fails on high or critical advisories. It runs
+these checks on PRs and main pushes with read-only repository access, without
+uploading a release artifact or using publish credentials. [Dependabot](../.github/dependabot.yml)
+checks the smoke lockfile weekly alongside the playground's lockfile.
 
 ## Prepare a reviewed release
 
