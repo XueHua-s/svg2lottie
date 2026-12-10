@@ -72,7 +72,7 @@ npm --prefix playground ci --include=dev --engine-strict --no-audit
 npm --prefix playground run dev
 ```
 
-打开 Vite 输出的本地 URL。playground 导入生成的包，编译仓库中固定的三个 fixture（`spinner`、`checkmark`、`pulse`），并用 `lottie-web` 渲染结果。`playground/src/pkg/` 已被 Git 忽略，干净检出后需要重新构建。
+打开 Vite 输出的本地 URL。playground 导入生成的包，编译仓库中固定的三个 fixture（`spinner`、`checkmark`、`pulse`），并用 `lottie-web` 渲染结果。你可以编辑 SVG 源码和 FPS，对比隔离的源 SVG 与 Lottie 预览，重播动画，查看编译耗时/JSON 大小统计，并复制或下载 JSON。`playground/src/pkg/` 已被 Git 忽略，干净检出后需要重新构建。
 
 ## WASM 实测 smoke 结果
 

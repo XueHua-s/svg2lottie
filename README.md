@@ -72,7 +72,7 @@ npm --prefix playground ci --include=dev --engine-strict --no-audit
 npm --prefix playground run dev
 ```
 
-Open the local URL printed by Vite. The playground imports the generated package, compiles the three checked-in fixtures (`spinner`, `checkmark`, and `pulse`), and renders the resulting JSON with `lottie-web`. The generated `playground/src/pkg/` directory is ignored by Git and must be rebuilt after a fresh checkout.
+Open the local URL printed by Vite. The playground imports the generated package, compiles the three checked-in fixtures (`spinner`, `checkmark`, and `pulse`), and renders the resulting JSON with `lottie-web`. You can edit the SVG source and FPS, compare an isolated source SVG with the Lottie preview, replay the animation, inspect compile-time/JSON-size stats, and copy or download the JSON. The generated `playground/src/pkg/` directory is ignored by Git and must be rebuilt after a fresh checkout.
 
 ## Measured WASM smoke results
 
