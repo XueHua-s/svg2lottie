@@ -1,0 +1,10 @@
+# Always refresh RustSec; never use a stale database or ignore advisories.
+[database]
+fetch = true
+stale = false
+
+# Fail on vulnerabilities, unsound dependencies, and yanked versions.
+# Maintenance notices are reported without failing the build.
+[output]
+deny = ["unsound", "yanked"]
+quiet = false

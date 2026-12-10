@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ $# != 1 || ! -f $1 || ! -r $1 ]]; then
+  printf 'Usage: %s <commit-message-file>\n' "$0" >&2
+  exit 2
+fi
+
+subject=$(git stripspace < "$1" | sed -n '1p')
+pattern='^(feat|fix|docs|style|refactor|perf|test|chore)(\([[:alnum:]][[:alnum:]_./-]*\))?!?: [^[:space:]].*$'
+if ! LC_ALL=C grep -Eq "$pattern" <<< "$subject"; then
+  printf 'Expected a Conventional Commit subject: type(scope)!: description (scope and ! are optional).\n' >&2
+  printf 'Allowed types: feat, fix, docs, style, refactor, perf, test, chore.\n' >&2
+  printf 'Example: fix(parser): handle empty input\n' >&2
+  exit 1
+fi

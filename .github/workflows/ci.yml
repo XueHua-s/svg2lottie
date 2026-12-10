@@ -19,52 +19,28 @@ env:
 
 jobs:
   rust-check:
-    name: Rust checks
+    name: Rust checks, WASM package and playground
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
-
-      - name: Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
         with:
-          components: rustfmt, clippy
-          targets: wasm32-unknown-unknown
+          persist-credentials: false
 
-      - name: Cache Cargo dependencies
-        uses: Swatinem/rust-cache@v2
-
-      - name: Check formatting
-        run: cargo fmt --all --check
-
-      - name: Run Clippy
-        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
-
-      - name: Run workspace tests
-        run: cargo test --workspace --all-features
-
-      - name: Check WebAssembly target
-        run: cargo check --workspace --target wasm32-unknown-unknown
-
-  wasm-playground:
-    name: WASM package and playground
-    runs-on: ubuntu-latest
-    timeout-minutes: 25
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Set up Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-        with:
-          targets: wasm32-unknown-unknown
+      - name: Set up Rust from rust-toolchain.toml
+        run: rustup show
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
 
       - name: Install wasm-pack
         uses: jetli/wasm-pack-action@v0.4.0
+        with:
+          version: v0.13.1
+
+      - name: Install RustSec lockfile auditor
+        run: cargo install cargo-audit --version 0.23.0 --locked --no-default-features
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
@@ -73,14 +49,5 @@ jobs:
           cache: npm
           cache-dependency-path: playground/package-lock.json
 
-      - name: Build optimized web-target WASM package
-        run: wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg
-
-      - name: Install locked playground dependencies
-        run: npm --prefix playground ci
-
-      - name: Build playground
-        run: npm --prefix playground run build
-
-      - name: Run deterministic WASM smoke tests
-        run: node scripts/smoke-wasm.mjs
+      - name: Run full preflight
+        run: ./scripts/preflight.sh full
