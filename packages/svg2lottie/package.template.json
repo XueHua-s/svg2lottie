@@ -1,0 +1,34 @@
+{
+  "name": "@xuehua-s/svg2lottie",
+  "description": "Compile SVG with supported embedded CSS animations to Lottie JSON using WebAssembly",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/XueHua-s/svg2lottie.git",
+    "directory": "packages/svg2lottie"
+  },
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./index.d.ts",
+      "import": {
+        "node": "./node.js",
+        "default": "./browser.js"
+      }
+    }
+  },
+  "files": [
+    "browser.js",
+    "node.js",
+    "index.d.ts",
+    "svg2lottie_wasm.js",
+    "svg2lottie_wasm_bg.wasm"
+  ],
+  "publishConfig": {
+    "registry": "https://registry.npmjs.org/",
+    "access": "restricted",
+    "provenance": false
+  }
+}

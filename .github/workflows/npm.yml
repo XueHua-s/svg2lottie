@@ -1,0 +1,196 @@
+name: npm package
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full SHA of the already tagged commit at the tip of the default branch
+        type: string
+        required: true
+      publish:
+        description: Publish via configured npm trusted publishing (unchecked only prepares a tarball)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pack:
+    name: Pack and test npm tarball
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    outputs:
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+      filename: ${{ steps.tarball.outputs.filename }}
+      sha256: ${{ steps.tarball.outputs.sha256 }}
+      tag: ${{ steps.release.outputs.tag }}
+    steps:
+      - name: Require an explicit private release ref
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          PRIVATE_REPO: ${{ github.event.repository.private }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REQUESTED_COMMIT: ${{ inputs.commit }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REPOSITORY" != 'XueHua-s/svg2lottie' || "$PRIVATE_REPO" != 'true' || \
+                "$GITHUB_REF" != "refs/heads/$DEFAULT_BRANCH" || "$REQUESTED_COMMIT" != "$GITHUB_SHA" ]]; then
+            echo 'Dispatch from the canonical private repository default branch with its full commit SHA.' >&2
+            exit 1
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: ${{ github.event_name == 'workflow_dispatch' && '0' || '1' }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Verify existing release tag against Cargo version and checkout
+        if: github.event_name == 'workflow_dispatch'
+        id: release
+        run: |
+          set -euo pipefail
+          version=$(node packages/svg2lottie/version.mjs)
+          if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha(\.[0-9]+)?$ ]]; then
+            echo 'This workflow only publishes the alpha release channel.' >&2
+            exit 1
+          fi
+          tag="v$version"
+          if [[ "$(git rev-parse HEAD)" != "$GITHUB_SHA" || \
+                "$(git rev-parse --verify "refs/tags/$tag^{commit}")" != "$GITHUB_SHA" ]]; then
+            echo "Expected existing tag $tag to resolve to the dispatched commit." >&2
+            exit 1
+          fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+      - name: Install pinned wasm-pack
+        run: cargo install wasm-pack --version 0.13.1 --locked
+      - name: Install locked package smoke tools
+        working-directory: packages/svg2lottie/smoke
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+      - name: Build, pack and test from a clean npm consumer
+        run: node packages/svg2lottie/pack.mjs
+      - name: Record the checked release tarball
+        if: github.event_name == 'workflow_dispatch'
+        id: tarball
+        working-directory: packages/svg2lottie/dist
+        run: |
+          set -euo pipefail
+          shopt -s nullglob dotglob
+          files=(*)
+          [[ ${#files[@]} == 1 && -f "${files[0]}" && ! -L "${files[0]}" && "${files[0]}" == *.tgz ]] || exit 1
+          checksum=$(sha256sum -- "${files[0]}")
+          printf 'filename=%s\nsha256=%s\n' "${files[0]}" "${checksum%% *}" >> "$GITHUB_OUTPUT"
+          printf 'Verified tarball: `%s`\n\nSHA-256: `%s`\n' "${files[0]}" "${checksum%% *}" >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload only the checked release tarball
+        if: github.event_name == 'workflow_dispatch'
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: verified-npm-tarball
+          path: packages/svg2lottie/dist/${{ steps.tarball.outputs.filename }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+
+  publish:
+    name: Publish approved restricted npm tarball
+    if: >-
+      github.event_name == 'workflow_dispatch' && inputs.publish && vars.NPM_TRUSTED_PUBLISHING == 'enabled' &&
+      github.repository == 'XueHua-s/svg2lottie' && github.event.repository.private &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) && inputs.commit == github.sha
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read # Verify that the environment recorded an independent approval.
+      id-token: write # npm trusted publishing; this job never checks out or builds source.
+    environment: npm-release
+    concurrency:
+      group: publish-npm-restricted
+      cancel-in-progress: false
+    env:
+      TARBALL: ${{ needs.pack.outputs.filename }}
+      SHA256: ${{ needs.pack.outputs.sha256 }}
+      RELEASE_TAG: ${{ needs.pack.outputs.tag }}
+      PACKAGE_NAME: '@xuehua-s/svg2lottie'
+    steps:
+      - name: Verify independent approval and confirm the private release ref
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The approvals endpoint is run-scoped, so a rerun would reuse old review history.
+          if [[ "$GITHUB_RUN_ATTEMPT" != 1 ]]; then
+            echo 'Start a fresh dispatch for a release; do not rerun a previous attempt.' >&2
+            exit 1
+          fi
+          repo="repos/$GITHUB_REPOSITORY"
+          approved=$(gh api "$repo/actions/runs/$GITHUB_RUN_ID/approvals" | jq -r --arg actor "$GITHUB_ACTOR" '
+            any(.[]; .state == "approved" and .user.type == "User" and
+              ((.user.login | ascii_downcase) != ($actor | ascii_downcase)) and
+              any(.environments[]; .name == "npm-release"))
+          ')
+          if [[ "$approved" != 'true' ]]; then
+            echo 'An independent GitHub environment approval is required.' >&2
+            exit 1
+          fi
+          [[ $(gh api "$repo" --jq .private) == 'true' ]] || exit 1
+          branch=$(gh api "$repo" --jq .default_branch)
+          [[ "$GITHUB_REF" == "refs/heads/$branch" ]] || exit 1
+          head=$(gh api "$repo/commits" --method GET -f sha="$branch" -F per_page=1 --jq '.[0].sha')
+          [[ "$head" == "$GITHUB_SHA" ]] || exit 1
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-alpha(\.[0-9]+)?$ ]] || exit 1
+          object=$(gh api "$repo/git/ref/tags/$RELEASE_TAG" --jq '.object | [.type, .sha] | @tsv')
+          # Peel annotated tags without ambiguously resolving a like-named branch.
+          for _ in {1..8}; do
+            read -r type sha <<< "$object"
+            [[ "$sha" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            if [[ "$type" != tag ]]; then break; fi
+            object=$(gh api "$repo/git/tags/$sha" --jq '.object | [.type, .sha] | @tsv')
+          done
+          [[ "$type" == commit && "$sha" == "$GITHUB_SHA" ]] || exit 1
+      - name: Retrieve the exact artifact from this run
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.pack.outputs.artifact-id }}
+          digest-mismatch: error
+          path: ${{ runner.temp }}/verified-npm-package
+      - name: Check tarball digest and reject a publicly visible npm name
+        working-directory: ${{ runner.temp }}/verified-npm-package
+        run: |
+          set -euo pipefail
+          shopt -s nullglob dotglob
+          files=(*)
+          stem=${PACKAGE_NAME#@}
+          expected="${stem/\//-}-${RELEASE_TAG#v}.tgz"
+          [[ "$TARBALL" == "$expected" && ${#files[@]} == 1 && "${files[0]}" == "$TARBALL" ]] || exit 1
+          [[ -f "$TARBALL" && ! -L "$TARBALL" && "$SHA256" =~ ^[[:xdigit:]]{64}$ ]] || exit 1
+          checksum=$(sha256sum -- "$TARBALL")
+          [[ "${checksum%% *}" == "$SHA256" ]] || { echo 'Verified tarball digest mismatch.' >&2; exit 1; }
+          visibility=$(curl --disable --silent --show-error --max-time 15 --output /dev/null \
+            --write-out '%{http_code}' "https://registry.npmjs.org/${PACKAGE_NAME/\//%2F}")
+          if [[ "$visibility" != 404 ]]; then
+            echo 'Expected an unauthenticated 404 for the intended restricted npm name.' >&2
+            exit 1
+          fi
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          package-manager-cache: false
+          registry-url: 'https://registry.npmjs.org/'
+      - name: Publish the verified tarball without scripts or repacking
+        working-directory: ${{ runner.temp }}/verified-npm-package
+        run: |
+          set -euo pipefail
+          unset NODE_AUTH_TOKEN NPM_TOKEN
+          npm publish "./$TARBALL" --registry=https://registry.npmjs.org/ \
+            --access=restricted --tag=alpha --ignore-scripts --no-provenance
