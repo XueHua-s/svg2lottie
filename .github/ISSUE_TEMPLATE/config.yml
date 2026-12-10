@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
-  - name: Security Vulnerability Reporting
+  - name: Security vulnerability reporting
     url: https://github.com/XueHua-s/svg2lottie/security/advisories/new
-    about: Please report security vulnerabilities privately via GitHub Security Advisories or as detailed in SECURITY.md.
-  - name: Community Discussions & Questions
+    about: Do not disclose suspected vulnerabilities in a public issue; use the private process described in SECURITY.md.
+  - name: Questions and usage discussions
     url: https://github.com/XueHua-s/svg2lottie/discussions
-    about: Ask questions, discuss SVG to Lottie conversion ideas, or share community feedback.
+    about: Ask usage questions or discuss supported SVG/CSS conversion behavior with the community.

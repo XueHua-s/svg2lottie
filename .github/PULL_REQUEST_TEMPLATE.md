@@ -1,27 +1,36 @@
 ## Summary
 
-<!-- Briefly describe the changes in this PR and link any related issues (e.g., Fixes #123). -->
+<!-- Describe the problem, the implementation, and the user-visible effect. Link related issues with `Fixes #123` when applicable. -->
 
-## Type of Change
+## Type of change
 
-- [ ] `feat`: New feature or SVG/CSS/Lottie capability
+- [ ] `feat`: New SVG/CSS/Lottie capability
 - [ ] `fix`: Bug fix
-- [ ] `docs`: Documentation updates
-- [ ] `refactor`: Code refactoring without changing external behavior
-- [ ] `perf`: Performance or WASM size optimization
-- [ ] `test`: Adding or updating tests / fixtures
+- [ ] `docs`: Documentation update
+- [ ] `refactor`: Internal refactor without intended behavior change
+- [ ] `perf`: Performance or WASM-size improvement
+- [ ] `test`: Tests or fixtures
 - [ ] `chore`: Build, CI, or dependency maintenance
 
-## Testing & Verification Checklist
+## Scope and compatibility
 
-- [ ] `cargo fmt --all --check` passes
-- [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings` passes
-- [ ] `cargo test --workspace --all-features` passes
-- [ ] `wasm-pack build` succeeds (if WASM bindings or core changed)
-- [ ] Playground builds cleanly (if `playground/` changed)
-- [ ] Added/updated unit tests or SVG-to-Lottie regression fixtures
-- [ ] Updated `README.md`, `README.zh-CN.md`, or `docs/` if applicable
+- Affected component(s): `svg2lottie-core`, `svg2lottie-wasm`, playground, docs, or CI: <!-- fill in -->
+- [ ] I checked the [support matrix](../docs/supported-matrix.md) and updated it if supported behavior changed.
+- [ ] I did not claim a CLI, published npm package, `.lottie` packager, or other component that is not present.
+- [ ] I avoided unrelated generated files and dependency lockfile changes.
 
-## Screenshots / Output Samples (Optional)
+## Verification
 
-<!-- Attach before/after screenshots or sample Lottie output details if relevant. -->
+- [ ] `cargo fmt --all --check`
+- [ ] `cargo clippy --workspace --all-targets --all-features -- -D warnings`
+- [ ] `cargo test --workspace --all-features`
+- [ ] `cargo check --workspace --target wasm32-unknown-unknown`
+- [ ] `wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg` (when WASM bindings or core behavior is affected)
+- [ ] `npm --prefix playground ci` and `npm --prefix playground run build` (when playground or generated WASM behavior is affected)
+- [ ] `node scripts/smoke-wasm.mjs` (when the generated package is available)
+
+Describe any checks not run and why:
+
+## Output or screenshots (optional)
+
+<!-- Include reduced JSON/output samples or screenshots when they make the change easier to review. Remove secrets and proprietary input. -->

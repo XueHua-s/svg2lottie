@@ -1,44 +1,53 @@
 name: Feature Request
-description: Request support for new SVG elements, CSS properties, or animation features
-title: "[Feat]: "
+description: Propose a supported SVG, CSS, timing, output, or developer-workflow improvement
+title: "[Feature]: "
 labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
-        Have an idea for a new SVG/CSS feature or Lottie capability? Let us know!
+        Please check the support matrix and existing issues first. Feature requests should describe a concrete input or workflow; implementation is not guaranteed for this alpha project.
 
   - type: dropdown
     id: category
     attributes:
-      label: Feature Category
+      label: Feature category
       options:
-        - SVG Geometry / Elements
-        - CSS Animation / Keyframes
-        - SMIL Animation
-        - Lottie / DotLottie Output
-        - CLI / WASM API
-        - Playground UI
+        - SVG geometry or paint
+        - CSS selectors, properties, or transforms
+        - CSS animation or timing
+        - Lottie JSON output
+        - WebAssembly binding
+        - Playground or developer workflow
+        - Documentation or CI
     validations:
       required: true
 
   - type: textarea
     id: problem
     attributes:
-      label: Problem or Use Case
-      description: What are you trying to convert or achieve that isn't currently supported?
+      label: Problem or use case
+      description: What are you trying to convert or accomplish, and why is the current behavior insufficient?
     validations:
       required: true
 
   - type: textarea
-    id: example_svg
+    id: example
     attributes:
-      label: Example SVG / CSS Snippet
-      description: Provide an example SVG/CSS snippet demonstrating the desired feature.
+      label: Minimal SVG/CSS example
+      description: Share a reduced, safe example when the request concerns input support.
       render: xml
 
   - type: textarea
     id: proposal
     attributes:
-      label: Proposed Solution / Expected Lottie Mapping
-      description: Optional thoughts on how this should map to Lottie shapes, layers, or keyframes.
+      label: Proposed behavior
+      description: Explain the expected Lottie JSON or workflow result, including compatibility considerations.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Describe workarounds or other approaches you tried.

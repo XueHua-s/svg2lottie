@@ -1,113 +1,47 @@
 # Contributing to svg2lottie
 
-First off, thank you for considering contributing to `svg2lottie`! Modern, high-performance tooling thrives when supported by a vibrant, passionate community.
+Thanks for your interest in contributing. This project is an alpha Rust/WASM library with a small private Vite playground; please check the [support matrix](docs/supported-matrix.md) before proposing behavior or relying on a conversion feature. This repository does not currently provide a CLI or a published `svg2lottie` npm package. See the [Code of Conduct](CODE_OF_CONDUCT.md) and [Security Policy](SECURITY.md) before participating or reporting a vulnerability.
 
-Please take a moment to review this document to ensure a smooth and pleasant collaboration process. All contributors and participants are expected to adhere to our [Code of Conduct](CODE_OF_CONDUCT.md).
+## Development setup
 
----
+Install a current stable Rust toolchain with `rustfmt`, `clippy`, and the `wasm32-unknown-unknown` target using [rustup](https://rustup.rs/). The project uses the Rust 2021 edition. To build the WASM package and playground, also install Node.js and npm, then install `wasm-pack` using its [official installation instructions](https://rustwasm.github.io/wasm-pack/installer/).
 
-## 🛠️ Prerequisites & Local Development Environment
+The core and WASM crates are workspace members. The npm project is only the private playground (`playground/package.json` has `"private": true`); it is not an installable/published compiler package.
 
-To build, test, and contribute to `svg2lottie`, please make sure your local environment has the following tools installed:
+From the repository root, run the same checks used by CI:
 
-1. **Rust Toolchain**:
-   - Install via [rustup](https://rustup.rs/):
-     ```bash
-     curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-     ```
-   - Target Rust stable (version `1.78+` recommended).
-   - Rust components:
-     ```bash
-     rustup component add rustfmt clippy
-     rustup target add wasm32-unknown-unknown
-     ```
-2. **wasm-pack**:
-   - For compiling Rust crates to WebAssembly:
-     ```bash
-     cargo install wasm-pack
-     ```
-3. **Node.js & Package Manager**:
-   - Node.js `v20+` LTS.
-   - We recommend [pnpm](https://pnpm.io/) (`corepack enable pnpm` or `npm install -g pnpm`).
-
----
-
-## 🌿 Branching Strategy
-
-We follow a structured Git branching workflow:
-
-- **`main`**: Production-ready branch. Always keep it stable and deployable. Direct pushes to `main` are restricted.
-- **Feature Branches**: Branch off from `main` with naming pattern:
-  - `feat/<feature-name>` (e.g., `feat/css-transform-matrix`)
-  - `fix/<bug-description>` (e.g., `fix/radial-gradient-parser`)
-  - `docs/<doc-topic>` (e.g., `docs/update-pipeline-diagram`)
-  - `refactor/<module>` (e.g., `refactor/kurbo-path-reducer`)
-- **Release Branches**: `release/vX.Y.Z` for preparing tagged production releases.
-
----
-
-## ✍️ Conventional Commits Specification
-
-We strictly follow the [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.0/) specification. All commit messages must follow this structure:
-
-```text
-<type>(<optional scope>): <description>
-
-[optional body]
-
-[optional footer(s)]
-```
-
-### Allowed Types
-
-| Type | Purpose | Example |
-| :--- | :--- | :--- |
-| `feat` | A new feature or capability | `feat(parser): add support for svg stroke-dashoffset animation` |
-| `fix` | A bug fix | `fix(lottie): correct keyframe bezier tangent inversion` |
-| `docs` | Documentation only changes | `docs: add compiler architecture pipeline documentation` |
-| `style` | Code style changes (formatting, missing semicolons, etc.) | `style: apply cargo fmt across workspace` |
-| `refactor` | Code refactoring without changing observable behavior | `refactor(math): simplify cubic bezier root solver` |
-| `perf` | Performance improvement | `perf(wasm): reduce binary footprint with lto and opt-level` |
-| `test` | Adding or correcting tests | `test(e2e): add golden test for smil motion path` |
-| `chore` | Maintenance, dependencies, CI configuration | `chore(ci): enable caching for cargo dependencies` |
-
-### Breaking Changes
-Mark breaking changes by adding an exclamation mark `!` before the colon or by including `BREAKING CHANGE:` in the footer:
-```text
-feat(core)!: migrate IR from float64 to kurbo BezPath representation
-```
-
----
-
-## 🧪 Development & Quality Assurance Workflow
-
-Before submitting a Pull Request, run the following verification pipeline locally:
-
-```bash
-# 1. Format code
+```sh
 cargo fmt --all --check
-
-# 2. Run Clippy linter with strict warning checks
 cargo clippy --workspace --all-targets --all-features -- -D warnings
-
-# 3. Execute all unit and integration tests
 cargo test --workspace --all-features
-
-# 4. Build WASM package
-wasm-pack build crates/svg2lottie-wasm --target web
-
-# 5. Lint & check playground (if modified)
-pnpm --filter playground lint
-pnpm --filter playground build
+cargo check --workspace --target wasm32-unknown-unknown
+wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg
+npm --prefix playground ci
+npm --prefix playground run build
+node scripts/smoke-wasm.mjs
 ```
 
----
+The generated `playground/src/pkg/` output is ignored by Git. The smoke script requires the WASM package from the preceding build. To run the Vite playground after those steps:
 
-## 🚀 Pull Request Checklist
+```sh
+npm --prefix playground run dev
+```
 
-1. **Fork & Branch**: Create a descriptive feature or fix branch from `main`.
-2. **Atomic Commits**: Ensure commits are logical and conform to Conventional Commits.
-3. **Tests**: Add unit tests or visual regression test fixtures under `fixtures/` for any new parser or compiler feature.
-4. **Documentation**: Update `README.md`, `README.zh-CN.md`, or relevant files in `docs/` if modifying public APIs or behavior.
-5. **PR Description**: Fill out all sections in the [Pull Request Template](.github/PULL_REQUEST_TEMPLATE.md).
-6. **Pass CI**: Ensure all GitHub Actions checks are green.
+Open the local URL printed by Vite. Do not commit generated `pkg/`, `node_modules/`, or `dist/` output.
+
+## Changes and tests
+
+- Keep changes focused and use a descriptive branch name if you work in a branch (for example, `fix/css-cascade` or `docs/support-matrix`). Use the repository's normal review workflow; this guide does not imply a particular branch-protection setting.
+- For parser/compiler changes, add or adjust unit tests and representative SVG fixtures under the repository-root `fixtures/` directory. Integration tests live in `crates/core/tests/`.
+- Check both successful output and unsupported/invalid inputs where relevant. Keep feature claims aligned with implementation and update the support matrix when the supported behavior changes.
+- For WASM or playground changes, run the corresponding package build, npm build, and smoke checks from the command list above.
+- Avoid unrelated formatting, generated files, dependency updates, and changes to `Cargo.lock`/`package-lock.json` unless required by the contribution.
+
+## Pull requests
+
+1. Open a focused pull request against the repository's target branch using the [pull request template](.github/PULL_REQUEST_TEMPLATE.md). Describe the problem, implementation, compatibility impact, and tests run; link related issues where applicable.
+2. Include a minimal SVG/CSS reproduction or expected output details for conversion changes. Do not include secrets, personal data, or third-party assets you are not permitted to share.
+3. Update the English and Chinese READMEs, architecture, or support matrix when public behavior or documented setup changes.
+4. Respond to review feedback and update the PR description when the scope or verification changes. Merge approval and CI status are handled by the repository maintainers.
+
+Commit messages using [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/) are preferred (for example, `fix(parser): handle inherited stroke opacity` or `docs: clarify alpha package boundaries`).

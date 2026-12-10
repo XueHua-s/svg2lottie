@@ -92,6 +92,10 @@ node scripts/smoke-wasm.mjs
 
 The CI workflow runs these checks on Ubuntu with the stable Rust toolchain, `wasm32-unknown-unknown`, Cargo caching, the release `wasm-pack` build, and the locked npm install. See [the architecture guide](docs/architecture.md) for the actual compiler stages and [the support matrix](docs/supported-matrix.md) for boundaries.
 
+## Project and community
+
+This is an alpha project. The playground is a private npm application for development and is not a published compiler package. For development prerequisites, verified commands, fixture locations, and pull request guidance, see [Contributing](CONTRIBUTING.md). See the [Code of Conduct](CODE_OF_CONDUCT.md), [Security Policy](SECURITY.md), [issue templates](.github/ISSUE_TEMPLATE/), and [pull request template](.github/PULL_REQUEST_TEMPLATE.md) for community and reporting processes.
+
 ## License
 
 MIT. See [LICENSE](LICENSE).

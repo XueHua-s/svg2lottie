@@ -92,6 +92,10 @@ node scripts/smoke-wasm.mjs
 
 CI 会在 Ubuntu 上使用 stable Rust、`wasm32-unknown-unknown`、Cargo 缓存、release `wasm-pack` 构建以及锁定的 npm 安装执行这些检查。实际编译阶段见[架构说明](docs/architecture.md)，边界见[功能支持矩阵](docs/supported-matrix.md)。
 
+## 项目与社区
+
+本项目仍处于 alpha 阶段。Playground 是私有 npm 开发应用，并非已发布的编译器 npm 包。开发前置条件、已验证命令、fixture 位置和 Pull Request 指引见[贡献指南](CONTRIBUTING.md)；社区行为和安全报告流程见[行为准则](CODE_OF_CONDUCT.md)、[安全政策](SECURITY.md)、[Issue 模板](.github/ISSUE_TEMPLATE/)及[Pull Request 模板](.github/PULL_REQUEST_TEMPLATE.md)。
+
 ## 许可证
 
 MIT，详见 [LICENSE](LICENSE)。

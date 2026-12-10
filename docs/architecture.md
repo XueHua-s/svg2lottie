@@ -19,7 +19,9 @@ The five-stage flow is exercised by the fixture integration tests: each compiles
 
 `crates/core/src/parser/mod.rs` parses XML with `roxmltree`, checks the root `<svg>`, reads the canvas and `viewBox`, and resolves the supported embedded CSS and presentation attributes. It recognizes SVG `<g>` and `<a>` as structural groups; supported drawable primitives become `kurbo::BezPath` values. CSS selector matching is limited to tag, class, ID, child and descendant components. It skips `<defs>`, `<title>`, `<desc>`, and metadata nodes; nested SVG viewports are unsupported.
 
-`parser/transform.rs` parses supported transform functions and decomposes the affine matrix. `parser/animation.rs` parses supported CSS `@keyframes` declarations and animation settings into per-property tracks. Their accepted subsets and explicit exclusions are listed in the [support matrix](supported-matrix.md).
+The parser accepts only the documented CSS/SVG subset: it is not a browser CSS engine. Unsupported selectors or declarations are not a promise of browser-equivalent cascade behavior; use the support matrix when deciding whether an input is in scope.
+
+`crates/core/src/parser/transform.rs` parses supported transform functions and decomposes the affine matrix. `crates/core/src/parser/animation.rs` parses supported CSS `@keyframes` declarations and animation settings into per-property tracks. Their accepted subsets and explicit exclusions are listed in the [support matrix](supported-matrix.md).
 
 ### 2. Build scene IR
 

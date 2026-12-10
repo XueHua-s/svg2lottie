@@ -1,33 +1,24 @@
 # Security Policy
 
-## Supported Versions
+`svg2lottie` is an alpha Rust/WASM library. It parses SVG/XML and selected embedded CSS and may be used on untrusted input. Treat the compiler and generated animation as untrusted-input processing software; do not infer a security guarantee from the browser-independent design, a successful conversion, or the current release status.
 
-The following versions of `svg2lottie` are currently supported with security updates:
+## Supported versions
 
-| Version | Supported          |
-| ------- | ------------------ |
-| main    | :white_check_mark: |
+There is no stable release or published compiler package yet. This project has no formal supported-version schedule; security fixes are assessed for the current alpha codebase and, when applicable, the latest release.
 
-## Reporting a Vulnerability
+## Reporting a vulnerability
 
-We take the security of `svg2lottie` seriously, especially given that SVG parsing and WebAssembly execution often process untrusted vector inputs.
+Please do not publish details of a suspected vulnerability in a public issue or discussion before maintainers have had a chance to assess it.
 
-If you discover a security vulnerability (such as parser panics/DoS, XXE/entity expansion issues, memory safety bugs, or malformed output vulnerabilities), please **do not** open a public GitHub Issue.
+Preferred: submit a private report through [GitHub Security Advisories](https://github.com/XueHua-s/svg2lottie/security/advisories/new), if private vulnerability reporting is available for this repository. If it is unavailable, email `xuehualjx@gmail.com` with a concise subject such as `[SECURITY] svg2lottie`; do not include unrelated personal or confidential data. Do not send confidential vulnerability details to the general issue tracker.
 
-Instead, please report it privately through one of the following channels:
+Include, when safe to share:
 
-1. **GitHub Security Advisories** (Preferred): Use the [Private Vulnerability Reporting](https://github.com/XueHua-s/svg2lottie/security/advisories/new) feature in the repository.
-2. **Email**: Send a detailed report to `xuehualjx@gmail.com` with the subject `[SECURITY] svg2lottie: <short description>`.
+- A concise description of impact and affected component (`svg2lottie-core`, `svg2lottie-wasm`, or the playground).
+- A minimal SVG/CSS input or proof of concept, with secrets and unrelated data removed.
+- The affected commit/version and reproduction steps.
+- Relevant Rust, OS, Node.js, and browser/runtime versions.
 
-### What to Include
+## Response and disclosure
 
-- Type of issue (e.g., infinite loop, panic, out-of-bounds read, CSS injection).
-- Minimal reproducible SVG/CSS input or proof-of-concept.
-- Affected crate/package (`svg2lottie-core`, `svg2lottie-wasm`, `svg2lottie-cli`, or `playground`).
-- Environment details (Rust version, OS, Node.js/browser version).
-
-### Response Timeline
-
-- **Acknowledgement**: Within 48 hours of receipt.
-- **Initial Assessment**: Within 5 business days.
-- **Resolution & Disclosure**: We will coordinate with you on a fix and public advisory once a patch is ready.
+The maintainers will make a reasonable effort to acknowledge and investigate reports, but no response or resolution deadline is guaranteed. Please coordinate public disclosure with maintainers after the issue has been assessed and a fix or mitigation is available. Do not include exploit details in a public pull request until coordinated disclosure is agreed.
