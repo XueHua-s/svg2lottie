@@ -12,7 +12,7 @@ use lightningcss::{
     values::color::CssColor,
 };
 use roxmltree::Node;
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashSet};
 
 #[derive(Clone, Debug, Default)]
 pub(super) struct Props {
@@ -53,7 +53,7 @@ pub(super) fn resolve_props(
         ..Props::default()
     };
     let inherited_paint = props.clone();
-    let mut values = HashMap::new();
+    let mut values = BTreeMap::new();
     for attr in node.attributes() {
         if let Some(name) = presentation_property(attr.name()) {
             values.insert(
@@ -110,7 +110,7 @@ pub(super) fn resolve_props(
 }
 
 fn cascade(
-    values: &mut HashMap<&'static str, (Specificity, Value)>,
+    values: &mut BTreeMap<&'static str, (Specificity, Value)>,
     decl: &Decl,
     priority: Specificity,
 ) {
