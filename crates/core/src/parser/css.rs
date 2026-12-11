@@ -14,6 +14,8 @@ use lightningcss::{
 use roxmltree::Node;
 use std::collections::{BTreeMap, HashMap};
 
+const MAX_SELECTOR_COMBINATORS: usize = 32;
+
 pub(super) struct CssRule {
     pub(super) selectors: Vec<(u32, Vec<SelectorPart>)>,
     pub(super) decls: Vec<Decl>,
@@ -80,7 +82,8 @@ pub(super) fn parse_css(root: Node<'_, '_>) -> Result<Css, CompileError> {
                         .0
                         .iter()
                         .filter_map(selector_parts)
-                        .collect();
+                        .map(check_selector_length)
+                        .collect::<Result<_, _>>()?;
                     out.rules.push(CssRule {
                         selectors,
                         decls: declarations(&style.declarations)?,
@@ -193,19 +196,56 @@ fn selector_parts(selector: &Selector<'_>) -> Option<(u32, Vec<SelectorPart>)> {
     Some((selector.specificity(), parts))
 }
 
-pub(super) fn matches_selector(node: Node<'_, '_>, parts: &[SelectorPart]) -> bool {
-    // COST: O(depth) per compound selector part
-    matches_selector_with_depth(node, parts, 0)
+fn check_selector_length(
+    selector: (u32, Vec<SelectorPart>),
+) -> Result<(u32, Vec<SelectorPart>), CompileError> {
+    if selector
+        .1
+        .iter()
+        .filter(|part| matches!(part, SelectorPart::Child | SelectorPart::Descendant))
+        .count()
+        > MAX_SELECTOR_COMBINATORS
+    {
+        return Err(CompileError::UnsupportedFeature(format!(
+            "CSS selector exceeds {MAX_SELECTOR_COMBINATORS} combinators"
+        )));
+    }
+    Ok(selector)
 }
 
-fn matches_selector_with_depth(node: Node<'_, '_>, parts: &[SelectorPart], depth: usize) -> bool {
-    if depth > 32 {
-        return false;
+pub(super) fn matches_selector(mut node: Node<'_, '_>, parts: &[SelectorPart]) -> bool {
+    // COST: O(depth) per compound selector part.
+    // Match whole child-only chains. The nearest matching chain leaves at least
+    // as many ancestors for the remaining chains as any farther match would.
+    for (index, chain) in parts
+        .split(|part| matches!(part, SelectorPart::Descendant))
+        .enumerate()
+    {
+        let matched = if index == 0 {
+            match_child_chain(node, chain)
+        } else {
+            node.ancestors()
+                .skip(1)
+                .filter(Node::is_element)
+                .find_map(|ancestor| match_child_chain(ancestor, chain))
+        };
+        let Some(last) = matched else {
+            return false;
+        };
+        node = last;
     }
-    for (index, part) in parts.iter().enumerate() {
+    true
+}
+
+// Returns the furthest ancestor consumed by the chain, starting at `node`.
+fn match_child_chain<'a, 'input>(
+    mut node: Node<'a, 'input>,
+    parts: &[SelectorPart],
+) -> Option<Node<'a, 'input>> {
+    for part in parts {
         match part {
-            SelectorPart::Tag(tag) if node.tag_name().name() != tag => return false,
-            SelectorPart::Id(id) if node.attribute("id") != Some(id.as_str()) => return false,
+            SelectorPart::Tag(tag) if node.tag_name().name() != tag => return None,
+            SelectorPart::Id(id) if node.attribute("id") != Some(id.as_str()) => return None,
             SelectorPart::Class(class)
                 if !node
                     .attribute("class")
@@ -213,22 +253,11 @@ fn matches_selector_with_depth(node: Node<'_, '_>, parts: &[SelectorPart], depth
                     .split_ascii_whitespace()
                     .any(|v| v == class) =>
             {
-                return false
+                return None
             }
-            SelectorPart::Child => {
-                return node
-                    .parent_element()
-                    .is_some_and(|parent| matches_selector_with_depth(parent, &parts[index + 1..], depth + 1))
-            }
-            SelectorPart::Descendant => {
-                return node
-                    .ancestors()
-                    .skip(1)
-                    .filter(Node::is_element)
-                    .any(|parent| matches_selector_with_depth(parent, &parts[index + 1..], depth + 1))
-            }
+            SelectorPart::Child => node = node.parent_element()?,
             _ => {}
         }
     }
-    true
+    Some(node)
 }
