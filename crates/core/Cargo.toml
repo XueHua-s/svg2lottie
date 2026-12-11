@@ -11,7 +11,7 @@ kurbo = { version = "0.13", features = ["serde"] }
 # Alpha 65 references its grid module even with default features disabled.
 lightningcss = { version = "=1.0.0-alpha.65", default-features = false, features = ["grid"] }
 # 0.28.3 uses cssparser 0.37 and is incompatible with alpha 65's cssparser 0.33.
-parcel_selectors = "=0.28.2"
+parcel_selectors = "=0.28.3"
 # 0.21.2 tokenizes nested XML without recursing on the native or WASM stack.
 roxmltree = "0.21.2"
 serde = { version = "1", features = ["derive"] }
