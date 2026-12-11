@@ -19,4 +19,4 @@ thiserror = "2"
 
 [target.wasm32-unknown-unknown.dependencies]
 # Enable Lightning CSS's getrandom backend for browser and Node.js builds.
-getrandom = { version = "0.3", default-features = false, features = ["wasm_js"] }
+getrandom = { version = "0.4", default-features = false, features = ["wasm_js"] }
