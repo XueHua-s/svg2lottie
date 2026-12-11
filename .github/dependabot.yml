@@ -10,9 +10,20 @@ updates:
       - rust
 
   - package-ecosystem: npm
-    directories:
-      - /playground
-      - /packages/svg2lottie/smoke
+    directory: /playground
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 10
+    labels:
+      - dependencies
+      - frontend
+    ignore:
+      # typescript-eslint 8.75.0 requires TypeScript >=4.8.4 <6.1.0.
+      - dependency-name: typescript
+        versions: [">=6.1"]
+
+  - package-ecosystem: npm
+    directory: /packages/svg2lottie/smoke
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
