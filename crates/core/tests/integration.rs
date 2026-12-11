@@ -6,15 +6,16 @@ const SPINNER: &str = include_str!("../../../fixtures/spinner.svg");
 const CHECKMARK: &str = include_str!("../../../fixtures/checkmark.svg");
 const PULSE: &str = include_str!("../../../fixtures/pulse.svg");
 
-fn fixture(svg: &str) -> Value {
-    let json = compile_svg_to_lottie(svg, FPS).expect("fixture should compile");
+fn fixture(svg: &str, fps: f64) -> Value {
+    let json = compile_svg_to_lottie(svg, fps).expect("fixture should compile");
     let animation: Value = serde_json::from_str(&json).expect("compiler should return JSON");
     assert!(animation["v"].as_str().is_some_and(|v| v.starts_with("5.")));
-    near(number(&animation["fr"]), FPS);
+    near(number(&animation["fr"]), fps);
     near(number(&animation["ip"]), 0.0);
     near(number(&animation["w"]), 64.0);
     near(number(&animation["h"]), 64.0);
     assert!(!array(&animation["layers"]).is_empty());
+    assert_finite_json(&animation, "$");
     animation
 }
 
@@ -31,6 +32,25 @@ fn near(actual: f64, expected: f64) {
         (actual - expected).abs() < 1e-6,
         "expected {expected}, got {actual}"
     );
+}
+
+fn assert_finite_json(value: &Value, path: &str) {
+    match value {
+        // serde_json emits null for non-finite f64s.
+        Value::Null => panic!("null at {path}"),
+        Value::Number(_) => assert!(number(value).is_finite(), "non-finite number at {path}"),
+        Value::Array(items) => {
+            for (index, item) in items.iter().enumerate() {
+                assert_finite_json(item, &format!("{path}[{index}]"));
+            }
+        }
+        Value::Object(fields) => {
+            for (key, field) in fields {
+                assert_finite_json(field, &format!("{path}.{key}"));
+            }
+        }
+        Value::Bool(_) | Value::String(_) => {}
+    }
 }
 
 fn shapes<'a>(items: &'a [Value], ty: &str) -> Vec<&'a Value> {
@@ -64,7 +84,7 @@ fn start_at(keys: &[Value], frame: f64) -> &Value {
 
 #[test]
 fn spinner_rotates_its_nested_arc_and_animates_trim_offset() {
-    let animation = fixture(SPINNER);
+    let animation = fixture(SPINNER, FPS);
     near(number(&animation["op"]), 84.0);
 
     let layers = array(&animation["layers"]);
@@ -104,11 +124,8 @@ fn spinner_rotates_its_nested_arc_and_animates_trim_offset() {
 
 #[test]
 fn checkmark_draws_in_order_and_keeps_both_strokes_visible() {
-    let animation = fixture(CHECKMARK);
-    assert!(
-        number(&animation["op"]) > 39.0,
-        "final frame remains visible"
-    );
+    let animation = fixture(CHECKMARK, FPS);
+    near(number(&animation["op"]), 40.0); // Frame 39 remains visible.
 
     let mut reveals: Vec<_> = array(&animation["layers"])
         .iter()
@@ -136,7 +153,7 @@ fn checkmark_draws_in_order_and_keeps_both_strokes_visible() {
 
 #[test]
 fn pulse_scales_and_fades_about_its_center_over_an_alternating_cycle() {
-    let animation = fixture(PULSE);
+    let animation = fixture(PULSE, FPS);
     near(number(&animation["op"]), 78.0);
     let dot = array(&animation["layers"])
         .iter()
@@ -153,6 +170,34 @@ fn pulse_scales_and_fades_about_its_center_over_an_alternating_cycle() {
         near(number(start_at(track, 39.0)), to);
         near(number(start_at(track, 78.0)), from);
     }
+}
+
+#[test]
+fn checkmark_keeps_its_final_frame_at_fractional_frame_rates() {
+    // The last stroke finishes at 650 ms. The exclusive out point is one
+    // frame past the first whole frame that shows the completed stroke.
+    for (fps, expected_out) in [(29.97, 21.0), (59.94, 40.0)] {
+        let animation = fixture(CHECKMARK, fps);
+        near(number(&animation["op"]), expected_out);
+    }
+}
+
+#[test]
+fn prefixed_attributes_do_not_shadow_svg_width_or_class() {
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:ext="urn:ext"
+    ext:width="128" width="64" height="64" viewBox="0 0 64 64">
+  <style>.real { fill: red }</style>
+  <rect ext:class="other" class="real" width="44" height="44"/>
+</svg>"#;
+    let animation = fixture(svg, FPS); // Also asserts the unprefixed width (64).
+    let [rect] = array(&animation["layers"]) else {
+        panic!("expected one rectangle layer");
+    };
+    let fills = shapes(array(&rect["shapes"]), "fl");
+    let [fill] = fills.as_slice() else {
+        panic!("expected one fill");
+    };
+    assert_eq!(fill["c"]["k"], serde_json::json!([1.0, 0.0, 0.0, 1.0]));
 }
 
 #[test]
