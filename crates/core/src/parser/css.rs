@@ -194,6 +194,14 @@ fn selector_parts(selector: &Selector<'_>) -> Option<(u32, Vec<SelectorPart>)> {
 }
 
 pub(super) fn matches_selector(node: Node<'_, '_>, parts: &[SelectorPart]) -> bool {
+    // COST: O(depth) per compound selector part
+    matches_selector_with_depth(node, parts, 0)
+}
+
+fn matches_selector_with_depth(node: Node<'_, '_>, parts: &[SelectorPart], depth: usize) -> bool {
+    if depth > 32 {
+        return false;
+    }
     for (index, part) in parts.iter().enumerate() {
         match part {
             SelectorPart::Tag(tag) if node.tag_name().name() != tag => return false,
@@ -210,14 +218,14 @@ pub(super) fn matches_selector(node: Node<'_, '_>, parts: &[SelectorPart]) -> bo
             SelectorPart::Child => {
                 return node
                     .parent_element()
-                    .is_some_and(|parent| matches_selector(parent, &parts[index + 1..]))
+                    .is_some_and(|parent| matches_selector_with_depth(parent, &parts[index + 1..], depth + 1))
             }
             SelectorPart::Descendant => {
                 return node
                     .ancestors()
                     .skip(1)
                     .filter(Node::is_element)
-                    .any(|parent| matches_selector(parent, &parts[index + 1..]))
+                    .any(|parent| matches_selector_with_depth(parent, &parts[index + 1..], depth + 1))
             }
             _ => {}
         }
