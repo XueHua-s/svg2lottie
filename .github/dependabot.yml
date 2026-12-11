@@ -8,6 +8,10 @@ updates:
     labels:
       - dependencies
       - rust
+    ignore:
+      # Match Lightning CSS's getrandom 0.3 so the WASM backend feature applies to it.
+      - dependency-name: getrandom
+        versions: [">=0.4"]
 
   - package-ecosystem: npm
     directory: /playground
