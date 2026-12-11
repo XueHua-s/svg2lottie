@@ -8,12 +8,15 @@ description = "Pure Rust SVG and CSS animation compiler for Lottie"
 
 [dependencies]
 kurbo = { version = "0.13", features = ["serde"] }
-# Alpha 65 references its grid module even with default features disabled.
-lightningcss = { version = "=1.0.0-alpha.65", default-features = false, features = ["grid"] }
-# 0.28.3 uses cssparser 0.37 and is incompatible with alpha 65's cssparser 0.33.
-parcel_selectors = "=0.28.2"
+lightningcss = { version = "=1.0.0-alpha.72", default-features = false }
+# Keep selector types on the cssparser version used by Lightning CSS.
+parcel_selectors = "=0.28.3"
 # 0.21.2 tokenizes nested XML without recursing on the native or WASM stack.
 roxmltree = "0.21.2"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 thiserror = "2"
+
+[target.wasm32-unknown-unknown.dependencies]
+# Enable Lightning CSS's getrandom backend for browser and Node.js builds.
+getrandom = { version = "0.3", default-features = false, features = ["wasm_js"] }
