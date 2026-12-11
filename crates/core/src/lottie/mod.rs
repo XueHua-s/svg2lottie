@@ -37,9 +37,9 @@ pub(crate) fn emit_lottie(scene: &SceneIr, timeline: &Timeline) -> Result<String
         children,
         assets: Vec::new(),
     };
-    let viewport = emitter.viewport_layer();
+    let viewport = emitter.viewport_layer()?;
     let mut layers = Vec::new();
-    emitter.emit_layers(&roots, viewport.as_ref().map(|_| 1), &mut layers);
+    emitter.emit_layers(&roots, viewport.as_ref().map(|_| 1), &mut layers)?;
     layers.extend(viewport);
     Ok(serde_json::to_string(&json!({
         "v": "5.7.0", "fr": timeline.fps, "ip": 0, "op": timeline.out_frame,
@@ -65,21 +65,17 @@ impl Emitter<'_> {
         layer
     }
 
-    fn viewport_layer(&self) -> Option<Value> {
+    fn viewport_layer(&self) -> Result<Option<Value>, CompileError> {
         let viewport = self.scene.viewport_transform;
         // Keep the viewport outside every authored transform, including nonuniform scaling.
-        (viewport != Transform::default()).then(|| {
-            self.layer(
-                3,
-                1,
-                "SVG viewport",
-                None,
-                transform(viewport, [0.0; 2], &[], scalar(100.0)),
-            )
-        })
+        if viewport == Transform::default() {
+            return Ok(None);
+        }
+        let ks = transform(viewport, [0.0; 2], &[], scalar(100.0))?;
+        Ok(Some(self.layer(3, 1, "SVG viewport", None, ks)))
     }
 
-    fn group_transform(&self, index: usize, parent: Option<usize>) -> Value {
+    fn group_transform(&self, index: usize, parent: Option<usize>) -> Result<Value, CompileError> {
         let source = &self.scene.layers[index];
         let name = source.id.as_deref().unwrap_or("SVG group");
         let ks = transform(
@@ -87,11 +83,16 @@ impl Emitter<'_> {
             source.transform_origin,
             &self.timeline.layers[index].transform,
             scalar(100.0),
-        );
-        self.layer(3, layer_index(index), name, parent, ks)
+        )?;
+        Ok(self.layer(3, layer_index(index), name, parent, ks))
     }
 
-    fn emit_layers(&mut self, indices: &[usize], parent: Option<usize>, output: &mut Vec<Value>) {
+    fn emit_layers(
+        &mut self,
+        indices: &[usize],
+        parent: Option<usize>,
+        output: &mut Vec<Value>,
+    ) -> Result<(), CompileError> {
         for &index in indices.iter().rev() {
             let source = &self.scene.layers[index];
             let tracks = &self.timeline.layers[index];
@@ -100,27 +101,30 @@ impl Emitter<'_> {
                 .id
                 .clone()
                 .unwrap_or_else(|| format!("SVG element {}", index + 1));
-            let opacity = animated(source.opacity, &tracks.opacity, |value| [value * 100.0]);
+            let opacity = animated(source.opacity, &tracks.opacity, "opacity", |value| {
+                [value * 100.0]
+            })?;
             if let Some(path) = &source.path {
                 let ks = transform(
                     source.transform,
                     source.transform_origin,
                     &tracks.transform,
                     opacity,
-                );
+                )?;
                 let mut layer = self.layer(4, ind, &name, parent, ks);
-                layer["shapes"] = json!(shape_items(path, source, tracks));
+                layer["shapes"] = json!(shape_items(path, source, tracks)?);
                 output.push(layer);
             } else {
                 let children = self.children[index].clone();
                 if opacity != scalar(100.0) && !children.is_empty() {
-                    output.push(self.opacity_composition(index, &children, &name, opacity));
+                    output.push(self.opacity_composition(index, &children, &name, opacity)?);
                 } else {
-                    self.emit_layers(&children, Some(ind), output);
-                    output.push(self.group_transform(index, parent));
+                    self.emit_layers(&children, Some(ind), output)?;
+                    output.push(self.group_transform(index, parent)?);
                 }
             }
         }
+        Ok(())
     }
 
     fn opacity_composition(
@@ -129,19 +133,19 @@ impl Emitter<'_> {
         children: &[usize],
         name: &str,
         opacity: Value,
-    ) -> Value {
+    ) -> Result<Value, CompileError> {
         let mut layers = Vec::new();
-        self.emit_layers(children, Some(layer_index(index)), &mut layers);
+        self.emit_layers(children, Some(layer_index(index)), &mut layers)?;
         // Precomps clip to their own dimensions. Recreate the transform chain inside
         // the asset so this box is the actual canvas, even for transformed children.
-        let viewport = self.viewport_layer();
+        let viewport = self.viewport_layer()?;
         let mut current = Some(index);
         while let Some(group) = current {
             current = self.scene.layers[group].parent;
             let parent = current
                 .map(layer_index)
                 .or_else(|| viewport.as_ref().map(|_| 1));
-            layers.push(self.group_transform(group, parent));
+            layers.push(self.group_transform(group, parent)?);
         }
         layers.extend(viewport);
         let id = format!("svg-group-{index}");
@@ -151,12 +155,12 @@ impl Emitter<'_> {
             layer_index(index),
             name,
             None,
-            transform(Transform::default(), [0.0; 2], &[], opacity),
+            transform(Transform::default(), [0.0; 2], &[], opacity)?,
         );
         composition["refId"] = json!(id);
         composition["w"] = json!(self.scene.width.ceil());
         composition["h"] = json!(self.scene.height.ceil());
-        composition
+        Ok(composition)
     }
 }
 
@@ -164,47 +168,51 @@ fn layer_index(scene_index: usize) -> usize {
     scene_index + 2
 }
 
-fn shape_items(path: &kurbo::BezPath, source: &LayerIr, tracks: &LayerTimeline) -> Vec<Value> {
-    let paths: Vec<_> = bezpath_to_lottie(path)
+fn shape_items(
+    path: &kurbo::BezPath,
+    source: &LayerIr,
+    tracks: &LayerTimeline,
+) -> Result<Vec<Value>, CompileError> {
+    let paths: Vec<_> = bezpath_to_lottie(path)?
         .into_iter()
         .map(|contour| json!({"ty": "sh", "ks": {"a": 0, "k": contour}, "nm": "Path", "hd": false}))
         .collect();
     if paths.is_empty() {
-        return paths;
+        return Ok(paths);
     }
     let fill = source.fill.as_ref().map(fill_item);
     if let Some(stroke) = &source.stroke {
         // Trim Paths modify geometry. Isolate stroke geometry so fill stays intact.
-        if let Some(trim) = dash::trim(path, stroke, &tracks.dash_offset, paths.len()) {
+        if let Some(trim) = dash::trim(path, stroke, &tracks.dash_offset, paths.len())? {
             let mut stroke_items = paths.clone();
             stroke_items.extend([stroke_item(stroke), trim]);
-            let mut items = vec![group(stroke_items, "Trimmed stroke")];
+            let mut items = vec![group(stroke_items, "Trimmed stroke")?];
             if let Some(fill) = fill {
                 let mut fill_items = paths;
                 fill_items.push(fill);
-                items.push(group(fill_items, "Untrimmed fill"));
+                items.push(group(fill_items, "Untrimmed fill")?);
             }
-            return items;
+            return Ok(items);
         }
     }
     let mut items = paths;
     // Lottie shape items paint in reverse order. Stroke overlays the fill.
     if let Some(stroke) = &source.stroke {
         let mut item = stroke_item(stroke);
-        if let Some(dashes) = dash::pattern(stroke, &tracks.dash_offset) {
+        if let Some(dashes) = dash::pattern(stroke, &tracks.dash_offset)? {
             item["d"] = json!(dashes);
         }
         items.push(item);
     }
     items.extend(fill);
-    items
+    Ok(items)
 }
 
-fn group(mut items: Vec<Value>, name: &str) -> Value {
-    let mut identity = transform(Transform::default(), [0.0; 2], &[], scalar(100.0));
+fn group(mut items: Vec<Value>, name: &str) -> Result<Value, CompileError> {
+    let mut identity = transform(Transform::default(), [0.0; 2], &[], scalar(100.0))?;
     identity["ty"] = json!("tr");
     items.push(identity);
-    json!({"ty": "gr", "it": items, "nm": name, "np": items.len() - 1, "bm": 0, "hd": false})
+    Ok(json!({"ty": "gr", "it": items, "nm": name, "np": items.len() - 1, "bm": 0, "hd": false}))
 }
 
 fn color(rgb: [f64; 3]) -> Value {
