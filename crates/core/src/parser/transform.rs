@@ -69,6 +69,12 @@ pub(super) fn parse_transform(text: Option<&str>) -> Result<Transform, CompileEr
         };
         affine *= operation;
     }
+    // Check for non-finite values before calling decompose
+    if !affine.is_finite() || !authored_rotation.is_finite() {
+        return Err(CompileError::InvalidSvg(
+            "transform matrix contains non-finite values".into(),
+        ));
+    }
     decompose(affine, authored_rotation).ok_or_else(invalid)
 }
 
