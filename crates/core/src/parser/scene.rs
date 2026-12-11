@@ -30,7 +30,7 @@ pub fn parse_svg(svg: &str) -> Result<SceneIr, CompileError> {
     let mut layers = Vec::new();
     let inherited = resolve_props(root, &Props::default(), &css)?;
     for child in root.children().filter(|n| n.is_element()) {
-        walk(child, None, &inherited, &css, view_box, &mut layers)?;
+        walk(child, None, 0, &inherited, &css, view_box, &mut layers)?;
     }
     Ok(SceneIr {
         width,
@@ -43,11 +43,17 @@ pub fn parse_svg(svg: &str) -> Result<SceneIr, CompileError> {
 fn walk(
     node: Node<'_, '_>,
     parent: Option<usize>,
+    depth: u32,
     inherited: &Props,
     css: &Css,
     view_box: Rect,
     layers: &mut Vec<LayerIr>,
 ) -> Result<(), CompileError> {
+    if depth >= 500 {
+        return Err(CompileError::UnsupportedFeature(
+            "deeply nested SVG groups (depth > 500)".into(),
+        ));
+    }
     let tag = node.tag_name().name();
     if matches!(tag, "style" | "defs" | "title" | "desc" | "metadata") {
         return Ok(());
@@ -79,7 +85,7 @@ fn walk(
         animations,
     });
     for child in node.children().filter(|n| n.is_element()) {
-        walk(child, Some(my_index), &own, css, view_box, layers)?;
+        walk(child, Some(my_index), depth + 1, &own, css, view_box, layers)?;
     }
     let path = layers[my_index].path.as_ref();
     let fill_box = if is_group
