@@ -39,6 +39,15 @@ The parser accepts only the documented CSS/SVG subset: it is not a browser CSS e
 
 `crates/core/src/lottie/mod.rs` emits a Lottie v5 JSON object with canvas size, frame range, layers, shape items, assets, and an optional viewport transform layer. Layer/group opacity is expressed on the appropriate transform; groups with opacity and children are isolated into precomposition assets. When animation-driven Trim Paths are used, the emitter separates trimmed stroke geometry from fill geometry to keep fill untrimmed. It returns compact JSON text via `serde_json`; it does not wrap that JSON in a `.lottie` archive.
 
+## Input Boundary Validation
+
+- **Scene depth.** The scene parser caps its traversal at 500 element levels below the root `<svg>`, counting the root's children as level 1. It returns `UnsupportedFeature` before entering level 501. XML tokenization in `roxmltree` does not recurse on element nesting, and scene construction uses an explicit stack to preserve preorder layer indices while resolving group bounds after visiting children. The depth cap applies to scene traversal, not to XML tokenization or the contents of skipped scene subtrees.
+- **Selector depth and cost.** CSS parsing rejects otherwise supported selectors with more than 32 child or descendant combinators as `UnsupportedFeature`. The matcher walks from right to left and selects the nearest ancestor that satisfies an entire child-connected chain before moving across the next descendant combinator. That match leaves at least as many ancestors for the remaining chains as a farther match would. This avoids backtracking and bounds work per element and selector to `O(ancestor depth × selector parts)` without capping ancestor lookback or limiting how many rules the cascade considers.
+- **Finite transforms and geometry.** The parser rejects non-finite affine coefficients and accumulated rotation before decomposition. Finite inputs can still overflow during output lowering, for example when converting scales to percentages, adding the transform origin to a position, or subtracting a vertex from a path control point. The encoder checks computed transform, path, animation, and trim values before JSON serialization; non-finite results return `InvalidSvg` rather than being clamped or serialized as `null`.
+- **Diagnostic order.** The cascade stores winning declarations in a `BTreeMap` instead of a `HashMap`. Resolving those declarations in a fixed order makes the first error reproducible when multiple values on the same element are invalid, without changing priority between competing declarations of a property. The exact order is not part of the public API.
+
+See [Input/Resource Boundaries](supported-matrix.md#inputresource-boundaries) for observable limits and diagnostics.
+
 ## Consumers and distribution
 
 - `crates/wasm/` maps one compiler call and its error to the JavaScript interface. It does not reimplement SVG/CSS behavior.

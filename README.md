@@ -86,7 +86,16 @@ The integrated Node smoke script (`scripts/smoke-wasm.mjs`) warms each fixture w
 
 Environment: Apple M5 arm64, macOS 27.3, Node v26.14.0, `wasm-pack` 0.13.1, release build with the workspace optimizer settings. The generated `playground/src/pkg/svg2lottie_wasm_bg.wasm` was **1,816,703 bytes raw** and **470,303 bytes gzip-compressed** for that build.
 
-These are fixture measurements, not latency guarantees. Results vary with CPU, runtime, SVG size/complexity, allocator/runtime versions, browser, and optimization toolchain. They exclude Vite startup, module loading, rendering, and JSON parsing. Timeline projection clips the preview at 120,000 frames and reports a diagnostic when it generates more than 20,000 keyframes for a single projected track. These limits do not bound the runtime of arbitrary inputs.
+These are fixture measurements, not latency guarantees. Results vary with CPU, runtime, SVG size/complexity, allocator/runtime versions, browser, and optimization toolchain. They exclude Vite startup, module loading, rendering, and JSON parsing.
+
+## Known limitations
+
+- SVG scene nesting: the parser traverses at most **500 element levels** below the root `<svg>`. A shape inside 500 nested groups is one level too deep and triggers an unsupported-feature diagnostic.
+- CSS selector chain depth: an otherwise supported selector with more than **32 child or descendant combinators** returns an unsupported-feature diagnostic.
+- Timing: the preview may be clipped at **120,000 composition frames**. More than **20,000 keys** during projection of a single track returns a diagnostic. This is not a cap on serialized keyframes.
+- Diagnostics: the same SVG and FPS return the same first error, but error precedence is implementation-defined.
+
+See [Input/Resource Boundaries](docs/supported-matrix.md#inputresource-boundaries) for details. These limits do not bound the compile time of arbitrary inputs.
 
 ## Development and verification
 

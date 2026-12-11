@@ -29,7 +29,7 @@ This matrix describes what the current alpha compiler actually accepts. ✅ mean
 | Stroke line join | ⚠ | Lottie output uses the emitter's fixed join mapping; SVG `stroke-linejoin` is not independently resolved. |
 | `stroke-dasharray`, `stroke-dashoffset` | ✅/⚠ | Native dash patterns are emitted. Animation-driven Trim Paths is used only for recognized single-contour cases; general multi-contour/complex patterns retain native dashes or remain partial. |
 | CSS style attributes and presentation attributes | ✅ | Supported properties participate in a cascade with inline style, specificity, `!important`, and inheritance. |
-| CSS selectors | ⚠ | Tag, `.class`, `#id`, child (`>`) and descendant selectors only. Pseudo-classes/elements, attribute selectors, sibling combinators, namespaces and other complex selectors are ignored. |
+| CSS selectors | ⚠ | Tag, `.class`, `#id`, child (`>`), and descendant selectors. Pseudo-classes/elements, attribute selectors, sibling combinators, namespaces, and other complex selectors are ignored. Otherwise supported selectors must meet the [chain-depth limit](#inputresource-boundaries). |
 | CSS lengths and numbers | ⚠ | Unitless values and `px` are supported where applicable. Relative units (`em`, `rem`, viewport units), `calc()`, and CSS custom properties are not generally resolved. Percentages are supported for opacity and `transform-origin`, not for general geometry/stroke lengths. |
 | `transform` | ✅/⚠ | `translate`, `scale`, `rotate`/`rotateZ`, `skewX`, `skewY`, and `matrix`, including supported angle units. Other transform functions and unsupported transform-list semantics fail. |
 | `transform-origin` / `transform-box` | ✅/⚠ | Supported origins using unitless/`px` offsets, percentages and keywords; selected `view-box`/`fill-box`/`content-box` behavior. Unsupported boxes/values fail. |
@@ -51,7 +51,7 @@ This matrix describes what the current alpha compiler actually accepts. ✅ mean
 | Custom animation timelines | ❌ | Non-auto timelines are rejected. |
 | SMIL (`<animate>`, `<animateTransform>`, `<animateMotion>`) | ⚠ | Not implemented in the current parser. |
 | Animated path morphing (`d`) | ⚠ | Not implemented; geometry remains static. |
-| Timeline projection bounds | ✅ | The finite preview may be clipped at 120,000 output frames. More than 20,000 generated keys in one projected IR track returns an invalid-timeline diagnostic. |
+| Timeline projection bounds | ✅ | The finite preview and per-track key generation are bounded; see [Input/Resource Boundaries](#inputresource-boundaries). |
 
 ## Outputs and environments
 
@@ -64,3 +64,16 @@ This matrix describes what the current alpha compiler actually accepts. ✅ mean
 | `.lottie`/DotLottie archive | ❌ | No packager is present in this repository. |
 | CLI | ❌ | No command-line binary is present. |
 | Browser DOM execution | ❌ | The compiler is headless; the playground is a separate Vite + `lottie-web` demonstration. |
+
+## Input/Resource Boundaries
+
+| Boundary | Limit | Behavior |
+| --- | --- | --- |
+| SVG scene nesting | 500 element levels below the root `<svg>` | The scene parser counts the root's children as level 1 and returns `UnsupportedFeature` if it reaches level 501. A shape inside 499 nested groups is within the limit; a shape inside 500 nested groups is not. This limit does not apply inside subtrees the scene parser skips, such as `<defs>`. |
+| CSS selector chain depth | 32 child (`>`) or descendant (space) combinators per selector | An otherwise supported selector with more than 32 combinators returns `UnsupportedFeature` during stylesheet parsing, even if no element would match it. The limit counts combinators, not the number of ancestors traversed. |
+| CSS cascade lookback | No separate limit | The compiler considers all collected rules for each element; earlier rules are not dropped because of their position in the stylesheet. |
+| Composition frame span | 120,000 output frames | The preview may be clipped at this frame count. |
+| Projected key generation | 20,000 keys per track | Exceeding the projection budget returns an invalid-timeline diagnostic. This is not a cap on the number of keys in the serialized JSON. |
+| Transforms, path geometry, and animated property values | Finite numbers | The parser rejects non-finite transforms. The Lottie encoder rejects non-finite values in transforms, path geometry, animated properties, and Trim Paths with `InvalidSvg` rather than writing `null` for a number. |
+
+For the same input and FPS, the first diagnostic is deterministic, but error precedence is implementation-defined. These limits are not a general bound on compile time or output size.

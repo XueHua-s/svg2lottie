@@ -4,7 +4,9 @@ All notable changes to this project are documented here. This project is in alph
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) where applicable.
 
-## [0.1.0-alpha] - Unreleased
+## [Unreleased]
+
+Target version: `0.1.0-alpha`.
 
 ### Added
 - Rust core API for compiling supported SVG and embedded CSS animation to Lottie v5 JSON.
@@ -17,9 +19,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - CI checks for formatting, strict Clippy, workspace tests, the WASM target/package, and the playground build/smoke test.
 - Bilingual usage documentation, implementation architecture, explicit support matrix, agent workflow rules, and issue/PR maintenance guidance.
 
+### Fixed
+- Report an invalid-SVG error when encoding transforms, path geometry, or animation would produce non-finite Lottie values, instead of writing `null` in place of numbers.
+- Avoid stack overflow during XML parsing and scene construction on deeply nested SVG input. Scene traversal reports an unsupported-feature diagnostic if it reaches more than 500 element levels below the root.
+- Avoid exponential backtracking when matching CSS descendant selectors.
+- Return the same first diagnostic on repeated compilations when more than one style value is invalid.
+
+### Changed
+- Report an unsupported-feature diagnostic for otherwise supported CSS selectors with more than 32 child or descendant combinators.
+- Documented the SVG nesting, CSS selector, and timeline limits in the [support matrix](docs/supported-matrix.md#inputresource-boundaries).
+
 ### Limitations
 - The project is alpha and supports a constrained SVG/CSS subset; consult the [support matrix](docs/supported-matrix.md).
 - No CLI, SMIL animation, animated path morphing, browser DOM renderer, or `.lottie`/DotLottie packager is included.
 - Timing projections are finite and bounded; infinite CSS animation becomes a finite preview composition. Package publishing and registry ownership are maintainer-only and are not implied by local validation.
-
-[0.1.0-alpha]: https://github.com/XueHua-s/svg2lottie/tree/main
