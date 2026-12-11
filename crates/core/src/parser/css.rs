@@ -1,4 +1,7 @@
-use super::animation::{Frame, Setting};
+use super::{
+    animation::{Frame, Setting},
+    unqualified_attribute,
+};
 use crate::error::CompileError;
 use lightningcss::{
     declaration::DeclarationBlock,
@@ -245,10 +248,11 @@ fn match_child_chain<'a, 'input>(
     for part in parts {
         match part {
             SelectorPart::Tag(tag) if node.tag_name().name() != tag => return None,
-            SelectorPart::Id(id) if node.attribute("id") != Some(id.as_str()) => return None,
+            SelectorPart::Id(id) if unqualified_attribute(node, "id") != Some(id.as_str()) => {
+                return None
+            }
             SelectorPart::Class(class)
-                if !node
-                    .attribute("class")
+                if !unqualified_attribute(node, "class")
                     .unwrap_or_default()
                     .split_ascii_whitespace()
                     .any(|v| v == class) =>

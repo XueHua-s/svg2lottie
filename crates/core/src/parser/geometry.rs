@@ -1,4 +1,7 @@
-use super::numbers::{number_list, parse_length};
+use super::{
+    numbers::{number_list, parse_length},
+    unqualified_attribute,
+};
 use crate::error::CompileError;
 use kurbo::BezPath;
 use roxmltree::Node;
@@ -8,7 +11,7 @@ pub(super) fn shape_path(n: Node<'_, '_>) -> Result<Option<BezPath>, CompileErro
     let mut p = BezPath::new();
     match t {
         "path" => {
-            let Some(d) = n.attribute("d") else {
+            let Some(d) = unqualified_attribute(n, "d") else {
                 return Ok(None);
             };
             if !d.trim().is_empty() {
@@ -63,7 +66,7 @@ pub(super) fn shape_path(n: Node<'_, '_>) -> Result<Option<BezPath>, CompileErro
             p.line_to((attr(n, "x2", 0.)?, attr(n, "y2", 0.)?));
         }
         "polyline" | "polygon" => {
-            let Some(points) = n.attribute("points") else {
+            let Some(points) = unqualified_attribute(n, "points") else {
                 return Ok(None);
             };
             if points.trim().is_empty() {
@@ -91,7 +94,7 @@ pub(super) fn shape_path(n: Node<'_, '_>) -> Result<Option<BezPath>, CompileErro
     Ok((!p.elements().is_empty()).then_some(p))
 }
 fn attr(n: Node<'_, '_>, name: &str, default: f64) -> Result<f64, CompileError> {
-    n.attribute(name).map_or(Ok(default), |value| {
+    unqualified_attribute(n, name).map_or(Ok(default), |value| {
         parse_length(value)
             .ok_or_else(|| CompileError::InvalidSvg(format!("invalid {name}: {value}")))
     })

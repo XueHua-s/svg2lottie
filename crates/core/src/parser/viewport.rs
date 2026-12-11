@@ -1,4 +1,7 @@
-use super::numbers::{number_list, parse_length};
+use super::{
+    numbers::{number_list, parse_length},
+    unqualified_attribute,
+};
 use crate::error::CompileError;
 use crate::ir::Transform;
 use kurbo::Rect;
@@ -9,7 +12,7 @@ pub(super) fn canvas_size(
     name: &str,
     fallback: Option<f64>,
 ) -> Result<f64, CompileError> {
-    let value = match root.attribute(name) {
+    let value = match unqualified_attribute(root, name) {
         Some(value) => parse_length(value),
         None => fallback,
     };
@@ -27,7 +30,7 @@ pub(super) fn viewport(
     let Some(view_box) = view_box else {
         return Ok(Transform::default());
     };
-    let mode = root.attribute("preserveAspectRatio").unwrap_or("xMidYMid");
+    let mode = unqualified_attribute(root, "preserveAspectRatio").unwrap_or("xMidYMid");
     let mut parts = mode.split_ascii_whitespace();
     let align = parts.next();
     let fit = parts.next();

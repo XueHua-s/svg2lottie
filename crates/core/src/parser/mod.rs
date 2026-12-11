@@ -12,3 +12,10 @@ mod viewport;
 mod tests;
 
 pub use scene::parse_svg;
+
+/// Look up an unqualified SVG attribute without matching namespaced extensions.
+fn unqualified_attribute<'a>(node: roxmltree::Node<'a, '_>, name: &str) -> Option<&'a str> {
+    node.attributes()
+        .find(|attr| attr.namespace().is_none() && attr.name() == name)
+        .map(|attr| attr.value())
+}

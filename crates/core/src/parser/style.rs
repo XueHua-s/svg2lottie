@@ -2,6 +2,7 @@ use super::{
     animation::Settings,
     css::{declarations, matches_selector, presentation_property, Css, Decl, Value},
     numbers::{parse_length, parse_num},
+    unqualified_attribute,
 };
 use crate::error::CompileError;
 use crate::ir::{FillStyle, LineCap, StrokeStyle};
@@ -78,7 +79,7 @@ pub(super) fn resolve_props(
             }
         }
     }
-    if let Some(style) = node.attribute("style") {
+    if let Some(style) = unqualified_attribute(node, "style") {
         let block = DeclarationBlock::parse_string(style, ParserOptions::default())
             .map_err(|e| CompileError::InvalidCss(format!("style attribute: {e:?}")))?;
         for decl in declarations(&block)? {
