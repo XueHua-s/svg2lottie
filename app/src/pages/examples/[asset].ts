@@ -1,15 +1,14 @@
 import type { APIContext } from 'astro';
-import init, { compile } from 'svg2lottie';
-import pulse from '../../../../fixtures/pulse.svg?raw';
+import { gallery } from '../../gallery/build';
 
-export function getStaticPaths() {
-  return ['pulse.svg', 'pulse.json'].map(asset => ({ params: { asset } }));
+export async function getStaticPaths() {
+  const files = (await gallery).flatMap(({ info, source, json }) => [
+    { params: { asset: info.id + '.svg' }, props: { body: source, mime: 'image/svg+xml' } },
+    { params: { asset: info.id + '.json' }, props: { body: json, mime: 'application/json' } },
+  ]);
+  return files;
 }
 
-export async function GET({ params }: APIContext) {
-  if (params.asset === 'pulse.svg') {
-    return new Response(pulse, { headers: { 'Content-Type': 'image/svg+xml' } });
-  }
-  await init();
-  return new Response(compile(pulse, 60), { headers: { 'Content-Type': 'application/json' } });
+export function GET({ props }: APIContext) {
+  return new Response(props.body, { headers: { 'Content-Type': props.mime } });
 }

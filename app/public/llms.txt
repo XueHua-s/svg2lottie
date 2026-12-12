@@ -12,6 +12,12 @@ Keep animation source in SVG. Edit CSS timing, transforms, opacity or stroke off
 - [npm package](https://www.npmjs.com/package/svg2lottie)
 - [Repository](https://github.com/XueHua-s/svg2lottie)
 
+## Animation examples
+
+- [Machine-readable catalog](https://svg2lottie.pages.dev/examples/catalog.json)
+- [Editable SVG, matching Lottie JSON and AI prompts](https://svg2lottie.pages.dev/examples/)
+- [中文动画示例与提示词](https://svg2lottie.pages.dev/zh/examples/)
+
 ## React Native and Expo
 
 - [Animated SVG to Lottie walkthrough](https://svg2lottie.pages.dev/react-native/)

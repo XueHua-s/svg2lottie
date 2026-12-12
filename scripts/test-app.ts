@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium, type Page } from 'playwright-core';
 import { optimize } from 'svgo';
 import { preview } from 'vite';
+import { testGallery } from './test-gallery.ts';
 import { testDiscovery } from './test-discovery.ts';
 
 async function download(page: Page, filename: string) {
@@ -90,6 +91,7 @@ try {
   const browser = await chromium.launch();
   try {
     await testDiscovery(browser, url);
+    await testGallery(browser, url);
     for (const zh of [false, true]) {
       const page = await browser.newPage({
         viewport: zh ? { width: 375, height: 812 } : { width: 1366, height: 768 },

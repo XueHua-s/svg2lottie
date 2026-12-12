@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="112" viewBox="0 0 128 112" aria-label="Favorite saved">
+  <style>
+    .heart { transform-origin: 64px 58px; animation: bounce 700ms ease-in-out forwards }
+    .sparks { transform-origin: 64px 56px; animation: burst 700ms ease-out forwards }
+    @keyframes bounce {
+      0% { transform: scale(.72) }
+      38% { transform: scale(1.14) }
+      70% { transform: scale(.94) }
+      100% { transform: scale(1) }
+    }
+    @keyframes burst {
+      0%, 22% { transform: scale(.55); opacity: 0 }
+      55% { transform: scale(.94); opacity: 1 }
+      100% { transform: scale(1.16); opacity: 0 }
+    }
+  </style>
+  <g class="sparks">
+    <path d="M16 32 L24 36 M99 20 L105 14 M12 66 H20 M105 65 L114 68 M28 87 L22 94 M96 86 L101 94"
+      stroke="#ff895f" stroke-width="4" stroke-linecap="round" fill="none"/>
+    <circle cx="66" cy="15" r="3.5" fill="#ffb431"/>
+    <circle cx="46" cy="95" r="3" fill="#fb6096"/>
+  </g>
+  <g class="heart">
+    <path d="M64 93 C58 88 25 67 25 46 C25 24 51 18 64 35 C77 18 103 24 103 46 C103 67 70 88 64 93Z" fill="#ce2755"/>
+    <path d="M64 87 C58 82 25 63 25 44 C25 23 51 16 64 33 C77 16 103 23 103 44 C103 63 70 82 64 87Z" fill="#ff5277"/>
+    <path d="M36 44 Q37 34 47 34" fill="none" stroke="#ffb5c7" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

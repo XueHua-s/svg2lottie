@@ -1,13 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, CircleCheck, CircleDot, Copy, Download, Eye, LoaderCircle, LockKeyhole, Rocket } from 'lucide-react';
-import rocket from '../../fixtures/rocket.svg?raw';
-import spinner from '../../fixtures/spinner.svg?raw';
-import checkmark from '../../fixtures/checkmark.svg?raw';
-import pulse from '../../fixtures/pulse.svg?raw';
+import { sources } from './gallery/sources';
 import { useConversion } from './useConversion';
 import { Editor } from './Editor';
 import { Player } from './Player';
 
+const { rocket, spinner, checkmark, pulse } = sources;
 const examples = [
   { svg: rocket, name: 'Rocket', zhName: '火箭', Icon: Rocket },
   { svg: spinner, name: 'Spinner', zhName: '加载', Icon: LoaderCircle },
@@ -27,7 +25,7 @@ function message(error: string, zh: boolean) {
   return Object.hasOwn(hints, error) ? hints[error]?.[zh ? 1 : 0] : error;
 }
 
-export default function Converter({ zh }: { zh: boolean }) {
+export default function Converter({ zh, galleryUrl }: { zh: boolean; galleryUrl: string }) {
   const [svg, setSvg] = useState(rocket);
   const [name, setName] = useState('rocket.svg');
   const [fps, setFps] = useState(60);
@@ -37,10 +35,10 @@ export default function Converter({ zh }: { zh: boolean }) {
   const revision = useRef(0);
   // Read a named example only on first load. Hash changes must not erase edits.
   useEffect(() => {
-    const sample = examples.find(item => '#' + item.name.toLowerCase() === location.hash);
+    const sample = Object.entries(sources).find(([id]) => '#' + id === location.hash);
     if (sample && revision.current === 0) {
-      setSvg(sample.svg);
-      setName(sample.name.toLowerCase() + '.svg');
+      setSvg(sample[1]);
+      setName(sample[0] + '.svg');
     }
   }, []);
   const result = useConversion(svg, fps, retry);
@@ -92,6 +90,7 @@ export default function Converter({ zh }: { zh: boolean }) {
         <button key={title} onClick={() => edit(sample, title.toLowerCase() + '.svg')} aria-pressed={sample === svg}>
           <Icon/>{zh ? zhName : title}
         </button>)}
+      <a className="browse" href={galleryUrl}>{zh ? '动画库' : 'Gallery'} →</a>
     </div>
     <div className="workspace">
       <Editor zh={zh} source={svg} edit={edit} revision={revision}/>

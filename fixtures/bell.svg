@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="112" viewBox="0 0 128 112" aria-label="New notification">
+  <style>
+    .bell { transform-origin: 64px 23px; animation: ring 1s ease-in-out forwards }
+    .badge { transform-origin: 89px 29px; animation: arrive 500ms ease-in-out forwards }
+    @keyframes ring {
+      0%, 100% { transform: rotate(0deg) }
+      16% { transform: rotate(15deg) }
+      36% { transform: rotate(-13deg) }
+      56% { transform: rotate(9deg) }
+      74% { transform: rotate(-6deg) }
+      89% { transform: rotate(3deg) }
+    }
+    @keyframes arrive {
+      0%, 30% { transform: scale(.15); opacity: 0 }
+      75% { transform: scale(1.12); opacity: 1 }
+      100% { transform: scale(1); opacity: 1 }
+    }
+  </style>
+  <g class="bell">
+    <circle cx="64" cy="21" r="8" fill="#cd711e"/>
+    <circle cx="64" cy="84" r="13" fill="#ba5617"/>
+    <path d="M28 74 Q37 65 37 48 C37 12 91 12 91 48 Q91 65 100 74 Q107 86 93 86 H35 Q21 86 28 74Z" fill="#ef8222"/>
+    <path d="M28 74 Q37 65 37 48 C37 12 88 12 88 48 Q88 65 96 74Z" fill="#ffb733"/>
+    <path d="M47 49 Q47 37 58 34" fill="none" stroke="#ffe587" stroke-width="7" stroke-linecap="round"/>
+  </g>
+  <g class="badge">
+    <circle cx="89" cy="29" r="18" fill="#ffffff"/>
+    <circle cx="89" cy="29" r="14" fill="#ff525d"/>
+  </g>
+</svg>

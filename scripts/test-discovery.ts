@@ -36,8 +36,9 @@ async function verifyExample(svg: string, json: string) {
   }
 }
 
-async function checkPage(page: Page, url: string, zh: boolean, guide: boolean) {
-  const suffix = guide ? 'react-native/' : '';
+async function checkPage(page: Page, url: string, zh: boolean, suffix: string) {
+  const guide = suffix === 'react-native/';
+  const gallery = suffix === 'examples/';
   const path = (zh ? '/zh/' : '/') + suffix;
   const response = await page.goto(url + path);
   assert.equal(response?.status(), 200, path);
@@ -52,17 +53,22 @@ async function checkPage(page: Page, url: string, zh: boolean, guide: boolean) {
     assert.equal(await link.getAttribute('href'), site + (lang === 'zh-CN' ? '/zh/' : '/') + suffix);
   }
   const data = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
-  assert.equal(data['@type'], guide ? 'TechArticle' : 'WebApplication');
+  assert.equal(data['@type'], guide ? 'TechArticle' : gallery ? 'CollectionPage' : 'WebApplication');
   assert.equal(data.url, site + path);
   assert.equal(data.description, await page.locator('meta[name=description]').getAttribute('content'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
-  if (guide) {
+  if (gallery) {
+    assert.equal(data.mainEntity.itemListElement.length, 9);
+    assert.equal(await page.locator('article a[download]').count(), 18);
+    assert.equal(await page.locator('article details p').count(), 9);
+  } else if (guide) {
     for (const file of ['build-pulse.mts', 'Pulse.tsx']) {
       const code = (await readFile(sample + file, 'utf8')).trim();
       assert.ok((await page.locator('pre code').allTextContents()).includes(code), file);
     }
     assert.equal(await page.locator('a[download]').count(), 2);
   } else {
+    assert.ok(await page.locator('main a[href="' + path + 'examples/"]').isVisible());
     assert.ok(await page.locator('main a[href="' + path + 'react-native/"]').isVisible());
   }
 }
@@ -84,9 +90,10 @@ export async function testDiscovery(browser: Browser, url: string) {
       const document = new DOMParser().parseFromString(source, 'application/xml');
       return Array.from(document.querySelectorAll('url > loc'), element => element.textContent);
     }, xml);
-    assert.deepEqual(paths.sort(), ['/', '/zh/', '/react-native/', '/zh/react-native/'].map(path => site + path).sort());
+    assert.deepEqual(paths.sort(), ['/', '/zh/', '/react-native/', '/zh/react-native/', '/examples/', '/zh/examples/'].map(path => site + path).sort());
     const index = await get('/llms.txt', /^text\/plain/);
     const full = await get('/llms-full.txt', /^text\/plain/);
+    assert.ok(index.includes(site + '/examples/catalog.json'));
     assert.match(index, /^# svg2lottie\n/);
     for (const path of [...paths, site + '/llms-full.txt', site + '/examples/pulse.json', site + '/examples/pulse.svg']) {
       assert.ok(path && index.includes('(' + path + ')'), path ?? 'missing link');
@@ -101,8 +108,7 @@ export async function testDiscovery(browser: Browser, url: string) {
     await verifyExample(svg, json);
     for (const zh of [false, true]) {
       await page.setViewportSize({ width: zh ? 375 : 1366, height: 812 });
-      await checkPage(page, url, zh, false);
-      await checkPage(page, url, zh, true);
+      for (const route of ['', 'react-native/', 'examples/']) await checkPage(page, url, zh, route);
     }
     const missing = await page.request.get(url + '/unknown-discovery-page/');
     assert.equal(missing.status(), 404);

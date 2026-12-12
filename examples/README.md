@@ -1,0 +1,32 @@
+# SVG and CSS animation examples
+
+[Try the gallery](https://svg2lottie.pages.dev/examples/) · [中文动画库](https://svg2lottie.pages.dev/zh/examples/) · [React Native and Expo](react-native/) · [Agent skill](../skills/svg-to-lottie/SKILL.md)
+
+Keep the SVG as the source. Edit it locally or in the converter. Use the JSON
+as a build artifact. Each link below opens a different starting file.
+All examples are covered by the repository's [MIT license](../LICENSE).
+
+| Editable source | Preview and edit | Lottie JSON at 60 fps | Player mode |
+| --- | --- | --- | --- |
+| [Audio waveform](../fixtures/equalizer.svg) | [音频波形](https://svg2lottie.pages.dev/zh/#equalizer) | [72 frames](https://svg2lottie.pages.dev/examples/equalizer.json) | Loop |
+| [Payment success](../fixtures/payment.svg) | [支付成功](https://svg2lottie.pages.dev/zh/#payment) | [49 frames](https://svg2lottie.pages.dev/examples/payment.json) | Once |
+| [Like button](../fixtures/like.svg) | [点赞反馈](https://svg2lottie.pages.dev/zh/#like) | [43 frames](https://svg2lottie.pages.dev/examples/like.json) | Once |
+| [Typing indicator](../fixtures/typing.svg) | [正在输入](https://svg2lottie.pages.dev/zh/#typing) | [72 frames](https://svg2lottie.pages.dev/examples/typing.json) | Loop |
+| [Launch](../fixtures/rocket.svg) | [火箭升空](https://svg2lottie.pages.dev/zh/#rocket) | [144 frames](https://svg2lottie.pages.dev/examples/rocket.json) | Loop |
+| [Notification bell](../fixtures/bell.svg) | [通知铃铛](https://svg2lottie.pages.dev/zh/#bell) | [61 frames](https://svg2lottie.pages.dev/examples/bell.json) | Once |
+| [Loading spinner](../fixtures/spinner.svg) | [加载指示器](https://svg2lottie.pages.dev/zh/#spinner) | [84 frames](https://svg2lottie.pages.dev/examples/spinner.json) | Loop |
+| [Draw a checkmark](../fixtures/checkmark.svg) | [完成标记](https://svg2lottie.pages.dev/zh/#checkmark) | [40 frames](https://svg2lottie.pages.dev/examples/checkmark.json) | Once |
+| [Status pulse](../fixtures/pulse.svg) | [脉冲指示灯](https://svg2lottie.pages.dev/zh/#pulse) | [78 frames](https://svg2lottie.pages.dev/examples/pulse.json) | Loop |
+
+The [catalog](https://svg2lottie.pages.dev/examples/catalog.json) exposes the
+source, output, frame count, dimensions, playback flag and an editing prompt
+in English and Chinese for each animation. One-shot animations include an
+extra frame to hold the completed drawing. Set the player's loop flag explicitly.
+The waveform is illustrative and uses no microphone input. Trigger the payment
+animation only after your app has received confirmation.
+
+To add a sample, put an original, redistributable SVG in [fixtures](../fixtures/).
+Register it in [sources](../app/src/gallery/sources.ts) and [the gallery](../app/src/gallery/catalog.ts).
+Add semantic checks and representative frames to the [gallery tests](../scripts/test-gallery.ts).
+Run `npm run build:app` and `npm run test:app`. The website builds downloadable
+JSON from the pinned npm package. Keep generated assets out of Git.

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="112" viewBox="0 0 128 112" aria-label="Typing reply">
+  <style>
+    .dot { animation: rise 1.2s ease-in-out infinite }
+    .left { animation-delay: -400ms }
+    .middle { animation-delay: -200ms }
+    @keyframes rise {
+      0%, 50%, 100% { transform: translateY(3px); opacity: .6 }
+      25% { transform: translateY(-7px); opacity: 1 }
+    }
+  </style>
+  <path d="M43 25 H87 C128 25 128 87 87 87 H61 L40 102 V87 C-1 85 1 25 43 25Z" fill="#b8caff"/>
+  <path d="M41 16 H85 C126 16 126 80 85 80 H56 L33 96 V79 C-4 70 2 16 41 16Z" fill="#4269ef"/>
+  <circle class="dot left" cx="42" cy="48" r="7" fill="#ffffff"/>
+  <circle class="dot middle" cx="63" cy="48" r="7" fill="#ffffff"/>
+  <circle class="dot" cx="84" cy="48" r="7" fill="#ffffff"/>
+</svg>

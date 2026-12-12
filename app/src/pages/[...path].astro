@@ -1,6 +1,8 @@
 ---
 import Converter from '../Converter';
 import ReactNative from '../ReactNative.astro';
+import Gallery from '../gallery/Gallery.astro';
+import { examples } from '../gallery/catalog';
 import { repo, npm, features, pages } from '../site';
 import type { InferGetStaticPropsType } from 'astro';
 import icon from '../../../docs/assets/icon.svg?url';
@@ -18,8 +20,9 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page, lang } = Astro.props;
 const zh = lang === 'zh';
 const guide = page.kind === 'guide';
+const gallery = page.kind === 'gallery';
 const { title, description, path } = page[lang];
-const [converter, mobile] = pages;
+const [converter, mobile, collection] = pages;
 const home = Astro.site!;
 const url = new URL(path, home);
 const preview = new URL(zh ? 'converter-zh.png' : 'converter.png', home);
@@ -27,7 +30,15 @@ const data = {
   '@context': 'https://schema.org',
   url, description, inLanguage: zh ? 'zh-CN' : 'en',
   isAccessibleForFree: true,
-  ...(guide ? {
+  ...(gallery ? {
+    '@type': 'CollectionPage', name: title,
+    mainEntity: {
+      '@type': 'ItemList',
+      itemListElement: examples.map(({ id, name }, i) => ({
+        '@type': 'ListItem', position: i + 1, name: name[lang], url: new URL('#' + id, url),
+      })),
+    },
+  } : guide ? {
     '@type': 'TechArticle', headline: title,
     about: ['SVG animation', 'CSS keyframes', 'Lottie JSON', 'React Native', 'Expo'],
     hasPart: {
@@ -73,9 +84,11 @@ const data = {
     <header>
       <nav>
         <a class="brand" href={converter[lang].path}><img src={icon} alt="" width="34" height="34"/>svg2lottie</a>
-        <a class="docs" href={guide ? converter[lang].path : mobile[lang].path}>
-          {guide ? (zh ? '在线转换' : 'Converter') : 'React Native'}
+        <a class="docs" href={guide || gallery ? converter[lang].path : collection[lang].path}>
+          {guide || gallery ? (zh ? '在线转换' : 'Converter') : (zh ? '动画库' : 'Gallery')}
         </a>
+        {guide ? <a class="docs" href={collection[lang].path}>{zh ? '动画库' : 'Gallery'}</a>
+          : <a class="docs" href={mobile[lang].path}>React Native</a>}
         <a href={features} class="docs">{zh ? '支持范围' : 'Supported SVG'}</a>
         <a href={npm} class="docs">npm</a>
         <a href={page[zh ? 'en' : 'zh'].path} lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '简体中文'}</a>
@@ -88,12 +101,13 @@ const data = {
       </nav>
     </header>
     <main>
-      {guide ? <ReactNative zh={zh} home={converter[lang].path}/> : <>
+      {gallery ? <Gallery zh={zh} home={converter[lang].path} mobile={mobile[lang].path}/>
+      : guide ? <ReactNative zh={zh} home={converter[lang].path}/> : <>
       <section class="intro">
         <h1>SVG <svg width="52" height="40" viewBox="0 0 52 40" fill="none" aria-hidden="true"><path d="M5 20H45M30 5L45 20L30 35" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sr">{zh ? '转' : 'to'}</span> Lottie</h1>
         <p>{zh ? '将 SVG 与 CSS 动画转换为 Lottie JSON，实时预览并下载。' : 'Convert SVG and CSS animations to Lottie JSON in your browser.'}</p>
       </section>
-      <Converter zh={zh} client:load />
+      <Converter zh={zh} galleryUrl={collection[lang].path} client:load />
       <noscript>{zh ? '请启用 JavaScript 运行本地转换器。' : 'Enable JavaScript to run the local converter.'}</noscript>
       <section class="support">
         <div>

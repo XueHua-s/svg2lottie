@@ -109,3 +109,10 @@ textarea::selection { background: #825dfc40; }
   .examples button { padding-inline: 8px; font-size: 11px; }
   .transport { padding-inline: 10px; gap: 5px; }
 }
+.examples .browse { color: var(--violet); font-weight: 700; margin-left: 4px; }
+.examples .browse:hover { text-decoration: underline; }
+@media (max-width: 600px) {
+  .examples { justify-content: flex-start; }
+  .examples strong { display: none; }
+  .examples .browse { margin-left: auto; padding: 5px 0; font-size: 12px; }
+}

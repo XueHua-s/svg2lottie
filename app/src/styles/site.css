@@ -31,7 +31,7 @@ h2 { font-size: 17px; letter-spacing: -.035em; }
 nav, main, footer { width: min(1152px, 92%); margin: auto; }
 header { background: #fff; border-bottom: 1px solid var(--line); }
 nav, footer { display: flex; align-items: center; gap: 28px; font-size: 14px; font-weight: 650; }
-nav { height: 72px; color: #505065; }
+nav { height: 72px; color: #505065; white-space: nowrap; }
 .brand { margin-right: auto; font-size: 21px; font-weight: 800; letter-spacing: -.055em; color: #17152a; }
 .github, .outlined, select {
   border-radius: 9px;
@@ -80,6 +80,9 @@ footer span { margin-right: auto; }
   h1 { font-size: 43px; }
   .intro p { margin-top: 7px; }
   .examples { margin-bottom: 16px; }
+}
+@media (min-width: 761px) and (max-width: 940px) {
+  nav { font-size: 13px; gap: 16px; }
 }
 @media (max-width: 760px) {
   nav, footer { gap: 15px; font-size: 12px; }

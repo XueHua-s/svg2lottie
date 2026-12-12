@@ -1,0 +1,75 @@
+---
+import { Pause, Play, RotateCcw, ArrowUpRight, Download, Copy } from 'lucide-react';
+import { gallery } from './build';
+import '../styles/gallery.css';
+
+interface Props { zh: boolean; home: string; mobile: string }
+const { zh, home, mobile } = Astro.props;
+const lang = zh ? 'zh' : 'en';
+const cards = await gallery;
+const filters = [
+  ['all', zh ? '全部' : 'All'],
+  ['loop', zh ? '循环' : 'Loop'],
+  ['once', zh ? '单次' : 'Play once'],
+] as const;
+---
+<section class="collection">
+  <div class="gallery-intro">
+    <a href={home}>← {zh ? '在线转换器' : 'Converter'}</a>
+    <h1>{zh ? 'SVG 与 Lottie 动画库' : 'SVG to Lottie examples'}</h1>
+    <p>{zh ? '预览 Lottie，打开源文件修改 CSS，或复制提示词交给 AI 编程助手。' : 'Preview the Lottie animation, edit its SVG and CSS, or copy a prompt for your coding agent.'}</p>
+  </div>
+  <div class="gallery-tools">
+    <div role="group" aria-label={zh ? '播放方式' : 'Playback mode'} hidden>
+      {filters.map(([key, title]) => (
+        <button data-filter={key} aria-pressed={key === 'all'}>{title}
+          <span>{cards.filter(({ info }) => key === 'all' || info.loop === (key === 'loop')).length}</span>
+        </button>
+      ))}
+    </div>
+    <a href={mobile}>React Native &amp; Expo <ArrowUpRight size={16}/></a>
+  </div>
+  <div class="tiles">
+    {cards.map(({ info }) => (
+      <article class="tile" id={info.id} data-mode={info.loop ? 'loop' : 'once'}>
+        <div class="canvas">
+          <div class="motion" aria-hidden="true" data-json={info.json}></div>
+          <noscript><img src={info.svg} width="132" height="128" alt={info.name[lang]}/></noscript>
+          <p class="preview-failure" role="alert" hidden>{zh ? '预览加载失败，请下载文件重试。' : 'Preview unavailable. Download the files to try locally.'}</p>
+          <button class="motion-control" hidden data-state="play" data-play={zh ? '播放' : 'Play'}
+            data-pause={zh ? '暂停' : 'Pause'} data-replay={zh ? '重播' : 'Replay'}>
+            <Play/><Pause/><RotateCcw/>
+          </button>
+        </div>
+        <div class="tile-info">
+          <div class="tile-title">
+            <h2>{info.name[lang]}</h2>
+            <a href={home + '#' + info.id}>{zh ? '编辑' : 'Edit'} <ArrowUpRight size={16}/></a>
+          </div>
+          <p>{info.loop ? filters[1][1] : filters[2][1]} · {info.frames} {zh ? '帧' : 'frames'} · {info.fps} FPS</p>
+          <div class="formats">
+            <a href={info.svg} download><Download/> SVG</a>
+            <a href={info.json} download><Download/> Lottie JSON</a>
+          </div>
+          <details>
+            <summary>{zh ? 'AI 修改提示词' : 'AI editing prompt'}</summary>
+            <p>{info.prompt[lang]}</p>
+            <button class="copy-prompt" hidden data-done={zh ? '已复制' : 'Copied'} data-error={zh ? '请手动复制' : 'Select and copy manually'}>
+              <Copy size={15}/><span aria-live="polite">{zh ? '复制提示词' : 'Copy prompt'}</span>
+            </button>
+          </details>
+        </div>
+      </article>
+    ))}
+  </div>
+  <div class="gallery-note">
+    <p>{zh ? '所有下载均采用 MIT 许可。循环由播放器控制。音频波形是预设动画，播放时无需麦克风。' : 'MIT-licensed downloads. Set looping in the player. The waveform is a preset animation and uses no audio input.'}</p>
+    <a href="/examples/catalog.json">{zh ? '读取示例目录' : 'Get the example catalog'} <ArrowUpRight size={16}/></a>
+  </div>
+</section>
+
+<script>
+  import { activateGallery } from './controls';
+  const collection = document.querySelector<HTMLElement>('.collection');
+  if (collection) activateGallery(collection);
+</script>
