@@ -14,7 +14,7 @@ updates:
         versions: [">=0.4"]
 
   - package-ecosystem: npm
-    directory: /playground
+    directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 10
@@ -22,18 +22,11 @@ updates:
       - dependencies
       - frontend
     ignore:
-      # typescript-eslint 8.75.0 requires TypeScript >=4.8.4 <6.1.0.
+      # Keep the linter on TS 6.0 while allowing TS 7 consumer test updates.
       - dependency-name: typescript
-        versions: [">=6.1"]
-
-  - package-ecosystem: npm
-    directory: /packages/svg2lottie/smoke
-    schedule:
-      interval: weekly
-    open-pull-requests-limit: 10
-    labels:
-      - dependencies
-      - frontend
+        versions: [">=6.1.0 <7.0.0"]
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

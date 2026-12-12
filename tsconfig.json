@@ -1,0 +1,15 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "include": [
+    "eslint.config.ts",
+    "scripts/**/*.ts",
+    "scripts/**/*.mts",
+    "packages/svg2lottie/*.ts",
+    "packages/svg2lottie/tests/**/*.ts",
+    "packages/svg2lottie/smoke/check.ts"
+  ]
+}

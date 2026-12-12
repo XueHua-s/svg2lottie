@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./docs/assets/icon.svg" width="112" height="112" alt="svg2lottie logo">
+
 # svg2lottie
 
 <p><strong>Headless SVG + selected CSS animation to Lottie JSON, implemented in Rust and WebAssembly.</strong></p>
@@ -19,6 +21,17 @@
 
 This repository is an **alpha library**, not a complete SVG renderer. It does not provide a command-line binary, browser DOM emulation, or `.lottie`/DotLottie packaging. Unsupported constructs fail with a diagnostic or are skipped according to the documented matrix; they are not silently guaranteed to match browser rendering.
 
+## Quick start
+
+Use Node.js 22, npm, rustup and wasm-pack 0.13.1. After [development setup](CONTRIBUTING.md#development-setup), run from the repository root.
+
+```sh
+npm ci --include=dev --ignore-scripts
+npm run dev
+```
+
+Open the printed local URL, select **Project icon**, and click **Download JSON**. This converts [the animated logo](docs/assets/icon.svg) at 60 FPS. Try [pulse.svg](fixtures/pulse.svg) for a smaller example. A Rust-only checkout can run `cargo test --locked -p svg2lottie-core --test integration` without Node.js.
+
 ## API
 
 ### Rust
@@ -28,11 +41,15 @@ The core crate exposes one compiler entry point:
 ```rust
 use svg2lottie_core::{compile_svg_to_lottie, CompileError};
 
-let lottie_json: Result<String, CompileError> =
-    compile_svg_to_lottie(svg_source, 60.0);
+fn main() -> Result<(), CompileError> {
+    let svg = r#"<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>"#;
+    let json = compile_svg_to_lottie(svg, 60.0)?;
+    println!("{json}");
+    Ok(())
+}
 ```
 
-`svg_source` is an SVG string. `fps` must be finite and positive. The result is a JSON string; errors include invalid SVG/CSS, invalid timing, unsupported features, and serialization failures. Add the workspace crate from a checkout with a path dependency while the project is alpha:
+`svg` is an SVG string. `fps` must be finite and positive. The result is a JSON string; errors include invalid SVG/CSS, invalid timing, unsupported features, and serialization failures. Add the workspace crate from a checkout with a path dependency while the project is alpha:
 
 ```toml
 [dependencies]
@@ -47,36 +64,35 @@ svg2lottie-core = { path = "crates/core" }
 import init, { compile } from "./pkg/svg2lottie_wasm.js";
 
 await init();
-const json = compile(svgSource, 60);
+const json = compile('<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>', 60);
 ```
 
 `compile(svg, fps)` returns a JSON string or throws a JavaScript `Error` containing the native compiler diagnostic.
 
 ### npm package (local artifact)
 
-The [package source](packages/svg2lottie/) is separate from the playground. To build and smoke-test a tarball in a clean consumer, use Node.js 22 and run this from the repository root after [development setup](CONTRIBUTING.md#development-setup) and installing the smoke-test dependencies and Chromium as described in the [release guide](docs/releasing.md):
+With the [workspace and Chromium installed](docs/releasing.md#pack-and-test-without-credentials), run `npm run pack:verify`. It builds and tests a local tarball without publishing. Install the tarball in a separate project using the [package instructions](packages/svg2lottie/README.md), then run this example in an ESM module.
 
-```sh
-node packages/svg2lottie/pack.mjs
+```js
+import init, { compile } from "@xuehua-s/svg2lottie";
+
+await init();
+const svg = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>';
+const animation = JSON.parse(compile(svg, 60));
+console.log(animation.layers.length); // 1
 ```
 
-See the [package README](packages/svg2lottie/README.md) for entry points and tested environments, and the [release guide](docs/releasing.md) for versioning and maintainer approvals. `@xuehua-s/svg2lottie` is a proposed restricted npm name; these steps do not publish the package or confirm that it can be installed from the registry.
+Node.js 22+ and Vite browser builds share this interface. Concurrent callers share initialization. After a failed load, call `init()` again. The proposed npm name is restricted and registry availability is unverified.
 
 ## Playground
 
-After [development setup](CONTRIBUTING.md#development-setup), run these commands from the repository root to build WASM, install locked playground dependencies, and start Vite:
+The [quick start](#quick-start) builds the browser entry into the ignored `packages/svg2lottie/pkg/` directory and starts Vite. Rebuild with `npm run build:lib` after editing the compiler. Edit the source and FPS, compare SVG and Lottie, replay, copy or download the JSON. Templates include spinner, checkmark, pulse and the project icon.
 
-```sh
-wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg -- --locked
-npm --prefix playground ci --include=dev --engine-strict --no-audit
-npm --prefix playground run dev
-```
-
-Open the local URL printed by Vite. The playground imports the generated package, compiles the three checked-in fixtures (`spinner`, `checkmark`, and `pulse`), and renders the resulting JSON with `lottie-web`. You can edit the SVG source and FPS, compare an isolated source SVG with the Lottie preview, replay the animation, inspect compile-time/JSON-size stats, and copy or download the JSON. The generated `playground/src/pkg/` directory is ignored by Git and must be rebuilt after a fresh checkout.
+The Lottie preview loops. If the source animation plays once, use **Replay** to restart both previews. The compiler skips some unsupported inputs such as text and referenced symbols. It can produce an empty or partial animation. The playground disables export when there are no shape paths, including inside precompositions. Check the preview and [support matrix](docs/supported-matrix.md) for mixed content.
 
 ## Measured WASM smoke results
 
-The integrated Node smoke script (`scripts/smoke-wasm.mjs`) warms each fixture with 50 calls and measures 500 synchronous `compile(svg, 60)` calls with `performance.now()`. These are historical measurements from an early alpha release build, first recorded in `e118039`, not measurements of the current build:
+The integrated Node smoke script (`scripts/smoke-wasm.ts`) warms each fixture with 50 calls and measures 500 synchronous `compile(svg, 60)` calls with `performance.now()`. These are historical measurements from an early alpha release build, first recorded in `e118039`, not measurements of the current build:
 
 | Fixture | Mean per call | p95 | Calls |
 | --- | ---: | ---: | ---: |
@@ -84,7 +100,7 @@ The integrated Node smoke script (`scripts/smoke-wasm.mjs`) warms each fixture w
 | `checkmark.svg` | 0.145 ms | 0.153 ms | 500 |
 | `pulse.svg` | 0.070 ms | 0.076 ms | 500 |
 
-Environment: Apple M5 arm64, macOS 27.3, Node v26.14.0, `wasm-pack` 0.13.1, release build with the workspace optimizer settings. The generated `playground/src/pkg/svg2lottie_wasm_bg.wasm` was **1,816,703 bytes raw** and **470,303 bytes gzip-compressed** for that build.
+Environment: Apple M5 arm64, macOS 27.3, Node v26.14.0, `wasm-pack` 0.13.1, release build with the workspace optimizer settings. The WASM binary was **1,816,703 bytes raw** and **470,303 bytes gzip-compressed** for that build.
 
 These are fixture measurements, not latency guarantees. Results vary with CPU, runtime, SVG size/complexity, allocator/runtime versions, browser, and optimization toolchain. They exclude Vite startup, module loading, rendering, and JSON parsing.
 
@@ -99,17 +115,13 @@ See [Input/Resource Boundaries](docs/supported-matrix.md#inputresource-boundarie
 
 ## Development and verification
 
-From the repository root, run the same verification command as CI:
+After [development setup](CONTRIBUTING.md#development-setup), run `./scripts/preflight.sh fast` for a quick check and `./scripts/preflight.sh full` for the complete compiler and playground checks. The latter tests the unpacked Rust crate and compares rendered frames in Chromium. Run `npm run pack:verify` separately for the npm tarball.
 
-```sh
-./scripts/preflight.sh full
-```
-
-The [compiler CI workflow](.github/workflows/ci.yml) runs this on Ubuntu with the Rust version and target pinned in [`rust-toolchain.toml`](rust-toolchain.toml). Full mode checks the 300-physical-line source cap, formatting, Clippy, Rust tests, the WASM target and build, playground lint/typecheck/build, dependency audits, and the WASM smoke test. npm package verification is separate; see the [release guide](docs/releasing.md). See [Contributing](CONTRIBUTING.md#development-setup) for prerequisites and the fast check, and the [architecture guide](docs/architecture.md) and [support matrix](docs/supported-matrix.md) for compiler boundaries.
+[Compiler CI](.github/workflows/ci.yml) and [npm CI](.github/workflows/npm.yml) split these checks to share one WASM build across browser and package tests. See [architecture](docs/architecture.md) and the [release guide](docs/releasing.md).
 
 ## Project and community
 
-This is an alpha project. The playground is a private development app and is not published. See [Contributing](CONTRIBUTING.md), the [maintenance and triage policy](docs/maintenance.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and the [Security Policy](SECURITY.md). The repository includes [issue templates](.github/ISSUE_TEMPLATE/) and a [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md). [Agent instructions](AGENTS.md) cover source and verification rules. The [Cherry Studio comparison](docs/engineering-comparison.md) explains why the toolchain stays small; it is not a claim of comparable maturity.
+This is an alpha project. The playground is a local development app. See [Contributing](CONTRIBUTING.md), the [maintenance and triage policy](docs/maintenance.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and the [Security Policy](SECURITY.md). The repository includes [issue templates](.github/ISSUE_TEMPLATE/) and a [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md). [Agent instructions](AGENTS.md) cover source and verification rules. The [Cherry Studio comparison](docs/engineering-comparison.md) explains why the toolchain stays small; it is not a claim of comparable maturity.
 
 ## License
 

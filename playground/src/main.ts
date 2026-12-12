@@ -1,12 +1,12 @@
-import lottie from "lottie-web/build/player/lottie_light";
-import type { AnimationItem } from "lottie-web";
-import init, { compile } from "./pkg/svg2lottie_wasm.js";
+import init, { compile } from "svg2lottie-local";
+import { createPreview, hasGeometry } from "./preview";
+import icon from "../../docs/assets/icon.svg?raw";
 import spinner from "../../fixtures/spinner.svg?raw";
 import checkmark from "../../fixtures/checkmark.svg?raw";
 import pulse from "../../fixtures/pulse.svg?raw";
 import "./style.css";
 
-const templates = new Map(Object.entries({ spinner, checkmark, pulse }));
+const templates = new Map(Object.entries({ spinner, checkmark, pulse, icon }));
 const templateButtons = document.querySelectorAll<HTMLButtonElement>("[data-template]");
 
 function element<T extends HTMLElement>(id: string): T {
@@ -17,11 +17,13 @@ function element<T extends HTMLElement>(id: string): T {
 
 const source = element<HTMLTextAreaElement>("source");
 const fps = element<HTMLInputElement>("fps");
-let svgPreview = element<HTMLIFrameElement>("svg-preview");
-const svgPlaceholder = element("svg-placeholder");
-const lottiePreview = element("lottie-preview");
-const lottiePlaceholder = element("lottie-placeholder");
-const replay = element<HTMLButtonElement>("replay");
+const preview = createPreview({
+  frame: element("svg-preview"),
+  sourceHint: element("svg-placeholder"),
+  stage: element("lottie-preview"),
+  resultHint: element("lottie-placeholder"),
+  replay: element("replay"),
+});
 const copy = element<HTMLButtonElement>("copy");
 const download = element<HTMLButtonElement>("download");
 const status = element("status");
@@ -30,9 +32,6 @@ const compileTime = element("compile-time");
 const jsonSize = element("json-size");
 const encoder = new TextEncoder();
 
-let animation: AnimationItem | null = null;
-let svgReady = false;
-let readinessTimer: number | undefined;
 let outputJson: string | null = null;
 let compilerReady = false;
 let compilerError: string | null = null;
@@ -49,15 +48,12 @@ function showError(message: string): void {
 }
 
 function clearOutput(placeholder: string): void {
-  window.clearTimeout(readinessTimer);
-  readinessTimer = undefined;
-  animation?.destroy();
-  animation = null;
+  preview.clearResult(placeholder);
+  resetExport();
+}
+
+function resetExport(): void {
   outputJson = null;
-  lottiePreview.replaceChildren();
-  lottiePreview.hidden = true;
-  lottiePlaceholder.textContent = placeholder;
-  lottiePlaceholder.hidden = false;
   copy.disabled = true;
   download.disabled = true;
   compileTime.textContent = "—";
@@ -66,69 +62,14 @@ function clearOutput(placeholder: string): void {
   error.textContent = "";
 }
 
-function playLottieWhenReady(): void {
-  if (svgReady && animation?.isLoaded && animation.isPaused) {
-    animation.goToAndPlay(0, true);
-  }
-}
-
-function markLottieReady(player: AnimationItem): void {
-  if (animation !== player || !player.isLoaded) return;
-  window.clearTimeout(readinessTimer);
-  readinessTimer = undefined;
-  lottiePlaceholder.hidden = true;
-  playLottieWhenReady();
-}
-
-function updateSvgPreview(svg: string): void {
-  const hasSource = svg.trim().length > 0;
-  svgReady = false;
-  svgPlaceholder.hidden = hasSource;
-  replay.disabled = !hasSource;
-  if (!hasSource) {
-    svgPreview.hidden = true;
-    svgPreview.removeAttribute("srcdoc");
-    return;
-  }
-
-  // A fresh frame also restarts the data image's CSS animation on replay.
-  const nextFrame = svgPreview.cloneNode(false) as HTMLIFrameElement;
-  nextFrame.hidden = false;
-  nextFrame.addEventListener("load", () => {
-    if (svgPreview !== nextFrame || nextFrame.hidden) return;
-    svgReady = true;
-    playLottieWhenReady();
-  }, { once: true });
-
-  // The sandboxed document contains a URL-encoded image, never SVG markup.
-  // SVG image mode keeps embedded CSS animation and disables active content
-  // and external resources. The frame also restricts resources to inline CSS
-  // for layout and the data image it displays.
-  // Replace lone UTF-16 surrogates so malformed editor input cannot strand
-  // the debounced update in an uncaught encodeURIComponent exception.
-  const safeSvg = svg.replace(/[\uD800-\uDFFF]/g, "\uFFFD");
-  const imageUrl = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(safeSvg)}`;
-  nextFrame.srcdoc = `<!doctype html>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-    <style>
-      html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
-      img { display: block; width: 100%; height: 100%; object-fit: contain; color: #a9abc1; font: 14px system-ui; }
-    </style>
-    <img alt="SVG preview" src="${imageUrl}">`;
-  const previousFrame = svgPreview;
-  svgPreview = nextFrame;
-  previousFrame.replaceWith(nextFrame);
-}
-
 function renderSource(): void {
   const svg = source.value;
-  updateSvgPreview(svg);
   if (!svg.trim()) {
     clearOutput("Enter SVG to compile it.");
     status.textContent = "Waiting for SVG";
     return;
   }
+  preview.showSource(svg);
   if (compilerError) {
     clearOutput("Compiler unavailable.");
     status.textContent = "Compiler unavailable";
@@ -151,44 +92,25 @@ function renderSource(): void {
   }
 
   try {
-    lottiePreview.hidden = false;
-    const player = lottie.loadAnimation({
-      container: lottiePreview,
-      renderer: "svg",
-      animationData: JSON.parse(json),
-      autoplay: false,
-      loop: true,
-      rendererSettings: { preserveAspectRatio: "xMidYMid meet" },
-    });
-    animation = player;
-    player.addEventListener("DOMLoaded", () => markLottieReady(player));
-    player.addEventListener("error", () => {
-      if (animation === player) renderFailed("Lottie could not render the compiled animation.");
-    });
-    if (player.isLoaded) {
-      markLottieReady(player);
-    } else {
-      // lottie-light can report config errors synchronously, before the event
-      // listener above is attached. Keep the export controls disabled unless
-      // the player becomes loaded, while allowing normal async setup briefly.
-      readinessTimer = window.setTimeout(() => {
-        readinessTimer = undefined;
-        if (animation === player && !player.isLoaded) {
-          renderFailed("Lottie could not render the compiled animation.");
-        }
-      }, 1_000);
+    const data: unknown = JSON.parse(json);
+    if (!data || typeof data !== "object" || !hasGeometry(data)) {
+      clearOutput("No supported paths to preview.");
+      status.textContent = "No supported shapes";
+      showError("No supported shape paths were found. Convert text to paths or expand <use> references in the source SVG.");
+      return;
     }
+    status.textContent = "Loading preview…";
+    preview.showResult(data, () => {
+      outputJson = json;
+      compileTime.textContent = elapsed.toFixed(3) + " ms";
+      jsonSize.textContent = (encoder.encode(json).byteLength / 1_000).toFixed(2) + " KB";
+      status.textContent = "Ready";
+      copy.disabled = false;
+      download.disabled = false;
+    }, renderFailed);
   } catch (reason) {
-    renderFailed(`Lottie could not render the compiled animation. ${describeError(reason)}`);
-    return;
+    renderFailed("Lottie could not render the compiled animation. " + describeError(reason));
   }
-
-  outputJson = json;
-  compileTime.textContent = `${elapsed.toFixed(3)} ms`;
-  jsonSize.textContent = `${(encoder.encode(json).byteLength / 1_000).toFixed(2)} KB`;
-  status.textContent = "Ready";
-  copy.disabled = false;
-  download.disabled = false;
 }
 
 function renderFailed(message: string): void {
@@ -200,11 +122,8 @@ function renderFailed(message: string): void {
 function scheduleUpdate(delay = 0): void {
   revision += 1;
   window.clearTimeout(pendingUpdate);
-  svgPreview.hidden = true;
-  svgPlaceholder.hidden = false;
-  svgPlaceholder.textContent = source.value.trim() ? "Updating preview…" : "Enter SVG to preview it.";
-  replay.disabled = true;
-  clearOutput(compilerReady ? "Compiling SVG…" : "Loading compiler…");
+  preview.reset(!!source.value.trim());
+  resetExport();
   status.textContent = compilerReady ? "Compiling…" : "Loading compiler…";
   pendingUpdate = window.setTimeout(renderSource, delay);
 }
@@ -233,11 +152,6 @@ source.addEventListener("input", () => {
   scheduleUpdate(180);
 });
 fps.addEventListener("input", () => scheduleUpdate(180));
-replay.addEventListener("click", () => {
-  animation?.goToAndStop(0, true);
-  updateSvgPreview(source.value);
-});
-
 copy.addEventListener("click", async () => {
   if (outputJson === null) return;
   const copiedRevision = revision;

@@ -5,9 +5,9 @@ import { performance } from 'node:perf_hooks';
 import { pathToFileURL } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-const packageDir = resolve(process.argv[2] ?? 'playground/src/pkg');
+const packageDir = resolve(process.argv[2] ?? 'packages/svg2lottie/pkg');
 const fixtureDir = resolve(process.argv[3] ?? 'fixtures');
-const { default: init, compile } = await import(
+const { default: init, compile }: typeof import("../packages/svg2lottie/pkg/svg2lottie_wasm.js") = await import(
   pathToFileURL(resolve(packageDir, 'svg2lottie_wasm.js')).href
 );
 const wasm = await readFile(resolve(packageDir, 'svg2lottie_wasm_bg.wasm'));
@@ -22,17 +22,38 @@ const fixtureFrames = new Map([
   ['pulse', 78],
 ]);
 
-function visit(value, check) {
+interface Track {
+  a: number;
+  k: { s: number[] }[];
+}
+interface Layer {
+  ty: number;
+  ks: { r?: Track; a: { k: number[] }; s: Track; o: Track };
+}
+interface Animation {
+  layers: Layer[];
+  v: string;
+  fr: number;
+  ip: number;
+  op: number;
+  w: number;
+  h: number;
+}
+
+function visit(value: unknown, check: (value: unknown) => void) {
   check(value);
   if (value !== null && typeof value === 'object') {
     for (const child of Object.values(value)) visit(child, check);
   }
 }
 
-function fixtureProperties(animation) {
-  const trims = [];
+function fixtureProperties(animation: Animation) {
+  const trims: { e: Track; o: Track }[] = [];
   visit(animation.layers, (value) => {
-    if (value?.ty === 'tm') trims.push(value);
+    if (value && typeof value === 'object' && 'ty' in value && value.ty === 'tm') {
+      assert.ok('e' in value && 'o' in value);
+      trims.push({ e: value.e as Track, o: value.o as Track });
+    }
   });
   return trims;
 }
@@ -41,7 +62,7 @@ for (const [name, frames] of fixtureFrames) {
   const svg = await readFile(resolve(fixtureDir, `${name}.svg`), 'utf8');
   const json = compile(svg, fps);
   assert.doesNotMatch(json, /\b(?:NaN|Infinity)\b/, name);
-  const animation = JSON.parse(json);
+  const animation: Animation = JSON.parse(json);
   visit(animation, (value) => {
     assert.notEqual(value, null, `${name} contains a null value`);
     if (typeof value === 'number') assert.ok(Number.isFinite(value), name);
@@ -60,19 +81,20 @@ for (const [name, frames] of fixtureFrames) {
   } else if (name === 'checkmark') {
     assert.ok(animation.op > frames, 'checkmark should retain its fully visible frame');
     assert.equal(trims.length, 2);
-    assert.ok(trims.every((trim) => trim.e.a === 1 && trim.e.k.at(-1).s[0] >= 100));
+    assert.ok(trims.every((trim) => trim.e.a === 1 && (trim.e.k.at(-1)?.s[0] ?? 0) >= 100));
   } else {
     assert.equal(animation.op, frames);
     const dot = animation.layers.find((layer) => layer.ty === 4);
+    assert.ok(dot);
     assert.deepEqual(dot.ks.a.k.slice(0, 2), [32, 32]);
     for (const track of [dot.ks.s, dot.ks.o]) {
       assert.equal(track.a, 1);
-      assert.deepEqual(track.k[0].s, track.k.at(-1).s);
+      assert.deepEqual(track.k[0]?.s, track.k.at(-1)?.s);
     }
   }
 
   for (let i = 0; i < warmups; i += 1) compile(svg, fps);
-  const elapsed = [];
+  const elapsed: number[] = [];
   for (let i = 0; i < samples; i += 1) {
     const start = performance.now();
     compile(svg, fps);
@@ -81,9 +103,19 @@ for (const [name, frames] of fixtureFrames) {
   const mean = elapsed.reduce((total, duration) => total + duration, 0) / samples;
   elapsed.sort((left, right) => left - right);
   const p95 = elapsed[Math.ceil(samples * 0.95) - 1];
+  assert.ok(p95 !== undefined);
   console.log(`${name}: ${mean.toFixed(3)} ms mean, ${p95.toFixed(3)} ms p95 (${samples} calls)`);
 }
 
 assert.throws(() => compile('<svg>', fps), /invalid SVG/);
 assert.throws(() => compile('<svg/>', 0), /frame rate must be finite and positive/);
+assert.throws(() => compile('<svg width="32" height="32"><rect width="5" height="5" transform="scale(1e308)"/></svg>', fps), /invalid SVG/);
+const deep = '<svg viewBox="0 0 8 8">' + '<g>'.repeat(500) + '<circle r="1"/>' + '</g>'.repeat(500) + '</svg>';
+assert.throws(() => compile(deep, fps), /deeply nested SVG/);
+const icon = await readFile(new URL('../docs/assets/icon.svg', import.meta.url), 'utf8');
+const logo: Animation = JSON.parse(compile(icon, fps));
+assert.equal(logo.w, 128);
+assert.equal(logo.h, 128);
+assert.ok(fixtureProperties(logo).some(trim => trim.e.a === 1));
+assert.ok(logo.layers.some(layer => layer.ks.s.a === 1));
 console.log(`WASM smoke passed (${wasm.byteLength} raw bytes, ${gzipSync(wasm).byteLength} gzip bytes)`);

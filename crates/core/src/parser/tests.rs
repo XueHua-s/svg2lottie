@@ -4,7 +4,7 @@ use super::parse_svg;
 fn parses_all_fixtures() {
     for name in ["checkmark.svg", "spinner.svg", "pulse.svg"] {
         let p = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../../fixtures")
+            .join("fixtures")
             .join(name);
         let s = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
         let scene = parse_svg(&s).expect(name);

@@ -12,22 +12,22 @@ const UNIT_TESTS = new Set([
   'crates/core/src/lottie/tests.rs',
   'crates/core/src/parser/tests.rs',
   'crates/core/src/timeline/tests.rs',
-  'scripts/check-source-lines.test.mjs',
+  'scripts/check-source-lines.test.mts',
 ]);
 
-function isSource(path) {
+function isSource(path: string) {
   return (SOURCE.test(path) || EXTENSIONLESS_SCRIPT.test(path))
     && !RUST_INTEGRATION_TEST.test(path) && !UNIT_TESTS.has(path);
 }
 
-function git(...args) {
+function git(...args: string[]) {
   return execFileSync('git', ['-C', ROOT, ...args], {
     stdio: ['ignore', 'pipe', 'pipe'],
     maxBuffer: 32 * 1024 * 1024,
   });
 }
 
-function records(args) {
+function records(args: string[]) {
   // Git's NUL-delimited paths are bytes, not quoted shell words or necessarily UTF-8.
   // Latin-1 provides a byte-preserving representation for matching ASCII extensions.
   const fields = git(...args, '-z').toString('latin1').split('\0');
@@ -35,7 +35,7 @@ function records(args) {
   return fields;
 }
 
-function worktreeContent(path) {
+function worktreeContent(path: string) {
   const file = Buffer.concat([Buffer.from(ROOT), Buffer.from(path, 'latin1')]);
   // Do not follow source symlinks or block on a FIFO masquerading as a source file.
   const fd = openSync(file, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
@@ -47,13 +47,13 @@ function worktreeContent(path) {
   }
 }
 
-function indexContent(entry) {
+function indexContent(entry: string) {
   const match = /^100(?:644|755) ([0-9a-f]+) 0$/.exec(entry);
-  if (!match) throw new Error('expected a regular, merged source file in the index');
+  if (!match?.[1]) throw new Error('expected a regular, merged source file in the index');
   return git('cat-file', 'blob', match[1]);
 }
 
-function lineCount(bytes) {
+function lineCount(bytes: Buffer) {
   let lines = 0;
   for (let i = 0; i < bytes.length; i += 1) {
     if (bytes[i] === 0x0a || (bytes[i] === 0x0d && bytes[i + 1] !== 0x0a)) lines += 1;
@@ -62,7 +62,7 @@ function lineCount(bytes) {
   return lines + Number(last !== undefined && last !== 0x0a && last !== 0x0d);
 }
 
-function check(staged) {
+function check(staged: boolean) {
   if (git('rev-parse', '--show-prefix').toString() !== '\n') {
     throw new Error('the line checker must live under scripts/ at the repository root');
   }
@@ -84,7 +84,7 @@ function check(staged) {
       if (lines <= LIMIT) continue;
       console.error(`source lines: ${display}: ${lines} lines (limit ${LIMIT})`);
     } catch (error) {
-      console.error(`source lines: ${display}: cannot check file: ${error.message}`);
+      console.error(`source lines: ${display}: cannot check file: ${error instanceof Error ? error.message : String(error)}`);
     }
     failed = true;
   }
@@ -101,7 +101,7 @@ if (args.length > 1 || (args.length === 1 && args[0] !== '--staged')) {
   try {
     process.exitCode = check(args[0] === '--staged');
   } catch (error) {
-    console.error(`source lines: ${error.message}`);
+    console.error(`source lines: ${error instanceof Error ? error.message : String(error)}`);
     process.exitCode = 1;
   }
 }

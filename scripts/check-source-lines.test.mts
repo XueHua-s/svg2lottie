@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { test } from 'node:test';
+import { test, type TestContext } from 'node:test';
 
 // Git hooks export repository-specific overrides, including the current index.
 // Fixtures must use their own repository and must never change the caller's index.
@@ -12,22 +12,22 @@ for (const key of execFileSync('git', ['rev-parse', '--local-env-vars'], { encod
   delete env[key];
 }
 
-function fixture(t) {
+function fixture(t: TestContext) {
   const root = mkdtempSync(join(tmpdir(), 'source lines #'));
   t.after(() => rmSync(root, { recursive: true, force: true }));
-  const git = (...args) => execFileSync('git', ['-C', root, ...args], { env, stdio: 'pipe' });
+  const git = (...args: string[]) => execFileSync('git', ['-C', root, ...args], { env, stdio: 'pipe' });
   git('init', '-q');
   mkdirSync(join(root, 'scripts'));
   copyFileSync(new URL('check-source-lines.mjs', import.meta.url), join(root, 'scripts/check-source-lines.mjs'));
   return {
     root,
     git,
-    write(path, content) {
+    write(path: string, content: string) {
       const destination = join(root, path);
       mkdirSync(dirname(destination), { recursive: true });
       writeFileSync(destination, content);
     },
-    check(...args) {
+    check(...args: string[]) {
       // Run from a nested directory to verify resolution is independent of cwd.
       const run = spawnSync(process.execPath, ['check-source-lines.mjs', ...args], {
         cwd: join(root, 'scripts'), env, encoding: 'utf8',
@@ -92,7 +92,7 @@ test('exempts only dedicated test paths and ignored, untracked build outputs', (
   repo.write('.gitignore', 'target/\npkg/\ndist/\nnode_modules/\n');
   for (const path of [
     'crates/wasm/tests/smoke.rs', 'crates/core/src/timeline/tests.rs',
-    'scripts/check-source-lines.test.mjs', 'target/debug/generated.rs',
+    'scripts/check-source-lines.test.mts', 'target/debug/generated.rs',
     'playground/src/pkg/bindings.d.ts', 'packages/example/dist/generated.mjs',
     'playground/node_modules/dependency/index.js',
   ]) repo.write(path, '\n'.repeat(301));

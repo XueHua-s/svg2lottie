@@ -50,9 +50,10 @@ See [Input/Resource Boundaries](supported-matrix.md#inputresource-boundaries) fo
 
 ## Consumers and distribution
 
-- `crates/wasm/` maps one compiler call and its error to the JavaScript interface. It does not reimplement SVG/CSS behavior.
-- `playground/` is a private Vite development app. Its WASM web build goes into ignored `playground/src/pkg/`; the app uses `lottie-web` to render the resulting JSON.
-- [`packages/svg2lottie/`](../packages/svg2lottie/) contains the npm distribution and tests the packed library as a separate consumer. It uses the same WASM crate, not the playground bundle. See the [release guide](releasing.md) for version derivation, release authorization and the no-publish verification path.
+- `crates/wasm/` exposes the core compiler and translates errors. Its release configuration enables bulk memory and non-trapping float-to-int operations during WASM optimization.
+- The root [npm workspace](../package.json) builds the web target and TypeScript bindings into the ignored `packages/svg2lottie/pkg/` directory. Node reads the sibling WASM file and the browser loads it by URL. [The shared loader](../packages/svg2lottie/src/compiler.ts) owns readiness, concurrent initialization and retry after rejection. Only the default `init` and named `compile` are public in the packaged module.
+- [Playground](../playground/src/main.ts) manages editor state, diagnostics and exports. [The preview](../playground/src/preview.ts) owns the sandboxed SVG image, Lottie player, replay and shape path detection, including precompositions. An edit invalidates the previous export immediately. The editor uses the workspace browser entry.
+- [Packaging](../packages/svg2lottie/pack.ts) assembles the compiled JS, matching generated declarations and WASM using the Cargo version. The private workspace name and its development dependencies stay local. A separate consumer installs the tarball. See the [release guide](releasing.md).
 
 ## Tests
 
@@ -60,8 +61,9 @@ See [Input/Resource Boundaries](supported-matrix.md#inputresource-boundaries) fo
 - `crates/core/src/timeline/` unit tests cover timing projection, alternate direction, negative delays, fill behavior, finite endings, common periods and limits.
 - `crates/core/src/lottie/tests.rs` tests viewport/layer ordering, group opacity precompositions, rotation, Trim Paths and dashes.
 - `crates/core/tests/integration.rs` compiles all three SVG fixtures at 60 FPS and checks spinner rotation/dash travel, ordered checkmark stroke reveals, pulse scale/opacity tracks, and typed errors for invalid FPS and malformed SVG.
-- `scripts/smoke-wasm.mjs` checks the generated WASM package, fixture JSON validity and finite values, fixture-specific keyframes, error handling, and 500-call timing samples.
+- The checkout links `crates/core/fixtures` to the shared [fixtures](../fixtures/). Cargo includes the files themselves in the archive. [The crate test](../scripts/test-crate.ts) runs tests and the documentation example from an extracted archive outside the repository.
+- `scripts/smoke-wasm.ts` checks fixture values, error paths, the project icon and 500-call timing samples.
+- `scripts/test-playground.ts` exercises the built app in Chromium. `scripts/verify-render.ts` freezes four trusted example SVGs and their downloaded Lottie output at 15 frame positions at 60 FPS. Two additional static examples check asymmetric rounded corners without a viewBox. Both renderings use the original canvas size at double pixel density. The test compares RGB differences relative to the source's distance from white, allowing less than 8% per sample for rendering variation.
+- The package [smoke test](../packages/svg2lottie/smoke/check.ts) checks the installed files, type resolution, exact Node/browser output and WASM loading under a nested URL.
 
-The WASM crate's release metadata (`crates/wasm/Cargo.toml`) passes `-O`, `--enable-bulk-memory`, and `--enable-nontrapping-float-to-int` to `wasm-opt`; the latter two feature flags are required for the optimized output emitted by this compiler. The playground preflight writes the web target to `playground/src/pkg`; the npm pack command validates its separate distribution output.
-
-Run the native tests with `cargo test --locked --workspace --all-features`; `cargo check --locked --workspace --target wasm32-unknown-unknown` checks the WASM target. For the same full check as CI, run `./scripts/preflight.sh full` from the repository root after installing the [development prerequisites](../CONTRIBUTING.md#development-setup).
+Run `cargo test --locked --workspace --all-features` for native coverage. After [development setup](../CONTRIBUTING.md#development-setup), run `./scripts/preflight.sh full` and `npm run pack:verify` for the complete local checks. In CI the Rust job runs `./scripts/preflight.sh rust` and the npm job audits dependencies and runs `npm run pack:verify` so browser tests and packaging share one build.

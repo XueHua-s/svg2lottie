@@ -51,12 +51,16 @@ jobs:
         with:
           node-version: '22'
           package-manager-cache: false
+      - name: Install locked workspace tools
+        run: npm ci --include=dev --engine-strict --ignore-scripts --no-audit --no-fund
+      - name: Audit workspaces before running their tools
+        run: npm audit --include=dev --audit-level=high
       - name: Verify existing release tag against Cargo version and checkout
         if: github.event_name == 'workflow_dispatch'
         id: release
         run: |
           set -euo pipefail
-          version=$(node packages/svg2lottie/version.mjs)
+          version=$(npm run --silent version:crate)
           if [[ ! "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-alpha(\.[0-9]+)?$ ]]; then
             echo 'This workflow only publishes the alpha release channel.' >&2
             exit 1
@@ -70,17 +74,10 @@ jobs:
           echo "tag=$tag" >> "$GITHUB_OUTPUT"
       - name: Install pinned wasm-pack
         run: cargo install wasm-pack --version 0.13.1 --locked
-      - name: Install locked package smoke tools
-        working-directory: packages/svg2lottie/smoke
-        run: npm ci --ignore-scripts --no-audit --no-fund
-      - name: Audit package smoke dependencies
-        working-directory: packages/svg2lottie/smoke
-        run: npm audit --include=dev --audit-level=high
-      - name: Install Chromium for package smoke tests
-        working-directory: packages/svg2lottie/smoke
+      - name: Install Chromium for browser and package checks
         run: ./node_modules/.bin/playwright-core install --with-deps chromium
-      - name: Build, pack and test from a clean npm consumer
-        run: node packages/svg2lottie/pack.mjs
+      - name: Build once, test the playground and verify the tarball in a clean consumer
+        run: npm run pack:verify
       - name: Record the checked release tarball
         if: github.event_name == 'workflow_dispatch'
         id: tarball

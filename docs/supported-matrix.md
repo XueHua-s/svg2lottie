@@ -9,7 +9,7 @@ This matrix describes what the current alpha compiler actually accepts. ✅ mean
 | Root `<svg>` | ✅ | Required root; positive `width`/`height` or a positive `viewBox` fallback. `viewBox` and `preserveAspectRatio` map the viewport. |
 | `<g>`, `<a>` groups | ✅ | Structural layers, inherited supported styles, nested transforms and parent links. |
 | `<path>` | ✅ | `kurbo` parses SVG path data and lowers contours/tangents to Lottie paths. |
-| `<rect>` | ✅ | Rectangles and `rx`/`ry` rounded corners. |
+| `<rect>` | ✅ | Rectangles and `rx`/`ry` rounded corners. If only one radius is specified, its authored value supplies both axes before each is capped at half its dimension. |
 | `<circle>`, `<ellipse>` | ✅ | Converted to cubic Bézier paths. |
 | `<line>`, `<polyline>`, `<polygon>` | ✅ | Open/closed paths from numeric point lists. |
 | Multiple contours in one path | ✅ | Preserved as separate Lottie shape paths. |
@@ -63,7 +63,9 @@ This matrix describes what the current alpha compiler actually accepts. ✅ mean
 | Native Rust API | ✅ | `compile_svg_to_lottie(svg, fps)` returns `Result<String, CompileError>`. |
 | `.lottie`/DotLottie archive | ❌ | No packager is present in this repository. |
 | CLI | ❌ | No command-line binary is present. |
-| Browser DOM execution | ❌ | The compiler is headless; the playground is a separate Vite + `lottie-web` demonstration. |
+| Browser DOM execution | ❌ | The compiler is headless. The playground uses Vite and `lottie-web`. |
+
+Skipped elements can leave an empty composition. The library preserves this behavior, including when all input elements are ignored. The playground checks the result for shape paths in both the main composition and its assets. Without any paths it displays a diagnostic and disables export. This check cannot detect missing content in a mixed scene or guarantee visibility.
 
 ## Input/Resource Boundaries
 

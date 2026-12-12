@@ -1,5 +1,4 @@
 # Changelog
-
 All notable changes to this project are documented here. This project is in alpha; APIs and supported input may change between releases.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) where applicable.
@@ -18,14 +17,24 @@ Target version: `0.1.0-alpha`.
 - A fail-closed 300-physical-line limit for production source, exercised by local preflight and the staged-file pre-commit hook.
 - CI checks for formatting, strict Clippy, workspace tests, the WASM target/package, and the playground build/smoke test.
 - Bilingual usage documentation, implementation architecture, explicit support matrix, agent workflow rules, and issue/PR maintenance guidance.
+- Both READMEs now feature an [animated SVG icon](docs/assets/icon.svg) that you can compile to Lottie.
+
+- Root npm workspaces, strict TypeScript tooling, generated library declarations and isolated Rust source package tests.
+- Chromium tests compare 15 animated frames and two static rounded rectangles and verify playground controls.
 
 ### Fixed
+- Copy a missing rectangle corner radius before limiting each radius to half its own axis.
+- Share one WASM initialization across callers, allow retries after failure and explain how to initialize before compiling.
+- Include the license and three SVG fixtures in the Rust core crate so its tests run after extraction.
+- Remap local source paths embedded in the release WASM binary.
+- Disable empty path exports in the playground, including documents with only text or symbol references.
 - Report an invalid-SVG error when encoding transforms, path geometry, or animation would produce non-finite Lottie values, instead of writing `null` in place of numbers.
 - Avoid stack overflow during XML parsing and scene construction on deeply nested SVG input. Scene traversal reports an unsupported-feature diagnostic if it reaches more than 500 element levels below the root.
 - Avoid exponential backtracking when matching CSS descendant selectors.
 - Return the same first diagnostic on repeated compilations when more than one style value is invalid.
 
 ### Changed
+- Build the playground and npm package from one library build. Use `npm run dev` and `npm run pack:verify` from the root. Full preflight now needs Chromium.
 - Report an unsupported-feature diagnostic for otherwise supported CSS selectors with more than 32 child or descendant combinators.
 - Documented the SVG nesting, CSS selector, and timeline limits in the [support matrix](docs/supported-matrix.md#inputresource-boundaries).
 
@@ -33,3 +42,4 @@ Target version: `0.1.0-alpha`.
 - The project is alpha and supports a constrained SVG/CSS subset; consult the [support matrix](docs/supported-matrix.md).
 - No CLI, SMIL animation, animated path morphing, browser DOM renderer, or `.lottie`/DotLottie packager is included.
 - Timing projections are finite and bounded; infinite CSS animation becomes a finite preview composition. Package publishing and registry ownership are maintainer-only and are not implied by local validation.
+- Preserve valid Unicode pairs and transparent backgrounds in the playground SVG preview.

@@ -49,8 +49,10 @@ pub(super) fn shape_path(n: Node<'_, '_>) -> Result<Option<BezPath>, CompileErro
             if w <= 0. || h <= 0. {
                 return Ok(None);
             };
-            let rx = attr(n, "rx", attr(n, "ry", 0.)?)?.min(w / 2.);
+            // A missing radius inherits the other axis's *unclamped* value.
+            let rx = attr(n, "rx", attr(n, "ry", 0.)?)?;
             let ry = attr(n, "ry", rx)?.min(h / 2.);
+            let rx = rx.min(w / 2.);
             if rx <= 0. || ry <= 0. {
                 p.move_to((x, y));
                 p.line_to((x + w, y));

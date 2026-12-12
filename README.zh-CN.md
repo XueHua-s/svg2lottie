@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="./docs/assets/icon.svg" width="112" height="112" alt="svg2lottie 图标">
+
 # svg2lottie
 
 <p><strong>使用 Rust 与 WebAssembly 实现的无浏览器 SVG + 部分 CSS 动画到 Lottie JSON 编译器。</strong></p>
@@ -19,6 +21,17 @@
 
 本仓库仍处于 **alpha 库阶段**，不是完整的 SVG 渲染器。项目目前没有命令行程序、浏览器 DOM 仿真或 `.lottie`/DotLottie 打包器。对于不支持的结构，会返回诊断或按照支持矩阵跳过；不能保证与浏览器渲染结果一致。
 
+## 快速开始
+
+建议使用 Node.js 22、npm、rustup 和 wasm-pack 0.13.1。完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录执行以下命令。
+
+```sh
+npm ci --include=dev --ignore-scripts
+npm run dev
+```
+
+打开终端显示的本地地址，选择 **Project icon** 再点击 **Download JSON**，即可用 60 FPS 转换[项目图标](docs/assets/icon.svg)。更简单的动画示例见 [pulse.svg](fixtures/pulse.svg)。如果只使用 Rust，可直接执行 `cargo test --locked -p svg2lottie-core --test integration`，无需安装 Node.js。
+
 ## API
 
 ### Rust
@@ -28,11 +41,15 @@
 ```rust
 use svg2lottie_core::{compile_svg_to_lottie, CompileError};
 
-let lottie_json: Result<String, CompileError> =
-    compile_svg_to_lottie(svg_source, 60.0);
+fn main() -> Result<(), CompileError> {
+    let svg = r#"<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>"#;
+    let json = compile_svg_to_lottie(svg, 60.0)?;
+    println!("{json}");
+    Ok(())
+}
 ```
 
-`svg_source` 是 SVG 字符串；`fps` 必须为有限且大于零的数。返回值是 JSON 字符串；错误包括 SVG/CSS 无效、时序无效、不支持的特性以及序列化失败。项目处于 alpha 阶段，从源码使用路径依赖：
+`svg` 是 SVG 字符串；`fps` 必须为有限且大于零的数。返回值是 JSON 字符串；错误包括 SVG/CSS 无效、时序无效、不支持的特性以及序列化失败。项目处于 alpha 阶段，从源码使用路径依赖：
 
 ```toml
 [dependencies]
@@ -47,36 +64,35 @@ svg2lottie-core = { path = "crates/core" }
 import init, { compile } from "./pkg/svg2lottie_wasm.js";
 
 await init();
-const json = compile(svgSource, 60);
+const json = compile('<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>', 60);
 ```
 
 `compile(svg, fps)` 成功时返回 JSON 字符串；失败时抛出包含原生编译诊断的 JavaScript `Error`。
 
 ### npm 包（本地制品）
 
-[npm 包源码](packages/svg2lottie/)与 Playground 独立。先完成[开发环境配置](CONTRIBUTING.md#development-setup)，再按[发布指南](docs/releasing.md)安装冒烟测试依赖和 Chromium。使用 Node.js 22 在仓库根目录构建 tarball，并用干净的消费项目做冒烟验证：
+按[发布指南](docs/releasing.md#pack-and-test-without-credentials)安装工作区依赖和 Chromium 后，运行 `npm run pack:verify`，即可构建和验证本地压缩包。该命令不会发布。按照[包说明](packages/svg2lottie/README.md)在独立项目中安装压缩包，再在 ESM 模块中运行以下示例。
 
-```sh
-node packages/svg2lottie/pack.mjs
+```js
+import init, { compile } from "@xuehua-s/svg2lottie";
+
+await init();
+const svg = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>';
+const animation = JSON.parse(compile(svg, 60));
+console.log(animation.layers.length); // 1
 ```
 
-入口与已验证环境见[包说明](packages/svg2lottie/README.md)，版本与维护者审批要求见[发布指南](docs/releasing.md)。`@xuehua-s/svg2lottie` 是拟用于受限发布的包名；上述命令不会发布，也不能证明已可从 npm registry 安装。
+该接口支持 Node.js 22+ 和 Vite 浏览器构建。并发调用共享初始化，加载失败后可以再次调用 `init()`。拟用的 npm 包名配置为受限访问，尚未确认可从注册表安装。
 
 ## Playground
 
-完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录按顺序运行以下命令，构建 WASM、按 lockfile 安装 Playground 依赖并启动 Vite：
+[快速开始](#快速开始)会把浏览器入口构建到由 Git 忽略的 `packages/svg2lottie/pkg/` 目录，并启动 Vite。修改编译器后使用 `npm run build:lib` 重新构建。可以编辑源码和 FPS、对照 SVG 和 Lottie、重播、复制或下载 JSON。内置样例包括 spinner、checkmark、pulse 和项目图标。
 
-```sh
-wasm-pack build crates/wasm --target web --release --out-dir ../../playground/src/pkg -- --locked
-npm --prefix playground ci --include=dev --engine-strict --no-audit
-npm --prefix playground run dev
-```
-
-打开 Vite 输出的本地 URL。playground 导入生成的包，编译仓库中固定的三个 fixture（`spinner`、`checkmark`、`pulse`），并用 `lottie-web` 渲染结果。你可以编辑 SVG 源码和 FPS，对比隔离的源 SVG 与 Lottie 预览，重播动画，查看编译耗时/JSON 大小统计，并复制或下载 JSON。`playground/src/pkg/` 已被 Git 忽略，干净检出后需要重新构建。
+Lottie 预览会循环播放。如果原始动画只播放一次，点击 **Replay** 可同时重播两侧的动画。编译器会跳过文字和符号引用等部分不支持的输入，结果可能为空或只保留部分内容。如果主合成和预合成都没有形状路径，Playground 会禁用导出。对于混合内容，请结合预览和[支持矩阵](docs/supported-matrix.md)检查转换结果。
 
 ## WASM 实测 smoke 结果
 
-集成 Node smoke 脚本（`scripts/smoke-wasm.mjs`）先对每个 fixture 预热 50 次，再使用 `performance.now()` 测量 500 次同步 `compile(svg, 60)` 调用。以下是早期 alpha release 构建的历史数据（首次记录于 `e118039`），不是当前构建的测量结果：
+集成 Node smoke 脚本（`scripts/smoke-wasm.ts`）先对每个 fixture 预热 50 次，再使用 `performance.now()` 测量 500 次同步 `compile(svg, 60)` 调用。以下是早期 alpha release 构建的历史数据（首次记录于 `e118039`），不是当前构建的测量结果：
 
 | Fixture | 单次平均 | p95 | 调用次数 |
 | --- | ---: | ---: | ---: |
@@ -84,7 +100,7 @@ npm --prefix playground run dev
 | `checkmark.svg` | 0.145 ms | 0.153 ms | 500 |
 | `pulse.svg` | 0.070 ms | 0.076 ms | 500 |
 
-环境：Apple M5 arm64、macOS 27.3、Node v26.14.0、`wasm-pack` 0.13.1；使用 workspace 优化配置的 release 构建。该构建生成的 `playground/src/pkg/svg2lottie_wasm_bg.wasm` 为 **1,816,703 字节原始大小**、**470,303 字节 gzip 大小**。
+环境：Apple M5 arm64、macOS 27.3、Node v26.14.0、`wasm-pack` 0.13.1；使用 workspace 优化配置的 release 构建。该构建的 WASM 二进制文件 为 **1,816,703 字节原始大小**、**470,303 字节 gzip 大小**。
 
 这些是 fixture 测量值，不是延迟保证。CPU、运行时、SVG 大小与复杂度、分配器/运行时版本、浏览器和优化工具链都会改变结果；测量不包含 Vite 启动、模块加载、渲染和 JSON 解析。
 
@@ -99,17 +115,13 @@ npm --prefix playground run dev
 
 ## 开发与验证
 
-在仓库根目录运行与 CI 相同的验证命令：
+完成[开发环境配置](CONTRIBUTING.md#development-setup)后，运行 `./scripts/preflight.sh fast` 进行快速检查，运行 `./scripts/preflight.sh full` 进行完整的编译器和 Playground 检查。完整检查包含解包后的 Rust 测试和 Chromium 逐帧对照。npm 压缩包需另行执行 `npm run pack:verify` 验证。
 
-```sh
-./scripts/preflight.sh full
-```
-
-[编译器 CI](.github/workflows/ci.yml)在 Ubuntu 上运行此命令，使用 [`rust-toolchain.toml`](rust-toolchain.toml) 固定的 Rust 版本与目标。完整检查覆盖生产源码的 300 物理行上限、Rust 格式、Clippy、测试、WASM 目标检查与构建、Playground lint/类型检查/构建、依赖审计及 WASM 冒烟测试。独立的 npm 打包验证见[发布指南](docs/releasing.md)。前置条件与快速检查见[贡献指南](CONTRIBUTING.md#development-setup)，源码边界见[架构说明](docs/architecture.md)与[功能支持矩阵](docs/supported-matrix.md)。
+[编译器 CI](.github/workflows/ci.yml) 和 [npm CI](.github/workflows/npm.yml) 分担这些检查，浏览器和包测试复用一次 WASM 构建。详见[架构说明](docs/architecture.md)与[发布指南](docs/releasing.md)。
 
 ## 项目与社区
 
-本项目仍处于 alpha 阶段。Playground 是不发布的私有开发应用。参与项目请查阅[贡献指南](CONTRIBUTING.md)、[问题分流与维护政策](docs/maintenance.md)、[行为准则](CODE_OF_CONDUCT.md)和[安全政策](SECURITY.md)。仓库提供 [Issue 模板](.github/ISSUE_TEMPLATE/)和 [Pull Request 模板](.github/PULL_REQUEST_TEMPLATE.md)。[代理协作规则](AGENTS.md)说明代码边界与验证要求；[Cherry Studio 工程对照](docs/engineering-comparison.md)解释本项目为何保留较轻的工程配置，不代表成熟度相同。
+本项目仍处于 alpha 阶段。Playground 是本地开发应用。参与项目请查阅[贡献指南](CONTRIBUTING.md)、[问题分流与维护政策](docs/maintenance.md)、[行为准则](CODE_OF_CONDUCT.md)和[安全政策](SECURITY.md)。仓库提供 [Issue 模板](.github/ISSUE_TEMPLATE/)和 [Pull Request 模板](.github/PULL_REQUEST_TEMPLATE.md)。[代理协作规则](AGENTS.md)说明代码边界与验证要求；[Cherry Studio 工程对照](docs/engineering-comparison.md)解释本项目为何保留较轻的工程配置，不代表成熟度相同。
 
 ## 许可证
 

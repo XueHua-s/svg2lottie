@@ -59,15 +59,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible {
 .brand { display: flex; align-items: center; gap: 0.7rem; font-size: 1.05rem; font-weight: 700; }
 
 .brand-icon {
-  display: grid;
   width: 2rem;
   height: 2rem;
-  place-items: center;
-  border: 1px solid #52426e;
-  border-radius: 0.6rem;
-  color: #ddceff;
-  background: #352850;
-  font-size: 1.35rem;
+  background: url("../../docs/assets/icon.svg") center / contain no-repeat;
 }
 
 .header-caption { color: var(--muted); font-size: 0.875rem; }
@@ -165,6 +159,9 @@ textarea:focus-visible { outline-offset: -3px; }
   background-image: radial-gradient(#39374a 1px, transparent 1px);
   background-size: 16px 16px;
 }
+
+/* Match the sandbox document so transparent pixels show the preview grid. */
+#svg-preview { color-scheme: light; }
 
 #svg-preview, #lottie-preview {
   position: absolute;

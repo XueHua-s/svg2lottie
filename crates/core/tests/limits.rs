@@ -129,3 +129,21 @@ fn mixed_selector_can_skip_a_nearer_partial_match() {
     let json = compile_svg_to_lottie(svg, 60.0).expect("selector input should compile");
     assert_eq!(rect_fill(&json), serde_json::json!([1.0, 0.0, 0.0, 1.0]));
 }
+
+#[test]
+fn repeated_animation_reports_the_projection_limit_through_the_public_api() {
+    let compile = |cycles| {
+        let svg = format!(
+            r#"<svg viewBox="0 0 8 8"><style>
+              rect {{ animation: fade 1ms linear {cycles} }}
+              @keyframes fade {{ from {{ opacity: 0 }} to {{ opacity: 1 }} }}
+            </style><rect width="8" height="8"/></svg>"#
+        );
+        compile_svg_to_lottie(&svg, 60.0)
+    };
+    let json = compile(100).expect("small finite animation");
+    let animation: Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(animation["layers"][0]["ks"]["o"]["a"], 1);
+    let error = compile(21_000).expect_err("excessive projection");
+    assert!(matches!(error, CompileError::InvalidTimeline(msg) if msg.contains("20,000")));
+}

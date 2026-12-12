@@ -24,13 +24,18 @@ npm install @xuehua-s/svg2lottie@alpha
 import init, { compile } from '@xuehua-s/svg2lottie';
 
 await init();
-const lottieJson = compile(svgSource, 60);
+const svg = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>';
+const lottieJson = compile(svg, 60);
+console.log(JSON.parse(lottieJson).layers.length); // 1
 ```
 
-Initialize before the first conversion in each runtime. `compile(svg, fps)` is
+Await `init()` before the first conversion in each runtime. Concurrent calls share
+a single load. After a failure, fix the loading problem and call `init()` again.
+Calling `compile()` before initialization completes throws an error. `compile(svg, fps)` is
 synchronous and returns a JSON **string**, not a parsed object. The frame rate must
 be finite and positive. Invalid or unsupported documents can throw a JavaScript
-`Error` containing a compiler diagnostic.
+`Error` containing a compiler diagnostic. Unsupported elements such as text and
+`<use>` can be skipped, leaving partial or empty output.
 
 - **Node.js 22+ (ESM):** `init()` reads the installed sibling WASM file; the
   install and conversion do not need runtime downloads.

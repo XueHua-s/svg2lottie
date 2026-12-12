@@ -4,26 +4,37 @@ Check the [support matrix](docs/supported-matrix.md) before proposing a new conv
 
 ## Development setup
 
-Install Git, [rustup](https://rustup.rs/), and Node.js with npm. Follow the Node version range in [`playground/package.json`](playground/package.json); compiler CI uses Node.js 22. Rustup reads [`rust-toolchain.toml`](rust-toolchain.toml) for Rust, `rustfmt`, Clippy, and `wasm32-unknown-unknown`.
+Install Git, [rustup](https://rustup.rs/), and Node.js with npm. CI uses Node.js 22. The [root manifest](package.json) lists development versions. The packaged Node entry requires Node.js 22+. Rustup reads [rust-toolchain.toml](rust-toolchain.toml) for Rust, rustfmt, Clippy and the WASM target. Use a checkout that preserves symlinks so Cargo can see the shared SVG fixtures.
 
-From the repository root, run `./scripts/preflight.sh fast` for the line cap, Rust formatting and playground lint. For full compiler verification install the pinned tools and use the same command as [compiler CI](.github/workflows/ci.yml):
+Use npm from the root. One lockfile covers the library workspace and playground. `./scripts/preflight.sh fast` installs locked dependencies, compiles and runs the line checker, runs the tool and loader tests, checks Rust formatting, and lints all TypeScript. For the playground or full verification, install the following tools.
 
 ```sh
 cargo install wasm-pack --version 0.13.1 --locked
 cargo install cargo-audit --version 0.23.0 --locked --no-default-features
-./scripts/preflight.sh full
+npm ci --include=dev --engine-strict --ignore-scripts
+npm exec -- playwright-core install chromium
 ```
 
-Full mode adds Clippy, tests, the WASM target and web build, playground typecheck/build, dependency audits, and WASM smoke. Use `./scripts/preflight.sh --help` for details. Package work must also pass the no-publish pack and clean-consumer checks in the [release guide](docs/releasing.md); the Vite app is not the npm package.
+For local development use `npm run dev`. It builds the WASM and TypeScript library before starting Vite. The Rust audit requires cargo-audit. The browser and package checks need Chromium. On Linux, use `playwright-core install --with-deps chromium` if the system libraries are missing.
+
+| Root command | Checks |
+| --- | --- |
+| `npm run check` | Fast preflight |
+| `./scripts/preflight.sh rust` | Fast checks, Clippy, workspace tests, wasm32 target, RustSec, and tests from an unpacked core crate |
+| `npm run verify:web` | Build library and playground, check TypeScript, then test WASM and Chromium rendering |
+| `npm test` or `./scripts/preflight.sh full` | Rust preflight, npm audit and web verification |
+| `npm run pack:verify` | Fresh web verification and the [independent tarball test](docs/releasing.md#pack-and-test-without-credentials) |
+
+CI shares the web build across browser and package verification. Run both full and pack checks for changes to packaging or releases. Install dependencies before invoking standalone npm scripts. Run `npm run build:lib` before `npm run typecheck` to generate WASM declarations.
 
 Git hooks are opt-in. If you have no existing hooks or `core.hooksPath`, enable the [checked-in hooks](.githooks/) with `git config --local core.hooksPath .githooks`. Otherwise chain them from your hooks instead of overriding existing settings. Pre-commit checks staged whitespace, checks the production line cap against the index, and runs fast preflight; the commit-message hook checks Conventional Commit subjects. Neither replaces the full CI check.
 
-After full preflight, start the playground with `npm --prefix playground run dev`. For a direct build and launch see the [playground instructions](README.md#playground). Do not commit generated `pkg/`, `node_modules/`, `dist/`, WASM, or tarball output.
+Do not commit generated checker JavaScript, `pkg/`, `node_modules/`, `dist/`, WASM, or tarballs. The [playground instructions](README.md#playground) describe the preview and export controls.
 
 ## Changes and tests
 
 - Open a focused change against `main`. Keep it at the [owning boundary](docs/architecture.md) and preserve unrelated work. Use a [Conventional Commit](https://www.conventionalcommits.org/en/v1.0.0/) such as `fix(parser): handle inherited stroke opacity`.
-- Production source must fit within 300 physical lines, including blank and comment lines. Run `node scripts/check-source-lines.mjs` before handing off. Split by coherent responsibility, not line count; do not move source under test or generated paths to bypass the gate.
+- Production source must fit within 300 physical lines, including blank and comment lines. Run `npm run check:lines` to compile and run the gate. Use `node scripts/check-source-lines.mjs` to rerun it. Split by coherent responsibility, not line count; do not move source under test or generated paths to bypass the gate.
 - Cover behavior changes with a minimal SVG/CSS regression in the owning module or `crates/core/tests/`, including expected output and relevant error/unsupported behavior. Use `fixtures/` for shared examples; do not include private inputs. For a behavior-preserving restructure, keep the existing tests and fixtures passing.
 - Update both READMEs when public usage or setup changes, the support matrix for conversion changes, architecture when responsibilities move, and the [changelog](CHANGELOG.md) for user-visible changes. Do not claim browser equivalence, registry publication, or a package target without evidence.
 

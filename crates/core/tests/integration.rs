@@ -2,9 +2,9 @@ use serde_json::Value;
 use svg2lottie_core::{compile_svg_to_lottie, CompileError};
 
 const FPS: f64 = 60.0;
-const SPINNER: &str = include_str!("../../../fixtures/spinner.svg");
-const CHECKMARK: &str = include_str!("../../../fixtures/checkmark.svg");
-const PULSE: &str = include_str!("../../../fixtures/pulse.svg");
+const SPINNER: &str = include_str!("../fixtures/spinner.svg");
+const CHECKMARK: &str = include_str!("../fixtures/checkmark.svg");
+const PULSE: &str = include_str!("../fixtures/pulse.svg");
 
 fn fixture(svg: &str, fps: f64) -> Value {
     let json = compile_svg_to_lottie(svg, fps).expect("fixture should compile");
@@ -212,4 +212,33 @@ fn rejects_invalid_fps_and_malformed_svg_with_typed_errors() {
         compile_svg_to_lottie("<svg>", FPS),
         Err(CompileError::InvalidSvg(_))
     ));
+}
+
+#[test]
+fn omitted_corner_radius_is_copied_before_each_axis_is_clamped() {
+    for (attrs, expected) in [
+        (r#"width="10" height="50" rx="20""#, [5., 20.]),
+        (r#"width="50" height="10" ry="20""#, [20., 5.]),
+        (r#"width="10" height="50" rx="20" ry="3""#, [5., 3.]),
+    ] {
+        let animation = fixture(
+            &format!(r#"<svg width="64" height="64"><rect {attrs}/></svg>"#),
+            FPS,
+        );
+        let vertices = &animation["layers"][0]["shapes"][0]["ks"]["k"]["v"];
+        near(number(&vertices[0][0]), expected[0]);
+        near(number(&vertices[2][1]), expected[1]);
+    }
+}
+
+#[test]
+fn skipped_elements_preserve_the_supported_subset() {
+    let skipped = r##"<defs><circle id="a" r="5"/></defs><use href="#a"/><text>Hi</text>"##;
+    let svg = |body: &str| format!(r#"<svg width="64" height="64">{skipped}{body}</svg>"#);
+    let empty: Value =
+        serde_json::from_str(&compile_svg_to_lottie(&svg(""), FPS).unwrap()).unwrap();
+    assert_eq!(empty["layers"], serde_json::json!([]));
+    let mixed = fixture(&svg(r#"<circle cx="32" cy="32" r="8"/>"#), FPS);
+    assert_eq!(array(&mixed["layers"]).len(), 1);
+    assert_eq!(mixed["layers"][0]["ty"], 4);
 }

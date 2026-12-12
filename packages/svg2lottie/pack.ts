@@ -5,13 +5,14 @@ import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { smoke } from './smoke/check.mjs';
+import { smoke } from './smoke/check.ts';
+import { workspaceVersion } from './version.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const output = join(here, 'dist');
-const template = JSON.parse(await readFile(join(here, 'package.template.json'), 'utf8'));
-const version = execFileSync(process.execPath, [join(here, 'version.mjs')], { encoding: 'utf8' }).trim();
+const template: { name: string; publishConfig: unknown; scripts?: unknown } = JSON.parse(await readFile(join(here, 'package.template.json'), 'utf8'));
+const version = workspaceVersion();
 const manifest = { ...template, version };
 assert.match(manifest.name, /^@[a-z0-9-]+\/[a-z0-9-]+$/);
 assert.deepEqual(manifest.publishConfig, {
@@ -19,37 +20,37 @@ assert.deepEqual(manifest.publishConfig, {
 });
 assert.equal(manifest.scripts, undefined, 'distributable package must not have lifecycle hooks');
 
-const digest = (algorithm, bytes, encoding) => createHash(algorithm).update(bytes).digest(encoding);
+const digest = (algorithm: string, bytes: Buffer, encoding: "base64" | "hex") => createHash(algorithm).update(bytes).digest(encoding);
 await rm(output, { recursive: true, force: true });
 const work = await mkdtemp(join(await realpath(tmpdir()), 'svg2lottie-pack-'));
 try {
   const staging = join(work, 'staging');
-  const generated = join(work, 'wasm');
+  const generated = join(here, 'pkg');
   await mkdir(staging);
   assert.equal(execFileSync('wasm-pack', ['--version'], { encoding: 'utf8' }).trim(), 'wasm-pack 0.13.1');
-  execFileSync('wasm-pack', [
-    'build', 'crates/wasm', '--target', 'web', '--release', '--out-dir', generated, '--', '--locked',
-  ], { cwd: repo, stdio: 'inherit' });
-
-  for (const path of ['browser.js', 'node.js', 'index.d.ts', 'README.md']) {
-    await copyFile(join(here, path), join(staging, path));
-  }
-  for (const path of ['svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm']) {
+  const nodeTypes = await readFile(join(generated, 'node.d.ts'));
+  assert.deepEqual(nodeTypes, await readFile(join(generated, 'browser.d.ts')), 'entry point type mismatch');
+  await writeFile(join(staging, 'index.d.ts'), nodeTypes);
+  await copyFile(join(here, 'README.md'), join(staging, 'README.md'));
+  for (const path of ['browser.js', 'node.js', 'compiler.js', 'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm']) {
     await copyFile(join(generated, path), join(staging, path));
   }
   await copyFile(join(repo, 'LICENSE'), join(staging, 'LICENSE'));
   await writeFile(join(staging, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
-  const packed = JSON.parse(execFileSync('npm', [
+  const packed: Array<{
+    name: string; version: string; filename: string; integrity: string; files: {path: string}[];
+  }> = JSON.parse(execFileSync('npm', [
     'pack', '--json', '--ignore-scripts', '--pack-destination', work,
   ], { cwd: staging, encoding: 'utf8' }));
   assert.equal(packed.length, 1);
   const [record] = packed;
+  assert.ok(record);
   assert.equal(record.name, manifest.name);
   assert.equal(record.version, manifest.version);
   assert.equal(record.filename, `${manifest.name.slice(1).replace('/', '-')}-${manifest.version}.tgz`);
   const expected = [
-    'LICENSE', 'README.md', 'package.json', 'browser.js', 'node.js', 'index.d.ts',
+    'LICENSE', 'README.md', 'package.json', 'browser.js', 'node.js', 'compiler.js', 'index.d.ts',
     'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm',
   ].sort();
   assert.deepEqual(record.files.map(({ path }) => path).sort(), expected);

@@ -1,0 +1,5 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "noEmitOnError": true },
+  "include": ["check-source-lines*.mts"]
+}

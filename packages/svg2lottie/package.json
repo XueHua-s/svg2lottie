@@ -1,0 +1,10 @@
+{
+  "name": "svg2lottie-local",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "exports": "./pkg/browser.js",
+  "devDependencies": {
+    "typescript": "7.0.2"
+  }
+}
