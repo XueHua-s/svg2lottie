@@ -3,7 +3,7 @@
 Convert SVG and supported CSS animations into Lottie v5 JSON with Rust and WebAssembly.
 Use the same ESM API in Node.js and Vite. No runtime npm dependencies or CDN are required.
 
-[Online converter](https://svg2lottie.pages.dev/) · [Supported SVG and CSS](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) · [Source](https://github.com/XueHua-s/svg2lottie)
+[Online converter](https://svg2lottie.pages.dev/) · [React Native and Expo](https://svg2lottie.pages.dev/react-native/) · [Supported SVG and CSS](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) · [Source](https://github.com/XueHua-s/svg2lottie)
 
 ## Install
 
@@ -61,6 +61,19 @@ The compiler projects infinite animations onto a finite timeline. Use your
 Lottie player's loop setting to repeat the result. Convert text to paths and
 expand symbol references before compiling. SMIL and animated path morphing
 are outside the supported subset.
+
+## Build animations for React Native and Expo
+
+Keep the editable SVG and CSS in your project. For a loading indicator,
+ask a coding agent to revise the timing of [pulse.svg](https://svg2lottie.pages.dev/examples/pulse.svg).
+Run `svg2lottie` as a **Node.js development dependency** before Metro bundles
+the project. Save the string from `compile` directly as JSON. In the mobile
+component, pass the imported asset to `lottie-react-native` and set `loop` for
+repeating animations. The app only needs the asset and player.
+
+See the [build script and React Native component](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native)
+and [optional SVG to Lottie agent skill](https://github.com/XueHua-s/svg2lottie/blob/main/skills/svg-to-lottie/SKILL.md).
+Check playback on each target device. Running the compiler inside Hermes is unverified.
 
 ## License
 

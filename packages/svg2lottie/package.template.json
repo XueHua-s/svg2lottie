@@ -1,9 +1,13 @@
 {
   "name": "svg2lottie",
-  "description": "Compile SVG with supported embedded CSS animations to Lottie JSON using WebAssembly",
+  "description": "Convert SVG and CSS keyframes to Lottie JSON in Node.js or the browser. Build animation assets for web, React Native and Expo.",
   "homepage": "https://svg2lottie.pages.dev/",
   "bugs": "https://github.com/XueHua-s/svg2lottie/issues",
-  "keywords": ["svg", "lottie", "svg-to-lottie", "lottie-json", "css-animation", "vector-graphics", "animation", "wasm", "webassembly", "typescript", "rust"],
+  "keywords": [
+    "svg-to-lottie", "svg", "svg-animation", "css-animation", "css-keyframes",
+    "lottie", "lottie-json", "lottie-web", "lottie-react-native", "react-native",
+    "expo", "animation", "vector-graphics", "nodejs", "typescript", "wasm", "webassembly", "rust"
+  ],
   "license": "MIT",
   "repository": {
     "type": "git",

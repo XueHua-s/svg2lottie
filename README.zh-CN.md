@@ -4,9 +4,9 @@
 
 # svg2lottie
 
-<p><strong>使用 Rust 与 WebAssembly 实现的无浏览器 SVG + 部分 CSS 动画到 Lottie JSON 编译器。</strong></p>
+<p><strong>在 Node.js 或浏览器里，将 SVG 和 CSS 关键帧动画转换为 Lottie JSON。</strong></p>
 
-<p><strong><a href="https://svg2lottie.pages.dev/zh/">在线转换</a></strong> · <a href="https://www.npmjs.com/package/svg2lottie">npm 包</a> · <a href="./docs/supported-matrix.md">功能支持矩阵</a></p>
+<p><strong><a href="https://svg2lottie.pages.dev/zh/">在线转换</a></strong> · <a href="https://www.npmjs.com/package/svg2lottie">npm 包</a> · <a href="https://svg2lottie.pages.dev/zh/react-native/">React Native 与 Expo</a> · <a href="./skills/svg-to-lottie/SKILL.md">Agent 技能</a> · <a href="./docs/supported-matrix.md">功能支持矩阵</a></p>
 
 <p><a href="./README.md">English</a> · <a href="./README.zh-CN.md">简体中文</a></p>
 
@@ -18,11 +18,28 @@
 
 ---
 
-## 项目定位
+## 为网页和移动应用制作 Lottie 动画
 
-`svg2lottie` 是一个不依赖浏览器的轻量编译器，支持范围见[功能支持矩阵](docs/supported-matrix.md)。它将 SVG/XML 与内嵌 CSS 解析为中间表示，解析已支持的动画时序，将几何图形降低为 Lottie Shape Path，最后生成 Lottie v5 JSON；同一套核心也通过 WebAssembly 暴露给 JavaScript。
+`svg2lottie` 将 SVG 图形与内嵌 CSS `@keyframes` 编译成 Lottie v5 JSON。加载图标、成功勾选、状态指示灯都可以保留为可编辑的 SVG 文件。你和 AI 编程助手只需修改 CSS 时长，再生成动画，无需手写 Lottie 关键帧。Rust 编译器通过 WebAssembly 在本地运行。
 
-本库支持部分 SVG 语法，转换时可能跳过不支持的元素。导出前请核对预览，具体的报错与忽略规则见[支持矩阵](docs/supported-matrix.md)。输出为 Lottie JSON。包内不含播放器、命令行程序或 DotLottie 打包工具。
+| 目标 | 从这里开始 |
+| --- | --- |
+| 在线把 SVG 动画转成 Lottie | [在线转换器](https://svg2lottie.pages.dev/zh/)，支持时间轴预览与 JSON 下载 |
+| 给 React Native 或 Expo 项目生成动画资源 | [Node.js 构建脚本与 LottieView 组件](examples/react-native/) |
+| 让 AI 编程助手参与动画设计 | [Agent 技能](skills/svg-to-lottie/SKILL.md)与[纯文本 API 和示例](https://svg2lottie.pages.dev/llms-full.txt) |
+| 在网页或构建工具中集成转换器 | [Node.js 与 Vite API](#npm-包) |
+
+适合路径、基础形状、纯色、变换、透明度和描边偏移动画。部分不支持的元素可能被跳过，导出前请核对预览和[支持矩阵](docs/supported-matrix.md)。本库不包含播放器、命令行程序或 DotLottie 打包工具。
+
+## 用 AI 为 React Native 和 Expo 制作动画
+
+可以把 [pulse.svg](fixtures/pulse.svg) 和这段需求交给编程助手。
+
+> 把脉冲动画放慢到单程 900 毫秒，保持圆心和透明度范围不变。用 svg2lottie 按 60 FPS 重新生成 JSON，并验证完整循环为 108 帧。
+
+[原动画](https://svg2lottie.pages.dev/zh/#pulse)单程 650 毫秒，往返共 78 帧。可以对照 [SVG 源文件](https://svg2lottie.pages.dev/examples/pulse.svg)与[生成的 JSON](https://svg2lottie.pages.dev/examples/pulse.json)。打包前在 Node.js 中完成编译，移动端通过 `lottie-react-native` 加载 JSON，应用包里无需引入 WASM。[查看 React Native 中文教程](https://svg2lottie.pages.dev/zh/react-native/)。
+
+需要让兼容的 Agent 复用这套流程时，可以先查看[可选技能](skills/svg-to-lottie/SKILL.md)，再在项目中执行 `npx skills add XueHua-s/svg2lottie --skill svg-to-lottie`。能联网的工具也可以直接读取[文档索引](https://svg2lottie.pages.dev/llms.txt)。
 
 ## 在线试用
 

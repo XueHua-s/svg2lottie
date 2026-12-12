@@ -4,9 +4,9 @@
 
 # svg2lottie
 
-<p><strong>Headless SVG + selected CSS animation to Lottie JSON, implemented in Rust and WebAssembly.</strong></p>
+<p><strong>Convert animated SVG and CSS keyframes to Lottie JSON in Node.js or the browser.</strong></p>
 
-<p><strong><a href="https://svg2lottie.pages.dev/">Try the converter</a></strong> · <a href="https://www.npmjs.com/package/svg2lottie">npm package</a> · <a href="./docs/supported-matrix.md">Supported features</a></p>
+<p><strong><a href="https://svg2lottie.pages.dev/">Try the converter</a></strong> · <a href="https://www.npmjs.com/package/svg2lottie">npm package</a> · <a href="https://svg2lottie.pages.dev/react-native/">React Native &amp; Expo</a> · <a href="./skills/svg-to-lottie/SKILL.md">Agent skill</a> · <a href="./docs/supported-matrix.md">Supported features</a></p>
 
 <p><a href="./README.zh-CN.md">简体中文</a> · <a href="./README.md">English</a></p>
 
@@ -18,11 +18,28 @@
 
 ---
 
-## What it is
+## SVG to Lottie for web and mobile apps
 
-`svg2lottie` is a small, browser-independent compiler for the SVG subset documented in the [support matrix](docs/supported-matrix.md). It parses SVG/XML and embedded CSS into an intermediate representation, resolves supported animation timing, lowers geometry to Lottie shape paths, and emits Lottie v5 JSON. The same core is exposed to JavaScript through WebAssembly.
+`svg2lottie` compiles SVG shapes and embedded CSS `@keyframes` to Lottie v5 JSON. Keep a spinner, success checkmark or status pulse in an editable SVG file. You or a coding agent can change the timing in CSS and regenerate the animation without hand-editing Lottie keyframes. The Rust compiler runs locally through WebAssembly.
 
-The library supports a subset of SVG. Some unsupported elements are skipped, so check the preview before exporting. See the [support matrix](docs/supported-matrix.md) for error and omission behavior. The output is Lottie JSON. The package does not include a player, CLI or DotLottie packager.
+| Goal | Where to start |
+| --- | --- |
+| Convert an SVG animation to Lottie online | [Live editor](https://svg2lottie.pages.dev/) with timeline preview and JSON download |
+| Build an asset for React Native or Expo | [Node.js build script and LottieView component](examples/react-native/) |
+| Generate animation with an AI coding agent | [Agent skill](skills/svg-to-lottie/SKILL.md) and [plain-text API and examples](https://svg2lottie.pages.dev/llms-full.txt) |
+| Integrate the converter into a web app or build tool | [Node.js and Vite API](#npm-package) |
+
+Use paths, basic shapes, solid colors, transforms, opacity and stroke offsets. Some unsupported elements are skipped, so check the preview and [support matrix](docs/supported-matrix.md). Playback, CLI commands and DotLottie packaging are outside the compiler.
+
+## React Native and Expo with AI-assisted animation
+
+Try this request with a coding agent using [pulse.svg](fixtures/pulse.svg).
+
+> Slow the pulse to 900 ms in each direction. Keep the center and opacity range. Use svg2lottie at 60 fps to regenerate the JSON, then verify a 108-frame loop.
+
+The [original animation](https://svg2lottie.pages.dev/#pulse) takes 650 ms in each direction, or 78 frames. Compare the [SVG source](https://svg2lottie.pages.dev/examples/pulse.svg) with the [generated JSON](https://svg2lottie.pages.dev/examples/pulse.json). Run the compiler in Node.js before bundling. The mobile app loads the JSON with `lottie-react-native` and leaves WASM out of the bundle. [Follow the React Native guide](https://svg2lottie.pages.dev/react-native/).
+
+To give a compatible agent this workflow, review the [optional skill](skills/svg-to-lottie/SKILL.md) and install it in your project with `npx skills add XueHua-s/svg2lottie --skill svg-to-lottie`. Tools with web access can also read the [documentation index](https://svg2lottie.pages.dev/llms.txt).
 
 ## Try it online
 
