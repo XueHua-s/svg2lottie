@@ -22,6 +22,9 @@ updates:
       - dependencies
       - frontend
     ignore:
+      # Match the npm package's minimum supported Node.js major.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
       # Keep the linter on TS 6.0 while allowing TS 7 consumer test updates.
       - dependency-name: typescript
         versions: [">=6.1.0 <7.0.0"]
