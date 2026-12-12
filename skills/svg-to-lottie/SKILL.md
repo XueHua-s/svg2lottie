@@ -16,6 +16,14 @@ simplifying it. This workflow generates Lottie v5 JSON, not a .lottie archive.
 
 ## Author the motion
 
+When an example fits the request, start with its editable SVG from the
+[gallery](https://svg2lottie.pages.dev/examples/) or [source list](https://github.com/XueHua-s/svg2lottie/tree/main/examples).
+The [JSON catalog](https://svg2lottie.pages.dev/examples/catalog.json) gives
+the source and output URLs, dimensions, frame count, loop flag and bilingual
+editing prompts. A typing indicator loops. A payment confirmation or a like
+reaction plays once. A waveform illustrates playback without sampling audio.
+Use the prompt only if it matches the requested edit.
+
 - Keep a viewBox, explicit dimensions and stable class names. Use paths or
   basic shapes, solid fills and strokes. Outline text and expand symbol references.
 - Put CSS in an embedded style element. Animate transform, opacity or

@@ -25,11 +25,18 @@
 | 目标 | 从这里开始 |
 | --- | --- |
 | 在线把 SVG 动画转成 Lottie | [在线转换器](https://svg2lottie.pages.dev/zh/)，支持时间轴预览与 JSON 下载 |
+| 从应用交互或动态图标开始创作 | [九套可编辑动画](https://svg2lottie.pages.dev/zh/examples/)，附带 AI 提示词 |
 | 给 React Native 或 Expo 项目生成动画资源 | [Node.js 构建脚本与 LottieView 组件](examples/react-native/) |
 | 让 AI 编程助手参与动画设计 | [Agent 技能](skills/svg-to-lottie/SKILL.md)与[纯文本 API 和示例](https://svg2lottie.pages.dev/llms-full.txt) |
 | 在网页或构建工具中集成转换器 | [Node.js 与 Vite API](#npm-包) |
 
 适合路径、基础形状、纯色、变换、透明度和描边偏移动画。部分不支持的元素可能被跳过，导出前请核对预览和[支持矩阵](docs/supported-matrix.md)。本库不包含播放器、命令行程序或 DotLottie 打包工具。
+
+## 动画库
+
+从[支付成功](https://svg2lottie.pages.dev/zh/#payment)、[正在输入](https://svg2lottie.pages.dev/zh/#typing)或[音频波形](https://svg2lottie.pages.dev/zh/#equalizer)开始。每套示例都提供可编辑的 SVG 和 CSS 源码，以及 60 FPS 的 Lottie JSON 下载。可以[查看全部源文件](examples/)，也可以让工具读取 [JSON 目录](https://svg2lottie.pages.dev/examples/catalog.json)，获取播放方式、帧数、尺寸和中英文修改提示词。
+
+[发展计划](docs/roadmap.md)列出了后续的移动端播放验证、诊断改进与示例扩充标准。
 
 ## 用 AI 为 React Native 和 Expo 制作动画
 

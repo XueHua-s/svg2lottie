@@ -25,11 +25,16 @@
 | Goal | Where to start |
 | --- | --- |
 | Convert an SVG animation to Lottie online | [Live editor](https://svg2lottie.pages.dev/) with timeline preview and JSON download |
+| Start from an animated icon or app interaction | [Nine editable SVG and Lottie examples](https://svg2lottie.pages.dev/examples/) with AI prompts |
 | Build an asset for React Native or Expo | [Node.js build script and LottieView component](examples/react-native/) |
 | Generate animation with an AI coding agent | [Agent skill](skills/svg-to-lottie/SKILL.md) and [plain-text API and examples](https://svg2lottie.pages.dev/llms-full.txt) |
 | Integrate the converter into a web app or build tool | [Node.js and Vite API](#npm-package) |
 
 Use paths, basic shapes, solid colors, transforms, opacity and stroke offsets. Some unsupported elements are skipped, so check the preview and [support matrix](docs/supported-matrix.md). Playback, CLI commands and DotLottie packaging are outside the compiler.
+
+## Animation gallery
+
+Try a [payment confirmation](https://svg2lottie.pages.dev/#payment), [typing indicator](https://svg2lottie.pages.dev/#typing) or [audio waveform](https://svg2lottie.pages.dev/#equalizer). Each example pairs editable SVG and CSS with a 60 fps Lottie JSON download. [Browse the source files](examples/) or read the [JSON catalog](https://svg2lottie.pages.dev/examples/catalog.json) for the playback mode, timing, dimensions and editing prompts.
 
 ## React Native and Expo with AI-assisted animation
 
@@ -152,6 +157,8 @@ After [development setup](CONTRIBUTING.md#development-setup), run `./scripts/pre
 [GitHub Actions](.github/workflows/npm.yml) runs the [compiler checks](.github/workflows/ci.yml) and shares one WASM build across browser and package tests. A version increase on `main` triggers public npm publication after both jobs pass. See [architecture](docs/architecture.md) and the [release guide](docs/releasing.md).
 
 ## Project and community
+
+The [development roadmap](docs/roadmap.md) covers mobile playback verification, diagnostics and how we select new examples.
 
 The playground is a local development app. See [Contributing](CONTRIBUTING.md), the [maintenance and triage policy](docs/maintenance.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and the [Security Policy](SECURITY.md). The repository includes [issue templates](.github/ISSUE_TEMPLATE/) and a [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md). [Agent instructions](AGENTS.md) cover source and verification rules. The [Cherry Studio comparison](docs/engineering-comparison.md) explains why the toolchain stays small; it is not a claim of comparable maturity.
 

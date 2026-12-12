@@ -62,6 +62,15 @@ Lottie player's loop setting to repeat the result. Convert text to paths and
 expand symbol references before compiling. SMIL and animated path morphing
 are outside the supported subset.
 
+## SVG to Lottie examples
+
+The [animation gallery](https://svg2lottie.pages.dev/examples/) includes nine
+editable examples such as a loading spinner, payment confirmation, notification
+bell, typing indicator and audio waveform. Download SVG and Lottie JSON separately.
+The [catalog](https://svg2lottie.pages.dev/examples/catalog.json) includes a
+playback flag and editing prompts for each sample. These assets stay outside
+the npm package.
+
 ## Build animations for React Native and Expo
 
 Keep the editable SVG and CSS in your project. For a loading indicator,
