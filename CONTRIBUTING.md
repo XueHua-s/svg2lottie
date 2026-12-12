@@ -4,9 +4,9 @@ Check the [support matrix](docs/supported-matrix.md) before proposing a new conv
 
 ## Development setup
 
-Install Git, [rustup](https://rustup.rs/), and Node.js with npm. CI uses Node.js 22. The [root manifest](package.json) lists development versions. The packaged Node entry requires Node.js 22+. Rustup reads [rust-toolchain.toml](rust-toolchain.toml) for Rust, rustfmt, Clippy and the WASM target. Use a checkout that preserves symlinks so Cargo can see the shared SVG fixtures.
+Install Git, [rustup](https://rustup.rs/), and Node.js with npm. CI uses Node.js 24. Astro requires at least Node.js 22.23.4 for development. The [root manifest](package.json) lists development versions. The packaged Node entry requires Node.js 22+. Rustup reads [rust-toolchain.toml](rust-toolchain.toml) for Rust, rustfmt, Clippy and the WASM target. Use a checkout that preserves symlinks so Cargo can see the shared SVG fixtures.
 
-Use npm from the root. One lockfile covers the library workspace and playground. `./scripts/preflight.sh fast` installs locked dependencies, compiles and runs the line checker, runs the tool and loader tests, checks Rust formatting, and lints all TypeScript. For the playground or full verification, install the following tools.
+Use npm from the root. One lockfile covers the library workspace, playground and public website. `./scripts/preflight.sh fast` installs locked dependencies, compiles and runs the line checker, runs the tool and loader tests, checks Rust formatting, and lints all TypeScript. For the playground or full verification, install the following tools.
 
 ```sh
 cargo install wasm-pack --version 0.13.1 --locked
@@ -15,13 +15,14 @@ npm ci --include=dev --engine-strict --ignore-scripts
 npm exec -- playwright-core install chromium
 ```
 
-For local development use `npm run dev`. It builds the WASM and TypeScript library before starting Vite. The Rust audit requires cargo-audit. The browser and package checks need Chromium. On Linux, use `playwright-core install --with-deps chromium` if the system libraries are missing.
+For the [public converter](app/README.md), `npm run dev:app` uses the published npm package with no local Rust build. For compiler development use `npm run dev`. It builds the WASM and TypeScript library before starting Vite. The Rust audit requires cargo-audit. The browser and package checks need Chromium. On Linux, use `playwright-core install --with-deps chromium` if the system libraries are missing.
 
 | Root command | Checks |
 | --- | --- |
 | `npm run check` | Fast preflight |
 | `./scripts/preflight.sh rust` | Fast checks, Clippy, workspace tests, wasm32 target, RustSec, and tests from an unpacked core crate |
-| `npm run verify:web` | Build library and playground, check TypeScript, then test WASM and Chromium rendering |
+| `npm run build:app` and `npm run test:app` | Type-check and build the static site, then test import, playback and downloads in Chromium |
+| `npm run verify:web` | Build the library, playground and static site, check TypeScript, then test WASM and Chromium rendering |
 | `npm test` or `./scripts/preflight.sh full` | Rust preflight, npm audit and web verification |
 | `npm run pack:verify` | Fresh web verification and the [independent tarball test](docs/releasing.md#pack-and-test-without-credentials) |
 

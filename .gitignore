@@ -60,3 +60,4 @@ tmp/
 # Built from the two .mts files to run the checker in dependency-free Git fixtures.
 /scripts/check-source-lines.mjs
 /scripts/check-source-lines.test.mjs
+.astro/

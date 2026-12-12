@@ -1,5 +1,6 @@
 import init, { compile } from "svg2lottie-local";
-import { createPreview, hasGeometry } from "./preview";
+import { createPreview } from "./preview";
+import { hasGeometry } from "../../shared/geometry";
 import icon from "../../docs/assets/icon.svg?raw";
 import spinner from "../../fixtures/spinner.svg?raw";
 import checkmark from "../../fixtures/checkmark.svg?raw";

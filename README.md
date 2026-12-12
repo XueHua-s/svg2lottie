@@ -24,11 +24,17 @@
 
 The library supports a subset of SVG. Some unsupported elements are skipped, so check the preview before exporting. See the [support matrix](docs/supported-matrix.md) for error and omission behavior. The output is Lottie JSON. The package does not include a player, CLI or DotLottie packager.
 
+## Try it online
+
+Open **[https://svg2lottie.pages.dev/](https://svg2lottie.pages.dev/)**. Try the [animated rocket](fixtures/rocket.svg) or drop in your own SVG. Change the frame rate, scrub the timeline and download the JSON. Your SVG stays on your device.
+
+[![SVG editor and live Lottie preview with the animated rocket](app/public/converter.png)](https://svg2lottie.pages.dev/)
+
 ## Quick start
 
 To use the [published npm package](https://www.npmjs.com/package/svg2lottie), run `npm install svg2lottie` and try the [ESM example](#npm-package). The package includes WebAssembly and TypeScript declarations.
 
-To run the playground from source, use Node.js 22, npm, rustup and wasm-pack 0.13.1. After [development setup](CONTRIBUTING.md#development-setup), run from the repository root.
+Use Node.js 24 for development. To run just the [Astro + React website](app/README.md), use `npm ci --ignore-scripts` and `npm run dev:app`. The local compiler playground additionally requires rustup and wasm-pack 0.13.1. After [development setup](CONTRIBUTING.md#development-setup), run from the repository root.
 
 ```sh
 npm ci --include=dev --ignore-scripts

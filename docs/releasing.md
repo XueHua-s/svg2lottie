@@ -3,7 +3,7 @@
 The public npm package is `svg2lottie`. The public repository is [XueHua-s/svg2lottie](https://github.com/XueHua-s/svg2lottie).
 Publishing the package exposes the JavaScript entry points, WebAssembly, declarations,
 license, package metadata (including the repository URL) and [package README](../packages/svg2lottie/README.md).
-It does not change GitHub visibility. Keep the workspace and playground private.
+It does not change GitHub visibility. Keep the workspace, app and playground npm manifests private.
 
 ## Release a version from main
 
@@ -58,12 +58,12 @@ SHA-512 integrity and dist-tag.
 If a network or concurrent release interrupted a run, inspect
 `npm view svg2lottie@<version> dist.integrity` and `npm view svg2lottie dist-tags`.
 Use **Re-run all jobs** on the original push to recompute the plan if needed.
-The workflow skips a version already on npm. Fix a broken release with a higher
+The workflow skips a version already on npm. After a release, update the [website dependency](../app/README.md) in a separate change. Fix a broken release with a higher
 version. An ordinary manual workflow run validates the current branch only.
 
 ## Pack and test without credentials
 
-From the repository root use Node.js 22, npm, the [Rust toolchain](../rust-toolchain.toml)
+From the repository root use Node.js 24, npm, the [Rust toolchain](../rust-toolchain.toml)
 and `wasm-pack` 0.13.1. On Linux use `install --with-deps chromium` when
 system libraries are missing.
 

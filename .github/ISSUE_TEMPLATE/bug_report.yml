@@ -17,6 +17,7 @@ body:
         - WebAssembly binding (svg2lottie-wasm)
         - npm distribution
         - Playground (Vite + lottie-web)
+        - Online converter (Astro + React)
         - Documentation or CI
     validations:
       required: true

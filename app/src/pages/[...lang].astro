@@ -1,0 +1,84 @@
+---
+import Converter from '../Converter';
+import icon from '../../../docs/assets/icon.svg?url';
+import '../styles/site.css';
+import '../styles/workspace.css';
+
+export function getStaticPaths() {
+  return [{ params: { lang: undefined } }, { params: { lang: 'zh' } }];
+}
+
+const zh = Astro.params.lang === 'zh';
+const repo = 'https://github.com/XueHua-s/svg2lottie';
+const features = repo + '/blob/main/docs/supported-matrix.md';
+const npm = 'https://www.npmjs.com/package/svg2lottie';
+const title = zh ? 'SVG 转 Lottie 动画 · svg2lottie' : 'SVG to Lottie converter · svg2lottie';
+const description = zh
+  ? '免费在线把 SVG 和 CSS 动画转换为 Lottie JSON。浏览器本地预览、调整帧率并下载，无需上传文件。'
+  : 'Convert SVG and CSS animations to Lottie JSON. Preview motion, set the frame rate and download your animation locally in the browser.';
+const home = Astro.site!;
+---
+<!doctype html>
+<html lang={zh ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <meta name="theme-color" content="#faf9ff"/>
+    <meta property="og:type" content="website"/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:url" content={Astro.url.href}/>
+    <meta property="og:image" content={new URL(zh ? 'converter-zh.png' : 'converter.png', home)}/>
+    <meta property="og:image:alt" content={title}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <link rel="canonical" href={Astro.url.href}/>
+    <link rel="alternate" hreflang="en" href={home}/>
+    <link rel="alternate" hreflang="zh-CN" href={new URL('zh/', home)}/>
+    <link rel="alternate" hreflang="x-default" href={home}/>
+    <link rel="icon" type="image/svg+xml" href={icon}/>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href={zh ? '/zh/' : '/'}><img src={icon} alt="" width="34" height="34"/>svg2lottie</a>
+        <a href={features} class="docs">{zh ? '支持范围' : 'Supported SVG'}</a>
+        <a href={npm} class="docs">npm</a>
+        <a href={zh ? '/' : '/zh/'} lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '简体中文'}</a>
+        <a class="github" href={repo}>
+          <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true">
+            <path d="m12 2 3.1 6.5 7.3 1-5.2 5.1 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5.1 7.3-1z"/>
+          </svg>
+          GitHub
+        </a>
+      </nav>
+    </header>
+    <main>
+      <section class="intro">
+        <h1>SVG <svg width="52" height="40" viewBox="0 0 52 40" fill="none" aria-hidden="true"><path d="M5 20H45M30 5L45 20L30 35" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sr">{zh ? '转' : 'to'}</span> Lottie</h1>
+        <p>{zh ? '将 SVG 与 CSS 动画转换为 Lottie JSON，实时预览并下载。' : 'Convert animated SVG to Lottie JSON, right in your browser.'}</p>
+      </section>
+      <Converter zh={zh} client:load />
+      <noscript>{zh ? '请启用 JavaScript 运行本地转换器。' : 'Enable JavaScript to run the local converter.'}</noscript>
+      <section class="support">
+        <div>
+          <h2>{zh ? '支持哪些动画？' : 'What converts?'}</h2>
+          <p>{zh ? '支持路径、基础形状、纯色、变换、透明度和部分描边动画。文本请先转曲，展开 use 引用。渐变、滤镜、SMIL 和路径变形暂不支持。' : 'Use paths, basic shapes, solid colors and CSS keyframes for transforms, opacity and stroke offsets. Outline text and expand use references. Gradients, filters, SMIL and path morphing are unsupported.'}</p>
+          <a href={features}>{zh ? '查看完整支持矩阵' : 'See the support matrix'} ↗</a>
+        </div>
+        <div>
+          <h2>{zh ? '在项目中使用' : 'Use in your project'}</h2>
+          <code>npm install svg2lottie</code>
+          <p>{zh ? 'Node.js 22+ 和 Vite 共用同一套 TypeScript 类型与 WebAssembly 编译器。' : 'The same WebAssembly compiler and TypeScript declarations work in Node.js 22+ and Vite.'}</p>
+          <a href={npm}>{zh ? '查看 npm 示例' : 'View npm examples'} ↗</a>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <span>svg2lottie · MIT</span>
+      <a href={repo + '/issues'}>{zh ? '反馈问题' : 'Report an issue'} ↗</a>
+      <a href="/notices.txt">{zh ? '开源许可' : 'Licenses'}</a>
+    </footer>
+  </body>
+</html>

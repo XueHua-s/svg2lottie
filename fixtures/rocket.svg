@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 240">
+  <style>
+    .rocket { animation: hover 2.4s ease-in-out infinite }
+    .flare { animation: glow .6s ease-in-out infinite }
+    @keyframes hover {
+      0%, 100% { transform: translate(0px, 0px) }
+      50% { transform: translate(7px, -9px) }
+    }
+    @keyframes glow {
+      0%, 100% { opacity: 1 }
+      50% { opacity: .42 }
+    }
+  </style>
+  <circle cx="141" cy="121" r="98" fill="#ebe8ff"/>
+  <circle cx="141" cy="121" r="83" fill="#ded8ff"/>
+  <g fill="none" stroke="#b2a4ff" stroke-width="2">
+    <path d="M53 132 C-73 281 390 11 225 71"/>
+  </g>
+  <g fill="#8669ff">
+    <path d="M66 30 Q68 45 81 47 Q68 49 66 64 Q63 49 50 47 Q63 45 66 30"/>
+    <path d="M225 160 Q227 174 239 176 Q227 178 225 192 Q223 178 211 176 Q223 174 225 160"/>
+    <circle cx="111" cy="30" r="4"/>
+    <circle cx="252" cy="109" r="3"/>
+    <circle cx="46" cy="107" r="4"/>
+  </g>
+  <g fill="none" stroke-linecap="round" stroke-width="5">
+    <path d="M57 177 L78 156 M96 208 L124 180" stroke="#ad9aff"/>
+    <path d="M66 207 L49 224 M99 175 L82 192" stroke="#ff924a"/>
+  </g>
+  <g class="rocket">
+    <path d="M110 135 Q83 140 74 189 Q120 180 126 152" fill="#ff833e"/>
+    <path class="flare" d="M113 141 Q94 151 86 177 Q114 167 122 151" fill="#ffdf6c"/>
+    <path d="M94 123 L117 103 L158 145 L135 168 Z" fill="#413093"/>
+    <path d="M136 82 Q89 75 70 122 L118 113 Z" fill="#7651ec"/>
+    <path d="M180 126 Q187 175 140 193 L149 143 Z" fill="#6042dc"/>
+    <path d="M96 113 Q135 38 217 44 Q224 126 149 165 Z" fill="#6c4aeb"/>
+    <path d="M96 113 Q135 38 217 44 Q199 97 125 142 Z" fill="#9478ff"/>
+    <path d="M175 48 Q194 42 217 44 Q219 68 213 87 Z" fill="#4429af"/>
+    <circle cx="161" cy="99" r="24" fill="#4429af"/>
+    <circle cx="161" cy="97" r="21" fill="#fff"/>
+    <circle cx="161" cy="97" r="15" fill="#312177"/>
+    <circle cx="157" cy="92" r="6" fill="#7ef7de"/>
+    <path d="M90 168 Q106 125 140 120 Q134 152 90 168" fill="#392493"/>
+    <path d="M90 168 Q106 125 140 120 Z" fill="#8664ff"/>
+  </g>
+  <circle class="flare" cx="201" cy="195" r="5" fill="#ffae52"/>
+</svg>

@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://svg2lottie.pages.dev/sitemap.xml

@@ -24,11 +24,17 @@
 
 本库支持部分 SVG 语法，转换时可能跳过不支持的元素。导出前请核对预览，具体的报错与忽略规则见[支持矩阵](docs/supported-matrix.md)。输出为 Lottie JSON。包内不含播放器、命令行程序或 DotLottie 打包工具。
 
+## 在线试用
+
+打开 **[https://svg2lottie.pages.dev/zh/](https://svg2lottie.pages.dev/zh/)**，选择[火箭动画示例](fixtures/rocket.svg)，也可以直接拖入 SVG 文件。调整帧率，拖动时间轴预览效果，再下载 JSON。转换在浏览器本地完成，SVG 不会上传。
+
+[![SVG 编辑器与火箭动画的 Lottie 实时预览](app/public/converter-zh.png)](https://svg2lottie.pages.dev/zh/)
+
 ## 快速开始
 
 执行 `npm install svg2lottie` 安装[已发布的 npm 包](https://www.npmjs.com/package/svg2lottie)，然后运行 [ESM 示例](#npm-包)。包内已包含 WebAssembly 和 TypeScript 类型声明。
 
-从源码运行 Playground 需要 Node.js 22、npm、rustup 和 wasm-pack 0.13.1。完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录执行以下命令。
+开发环境建议使用 Node.js 24。单独运行 [Astro + React 网站](app/README.md) 时，执行 `npm ci --ignore-scripts` 和 `npm run dev:app`。运行本地编译器 Playground 还需要 rustup 和 wasm-pack 0.13.1。完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录执行以下命令。
 
 ```sh
 npm ci --include=dev --ignore-scripts

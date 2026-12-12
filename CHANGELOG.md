@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- [Online converter](https://svg2lottie.pages.dev/) with English and Chinese static pages, local Web Worker conversion, SVG import and Lottie timeline controls. The website uses the published npm package.
+- Test the production site in Chromium on desktop and mobile. Use Node.js 24 for workspace development. The published library still supports Node.js 22+.
+
 ## [0.1.0] - 2026-12-13
 
 ### Changed

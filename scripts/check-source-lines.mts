@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url';
 
 const LIMIT = 300;
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
-const SOURCE = /\.(?:rs|[cm]?[jt]s|[jt]sx|css|html|sh|bash|zsh|fish|py|rb|pl|cmd|bat|ps1)$/i;
+const SOURCE = /\.(?:rs|[cm]?[jt]s|[jt]sx|css|html|astro|sh|bash|zsh|fish|py|rb|pl|cmd|bat|ps1)$/i;
 const EXTENSIONLESS_SCRIPT = /^(?:scripts|\.githooks)\/(?:[^/]+\/)*[^/.]+$/;
 const RUST_INTEGRATION_TEST = /^crates\/[^/]+\/tests\/.*\.rs$/s;
 // Explicit unit-test modules rather than excluding production files by basename.

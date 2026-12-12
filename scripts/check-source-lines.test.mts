@@ -56,6 +56,7 @@ test('rejects 301 lines with exact path/count, including no terminal newline', (
     ['crates/core/src/quoted "file" 雪.rs', '\n'.repeat(301)],
     ['playground/\t view\nname.html', '\n'.repeat(300) + 'unterminated'],
     ['playground/src/style.css', '\r'.repeat(301)],
+    ['app/src/pages/index.astro', '\n'.repeat(301)],
     ['packages/example/src/index.d.ts', '\r\n'.repeat(300) + 'unterminated'],
     ['packages/example/src/tests.mjs', '\n'.repeat(301)],
     ['scripts/nightly.sh', '\n'.repeat(301)],

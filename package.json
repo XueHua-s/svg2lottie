@@ -4,17 +4,21 @@
   "type": "module",
   "workspaces": [
     "packages/svg2lottie",
-    "playground"
+    "playground",
+    "app"
   ],
   "engines": {
-    "node": "^20.19.0 || ^22.13.0 || >=24"
+    "node": ">=22.23.4"
   },
   "scripts": {
+    "dev:app": "npm run dev -w app",
+    "build:app": "npm run build -w app",
+    "test:app": "tsx scripts/test-app.ts",
     "dev": "npm run build:lib && npm run dev -w playground",
     "build:lib": "tsx scripts/build-wasm.ts && tsc -p packages/svg2lottie/tsconfig.json",
-    "build": "npm run build:lib && tsc --noEmit && npm run build -w playground",
+    "build": "npm run build:lib && tsc --noEmit && npm run build -w playground && npm run build:app",
     "lint": "eslint . --max-warnings=0",
-    "typecheck": "tsc --noEmit && tsc -p playground --noEmit && tsc -p packages/svg2lottie --noEmit",
+    "typecheck": "tsc --noEmit && tsc -p playground --noEmit && tsc -p packages/svg2lottie --noEmit && npm run typecheck -w app",
     "build:checker": "tsc -p scripts/tsconfig.checker.json",
     "check:lines": "npm run build:checker && node scripts/check-source-lines.mjs",
     "test:tools": "npm run build:checker && node --test scripts/check-source-lines.test.mjs && tsx --test packages/svg2lottie/tests/*.test.ts scripts/npm-release.test.ts",
@@ -23,11 +27,14 @@
     "test:crate": "tsx scripts/test-crate.ts",
     "test": "./scripts/preflight.sh full",
     "check": "./scripts/preflight.sh fast",
-    "verify:web": "npm run build && npm run test:wasm && npm run test:browser",
+    "verify:web": "npm run build && npm run test:wasm && npm run test:browser && npm run test:app",
     "pack:verify": "npm run verify:web && tsx packages/svg2lottie/pack.ts",
     "version:crate": "tsx packages/svg2lottie/version.ts",
     "release:plan": "tsx scripts/npm-release.ts plan",
     "version:set": "tsx scripts/npm-release.ts bump"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
@@ -38,6 +45,7 @@
     "playwright-core": "1.65.2",
     "semver": "7.8.6",
     "smol-toml": "1.9.1",
+    "svgo": "4.1.0",
     "tsx": "^4.20.6",
     "typescript": "~6.0.3",
     "typescript-eslint": "8.75.0",
