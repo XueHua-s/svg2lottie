@@ -25,7 +25,7 @@ For local development use `npm run dev`. It builds the WASM and TypeScript libra
 | `npm test` or `./scripts/preflight.sh full` | Rust preflight, npm audit and web verification |
 | `npm run pack:verify` | Fresh web verification and the [independent tarball test](docs/releasing.md#pack-and-test-without-credentials) |
 
-CI shares the web build across browser and package verification. Run both full and pack checks for changes to packaging or releases. Install dependencies before invoking standalone npm scripts. Run `npm run build:lib` before `npm run typecheck` to generate WASM declarations.
+CI shares the web build across browser and package verification. Merging a package version increase into `main` triggers [public npm publication](docs/releasing.md#release-a-version-from-main) after both checks pass. Reserve version changes for approved releases. Run both full and pack checks for changes to packaging or releases. Install dependencies before invoking standalone npm scripts. Run `npm run build:lib` before `npm run typecheck` to generate WASM declarations.
 
 Git hooks are opt-in. If you have no existing hooks or `core.hooksPath`, enable the [checked-in hooks](.githooks/) with `git config --local core.hooksPath .githooks`. Otherwise chain them from your hooks instead of overriding existing settings. Pre-commit checks staged whitespace, checks the production line cap against the index, and runs fast preflight; the commit-message hook checks Conventional Commit subjects. Neither replaces the full CI check.
 

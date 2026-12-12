@@ -14,9 +14,9 @@ const output = join(here, 'dist');
 const template: { name: string; publishConfig: unknown; scripts?: unknown } = JSON.parse(await readFile(join(here, 'package.template.json'), 'utf8'));
 const version = workspaceVersion();
 const manifest = { ...template, version };
-assert.match(manifest.name, /^@[a-z0-9-]+\/[a-z0-9-]+$/);
+assert.equal(manifest.name, 'svg2lottie');
 assert.deepEqual(manifest.publishConfig, {
-  registry: 'https://registry.npmjs.org/', access: 'restricted', provenance: false,
+  registry: 'https://registry.npmjs.org/', access: 'public',
 });
 assert.equal(manifest.scripts, undefined, 'distributable package must not have lifecycle hooks');
 
@@ -48,7 +48,7 @@ try {
   assert.ok(record);
   assert.equal(record.name, manifest.name);
   assert.equal(record.version, manifest.version);
-  assert.equal(record.filename, `${manifest.name.slice(1).replace('/', '-')}-${manifest.version}.tgz`);
+  assert.equal(record.filename, `${manifest.name}-${manifest.version}.tgz`);
   const expected = [
     'LICENSE', 'README.md', 'package.json', 'browser.js', 'node.js', 'compiler.js', 'index.d.ts',
     'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm',

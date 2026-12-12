@@ -1,6 +1,7 @@
 {
-  "name": "@xuehua-s/svg2lottie",
+  "name": "svg2lottie",
   "description": "Compile SVG with supported embedded CSS animations to Lottie JSON using WebAssembly",
+  "keywords": ["svg", "lottie", "animation", "css", "webassembly"],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -29,7 +30,6 @@
   ],
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
-    "access": "restricted",
-    "provenance": false
+    "access": "public"
   }
 }

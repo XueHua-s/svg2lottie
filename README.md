@@ -23,7 +23,9 @@ This repository is an **alpha library**, not a complete SVG renderer. It does no
 
 ## Quick start
 
-Use Node.js 22, npm, rustup and wasm-pack 0.13.1. After [development setup](CONTRIBUTING.md#development-setup), run from the repository root.
+To use the [published npm package](https://www.npmjs.com/package/svg2lottie), run `npm install svg2lottie@alpha` and try the [ESM example](#npm-package). The package includes WebAssembly and TypeScript declarations.
+
+To run the playground from source, use Node.js 22, npm, rustup and wasm-pack 0.13.1. After [development setup](CONTRIBUTING.md#development-setup), run from the repository root.
 
 ```sh
 npm ci --include=dev --ignore-scripts
@@ -69,12 +71,16 @@ const json = compile('<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></sv
 
 `compile(svg, fps)` returns a JSON string or throws a JavaScript `Error` containing the native compiler diagnostic.
 
-### npm package (local artifact)
+### npm package
 
-With the [workspace and Chromium installed](docs/releasing.md#pack-and-test-without-credentials), run `npm run pack:verify`. It builds and tests a local tarball without publishing. Install the tarball in a separate project using the [package instructions](packages/svg2lottie/README.md), then run this example in an ESM module.
+Install the public alpha in an ESM project.
+
+```sh
+npm install svg2lottie@alpha
+```
 
 ```js
-import init, { compile } from "@xuehua-s/svg2lottie";
+import init, { compile } from "svg2lottie";
 
 await init();
 const svg = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>';
@@ -82,7 +88,7 @@ const animation = JSON.parse(compile(svg, 60));
 console.log(animation.layers.length); // 1
 ```
 
-Node.js 22+ and Vite browser builds share this interface. Concurrent callers share initialization. After a failed load, call `init()` again. The proposed npm name is restricted and registry availability is unverified.
+Node.js 22+ and Vite browser builds share this interface. Concurrent callers share initialization. After a failed load, call `init()` again. See the [package README](packages/svg2lottie/README.md) for a CSS animation example. To test a local build, follow the [no-publish verification guide](docs/releasing.md#pack-and-test-without-credentials).
 
 ## Playground
 
@@ -117,7 +123,7 @@ See [Input/Resource Boundaries](docs/supported-matrix.md#inputresource-boundarie
 
 After [development setup](CONTRIBUTING.md#development-setup), run `./scripts/preflight.sh fast` for a quick check and `./scripts/preflight.sh full` for the complete compiler and playground checks. The latter tests the unpacked Rust crate and compares rendered frames in Chromium. Run `npm run pack:verify` separately for the npm tarball.
 
-[Compiler CI](.github/workflows/ci.yml) and [npm CI](.github/workflows/npm.yml) split these checks to share one WASM build across browser and package tests. See [architecture](docs/architecture.md) and the [release guide](docs/releasing.md).
+[GitHub Actions](.github/workflows/npm.yml) runs the [compiler checks](.github/workflows/ci.yml) and shares one WASM build across browser and package tests. A version increase on `main` triggers public npm publication after both jobs pass. See [architecture](docs/architecture.md) and the [release guide](docs/releasing.md).
 
 ## Project and community
 

@@ -1,4 +1,4 @@
-import init, { compile } from '@xuehua-s/svg2lottie';
+import init, { compile } from 'svg2lottie';
 import { probe } from './probe.js';
 
 export async function convert(svg: string): Promise<string> {

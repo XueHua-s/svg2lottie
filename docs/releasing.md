@@ -1,30 +1,65 @@
-# Release preparation and restricted npm releases
+# Public npm releases
 
-The npm package wraps the same Rust-to-WASM compiler used by the playground. It
-provides one ESM entry point for Node.js 22+ and Vite browser builds, with TypeScript
-declarations. See [consumer usage](../packages/svg2lottie/README.md).
+The public npm package is `svg2lottie`. The repository can remain private.
+Publishing the package exposes the JavaScript entry points, WebAssembly, declarations,
+license, package metadata (including the repository URL) and [package README](../packages/svg2lottie/README.md).
+It does not change GitHub visibility. Keep the workspace and playground private.
 
-The intended package is **`@xuehua-s/svg2lottie` on npmjs.org with `restricted`
-access**; the current Cargo workspace version is `0.1.0-alpha`. The name is
-provisional until the maintainer confirms ownership of the npm scope, the plan
-for private packages, and package availability or existing private access. An
-unauthenticated registry `404` cannot distinguish an unpublished package from a
-restricted package you cannot see. No public or unscoped publishing is configured.
-Only the current `alpha` release channel is wired; a channel change requires review.
+## Release a version from main
 
-## Before opening the source
+The source of truth is `[workspace.package].version` in [Cargo.toml](../Cargo.toml).
+The root npm manifest and the development workspace `svg2lottie-local` are never published.
+Use the following example for the next alpha after `0.1.0-alpha`.
 
-Review the MIT license, third-party notices, examples, Git history and private
-reporting contact before changing visibility. From a fresh checkout, verify the
-[quick start](../README.md#quick-start), run `./scripts/preflight.sh full` and
-complete the tarball check below. Record the exact revision, tools and results.
-Recheck repository protections and CI after any visibility change.
+```sh
+npm ci --include=dev --engine-strict --ignore-scripts
+npm run version:set -- 0.1.0-alpha.1
+npm run --silent version:crate
+git diff -- Cargo.toml crates/wasm/Cargo.toml Cargo.lock
+```
 
-Opening the source and distributing packages are separate maintainer decisions.
-PRs and main pushes run verification. The manual release workflow requires the
-canonical **private** repository and will reject a public checkout on GitHub.
-Review the distribution policy separately before changing these guards. There
-is no public npm or crates.io release step in these instructions.
+The helper updates the shared version, the WASM crate's dependency on the core
+and both workspace entries in the lockfile. It checks Cargo metadata offline,
+so start from a checkout with the [development prerequisites](../CONTRIBUTING.md#development-setup)
+and cached Rust dependencies. Use `cargo fetch --locked` to populate an empty
+cache. It creates no commit or Git tag. Update the changelog, run the full
+preflight and package check, then review and merge the version change into
+`main` when ready to publish.
+
+| Version example | npm dist-tag | Install |
+| --- | --- | --- |
+| `0.1.0-alpha.1` | `alpha` | `npm install svg2lottie@alpha` |
+| `0.1.0-beta.1` | `beta` | `npm install svg2lottie@beta` |
+| `0.1.0-rc.1` | `rc` | `npm install svg2lottie@rc` |
+| `0.1.0` | `latest` | `npm install svg2lottie` |
+
+Each prerelease channel also accepts a bare suffix such as `-alpha`. Decreasing
+versions, unknown channels and build metadata fail validation. The workflow requests
+`latest` only for stable releases. npm [never reuses a name and version](https://docs.npmjs.com/cli/v11/commands/npm-publish/).
+
+## GitHub Actions
+
+[CI and npm release](../.github/workflows/npm.yml) runs the [Rust checks](../.github/workflows/ci.yml)
+and the package job in parallel. Both must succeed before publishing. PRs,
+manual verification runs and pushes without a version increase run checks only.
+The release plan compares the manifest at the **previous push SHA** with the
+current workspace version, including multi-commit pushes and merge commits.
+Branch creation, force pushes, forks and tags cannot trigger publication.
+
+For a qualifying push to `XueHua-s/svg2lottie` on `main`, the plan checks the
+public registry for existing versions and newer channel targets. The build
+records the SHA-256 and uploads only its tested tarball. A separate
+publish job in the `npm-release` environment downloads the exact artifact by ID, checks its digest and
+manifest and verifies the channel has not advanced. Only that job has
+`id-token: write`. It runs without a source checkout, package installation,
+rebuild or lifecycle scripts. After publishing it checks the public registry's
+SHA-512 integrity and dist-tag.
+
+If a network or concurrent release interrupted a run, inspect
+`npm view svg2lottie@<version> dist.integrity` and `npm view svg2lottie dist-tags`.
+Use **Re-run all jobs** on the original push to recompute the plan if needed.
+The workflow skips a version already on npm. Fix a broken release with a higher
+version. An ordinary manual workflow run validates the current branch only.
 
 ## Pack and test without credentials
 
@@ -36,99 +71,59 @@ system libraries are missing.
 npm ci --include=dev --engine-strict --ignore-scripts --no-audit --no-fund
 npm audit --include=dev --audit-level=high
 npm exec -- playwright-core install chromium
+./scripts/preflight.sh full
 npm run pack:verify
 ```
 
-The command builds the locked WASM library once, remaps local build paths, runs the playground tests in
-Chromium and packs the same output. It derives the version from Cargo metadata
-and checks that the Node and browser declarations generated by TypeScript match.
-The file allowlist covers both entry points, their shared loader, wasm-bindgen
-glue, the WASM binary, declarations, manifest, README and license.
-
-It checks npm's SHA-512 integrity, installs the actual tarball offline in an
-empty directory, and tests Node ESM, TypeScript NodeNext and Bundler resolution
-and a Vite production build served under `/smoke/` in Chromium. The probes check
-the three compiler fixtures, invalid SVG and FPS, early calls, concurrent
-initialization and retry after a failed WASM request. Successful verification writes **one `.tgz`** under the ignored
-`packages/svg2lottie/dist/` and prints its SHA-256.
-
-The [npm workflow](../.github/workflows/npm.yml) audits the root lockfile before
-running workspace tools and fails on high or critical advisories. PR and main
-push runs have read-only repository access, use no publish credentials and
-upload no release artifact. [Dependabot](../.github/dependabot.yml) checks
-the shared lockfile weekly.
+The pack command builds the locked WASM library once, remaps local build paths,
+checks the generated Node and browser declarations for equality and tests the
+playground in Chromium. It checks the exact file list and npm's SHA-512
+integrity, installs the actual tarball offline in an empty directory and
+verifies Node ESM, TypeScript NodeNext and Bundler resolution and a Vite build
+served under `/smoke/`. Successful verification writes one `.tgz` under
+`packages/svg2lottie/dist/` and prints its SHA-256. For an independent project
+install the resulting file with `npm install /absolute/path/to/svg2lottie-0.1.0-alpha.tgz`.
 
 For Rust, `npm run test:crate` packages the current core source, unpacks it
-outside the checkout, checks the license and runs the tests offline. Each run
+outside the checkout, checks the license and runs its tests offline. Each run
 uses an empty build directory and the local Cargo dependency cache.
-Full preflight runs this check after the workspace tests.
 
-## Prepare a reviewed release
+## Initial publication and trusted publishing
 
-1. Update the workspace version and changelog as needed and merge through the
-   normal review process. Require the CI and npm package checks for the release
-   commit. Protect the private repository's default branch and matching `v*`
-   release tags against unreviewed changes, tag moves, and deletion.
-2. An authorized maintainer tags that exact commit `v<version>`, then manually
-   runs **npm package** from the default branch with the full commit SHA. Tags
-   alone cannot publish. With **publish unchecked** (the default), the workflow
-   only packages and tests. It checks the Cargo version and existing tag and
-   uploads one verified tarball; the run summary records its filename and SHA-256.
-3. Independently review that run, the tag, the commit, and the tarball digest
-   before either publishing path below. If the intended npm namespace differs,
-   review the manifest, smoke imports, package README, and workflow together
-   before preparing a release. Keep GitHub and the npm package private.
-
-## Bootstrap with maintainer 2FA
-
-Use this path for the first version, or when trusted automation is unavailable.
-Confirm npm scope ownership, private package billing/permissions, and the
-package's restricted visibility if it already exists. Download the tarball from
-that exact successful run and compare its SHA-256 to the summary, e.g. with
-`shasum -a 256 ./xuehua-s-svg2lottie-0.1.0-alpha.tgz`. After approval, the
-maintainer can publish those same bytes from a clean directory while signed in
-with 2FA. For `0.1.0-alpha`:
+Only a maintainer with explicit release authorization should perform these
+one-time remote operations. First verify the actual package, name, access,
+version, license, file list and digest. Check the signed-in npm identity with
+`npm whoami --registry=https://registry.npmjs.org/`. For the first public
+alpha, publish the verified tarball from a clean directory using npm 2FA.
 
 ```sh
-npm publish ./xuehua-s-svg2lottie-0.1.0-alpha.tgz --registry=https://registry.npmjs.org/ \
-  --access=restricted --tag=alpha --ignore-scripts --no-provenance
+npm publish ./svg2lottie-0.1.0-alpha.tgz --registry=https://registry.npmjs.org/ \
+  --access=public --tag=alpha --ignore-scripts --no-provenance
 ```
 
-Do not use `npm stage publish` to bootstrap: the npm [private package guide](https://docs.npmjs.com/creating-and-publishing-private-packages/)
-warns that staging a new name creates a public placeholder. Never switch a
-package or repository to public to make a publishing path work.
+The first upload can take several minutes to appear. During bootstrap npm
+may show a temporary `0.0.0-stage` placeholder or also assign `latest` to the
+first alpha. Verify the published version, [dist-tags](https://docs.npmjs.com/cli/v11/commands/npm-dist-tag/),
+registry integrity and anonymous install before enabling automated releases.
+The workflow requires the initial package to exist. For `0.1.0-alpha` the
+registry assigned both `alpha` and `latest` and rejected removal of `latest`.
+Use `svg2lottie@alpha` to follow future alphas.
 
-## Opt in to protected automation after bootstrap
+1. In GitHub, allow the `npm-release` environment to deploy from the `main`
+   branch only. Restrict write access to release maintainers. Review branch
+   protection and workflow changes carefully. A required environment reviewer
+   would make the release wait for approval.
+2. Configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/)
+   for package `svg2lottie`, repository `XueHua-s/svg2lottie`, workflow filename
+   `npm.yml`, environment `npm-release` and direct publication. Grant no
+   separate dist-tag management permission. Never store a long-lived npm write
+   token in GitHub. Verify the mapping in npm package settings.
+3. The publish job uses a GitHub-hosted runner and Node.js 24 with npm 11.5.1
+   or later. The workflow enables provenance when the source repository is
+   public. A private GitHub repository can publish the public package with
+   OIDC but cannot generate public provenance. A saved mapping alone cannot
+   prove that token exchange will succeed on the next version.
 
-1. Create the `npm-release` GitHub environment restricted to the protected
-   default branch (no tag deployments). Require independent reviewers, prevent
-   self-review, and disable bypass. GitHub's [environment rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments)
-   document plan restrictions: required reviewers for **private** repositories
-   are unavailable on GitHub Free, Pro or Team. If the plan does not support
-   independent environment review, use the maintainer 2FA path instead.
-2. In the **existing restricted** npm package's settings, configure [trusted
-   publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub owner
-   `XueHua-s`, repository `svg2lottie`, workflow `npm.yml`, environment
-   `npm-release`, with direct `npm publish` allowed. Do not grant dist-tag
-   management or store any npm write token in GitHub. npm documents trusted
-   publishing from private repositories and talks separately about private
-   package permissions; first publication using this combination is not assumed.
-   Automatic npm provenance requires **both** public repository and public npm
-   package and is deliberately disabled here. SHA-256 is not provenance.
-3. Only after confirming both sets of protections, set the GitHub repository
-   Actions variable `NPM_TRUSTED_PUBLISHING` to `enabled`. For an automated
-   release, follow the prepare steps with **publish checked**, then separately
-   approve the `npm-release` deployment. A manual dispatch is not approval.
-   Keep the tag and default-branch tip at that commit; after independent
-   approval the job rechecks both refs and repository privacy. It downloads
-   only the same run's artifact by ID, compares the digest, and rejects an npm
-   name visible to an unauthenticated registry request. It publishes with OIDC
-   and explicit restricted access, without checking out source, rebuilding, or
-   running package scripts. No automated registry write has been tested here.
-
-After either path, check the version, dist-tag, restricted visibility, and
-`dist.integrity` with an npm account authorized to read the package. If a check
-fails, stop and investigate. Start a fresh manual dispatch rather than reusing
-an approval from another attempt. Versions cannot be reused after npm accepts
-them. For a broken version, prefer a reviewed correction at a new version and,
-if appropriate, deprecate the bad one; do not move its release tag.
+Opening the source remains a separate decision. Review the license, third-party
+notices, examples, history, contact details and repository protections before
+changing visibility. This workflow never publishes to crates.io.

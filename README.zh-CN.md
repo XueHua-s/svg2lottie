@@ -23,7 +23,9 @@
 
 ## 快速开始
 
-建议使用 Node.js 22、npm、rustup 和 wasm-pack 0.13.1。完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录执行以下命令。
+执行 `npm install svg2lottie@alpha` 安装[已发布的 npm 包](https://www.npmjs.com/package/svg2lottie)，然后运行 [ESM 示例](#npm-包)。包内已包含 WebAssembly 和 TypeScript 类型声明。
+
+从源码运行 Playground 需要 Node.js 22、npm、rustup 和 wasm-pack 0.13.1。完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录执行以下命令。
 
 ```sh
 npm ci --include=dev --ignore-scripts
@@ -69,12 +71,16 @@ const json = compile('<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></sv
 
 `compile(svg, fps)` 成功时返回 JSON 字符串；失败时抛出包含原生编译诊断的 JavaScript `Error`。
 
-### npm 包（本地制品）
+### npm 包
 
-按[发布指南](docs/releasing.md#pack-and-test-without-credentials)安装工作区依赖和 Chromium 后，运行 `npm run pack:verify`，即可构建和验证本地压缩包。该命令不会发布。按照[包说明](packages/svg2lottie/README.md)在独立项目中安装压缩包，再在 ESM 模块中运行以下示例。
+在 ESM 项目中安装公开的 Alpha 版本。
+
+```sh
+npm install svg2lottie@alpha
+```
 
 ```js
-import init, { compile } from "@xuehua-s/svg2lottie";
+import init, { compile } from "svg2lottie";
 
 await init();
 const svg = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></svg>';
@@ -82,7 +88,7 @@ const animation = JSON.parse(compile(svg, 60));
 console.log(animation.layers.length); // 1
 ```
 
-该接口支持 Node.js 22+ 和 Vite 浏览器构建。并发调用共享初始化，加载失败后可以再次调用 `init()`。拟用的 npm 包名配置为受限访问，尚未确认可从注册表安装。
+该接口支持 Node.js 22+ 和 Vite 浏览器构建。并发调用共享初始化，加载失败后可以再次调用 `init()`。[包说明](packages/svg2lottie/README.md)中提供了 CSS 动画示例。如需在发布前测试本地构建，请按[独立验收指南](docs/releasing.md#pack-and-test-without-credentials)操作。
 
 ## Playground
 
@@ -117,7 +123,7 @@ Lottie 预览会循环播放。如果原始动画只播放一次，点击 **Repl
 
 完成[开发环境配置](CONTRIBUTING.md#development-setup)后，运行 `./scripts/preflight.sh fast` 进行快速检查，运行 `./scripts/preflight.sh full` 进行完整的编译器和 Playground 检查。完整检查包含解包后的 Rust 测试和 Chromium 逐帧对照。npm 压缩包需另行执行 `npm run pack:verify` 验证。
 
-[编译器 CI](.github/workflows/ci.yml) 和 [npm CI](.github/workflows/npm.yml) 分担这些检查，浏览器和包测试复用一次 WASM 构建。详见[架构说明](docs/architecture.md)与[发布指南](docs/releasing.md)。
+[GitHub Actions](.github/workflows/npm.yml) 调用[编译器检查](.github/workflows/ci.yml)，浏览器和包测试复用一次 WASM 构建。`main` 合入更高的版本号后，两项检查均通过才会自动发布到 npm。详见[架构说明](docs/architecture.md)与[发布指南](docs/releasing.md)。
 
 ## 项目与社区
 

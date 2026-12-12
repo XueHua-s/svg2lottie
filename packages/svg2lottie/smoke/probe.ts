@@ -1,4 +1,4 @@
-import init, { compile } from '@xuehua-s/svg2lottie';
+import init, { compile } from 'svg2lottie';
 
 export async function probe(fixtures: Record<string, string>) {
   function errorFor(svg: string, fps: number) {
