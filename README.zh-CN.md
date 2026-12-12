@@ -6,8 +6,11 @@
 
 <p><strong>使用 Rust 与 WebAssembly 实现的无浏览器 SVG + 部分 CSS 动画到 Lottie JSON 编译器。</strong></p>
 
+<p><strong><a href="https://svg2lottie.pages.dev/zh/">在线转换</a></strong> · <a href="https://www.npmjs.com/package/svg2lottie">npm 包</a> · <a href="./docs/supported-matrix.md">功能支持矩阵</a></p>
+
 <p><a href="./README.md">English</a> · <a href="./README.zh-CN.md">简体中文</a></p>
 
+[![npm 版本](https://img.shields.io/npm/v/svg2lottie?style=flat-square&logo=npm)](https://www.npmjs.com/package/svg2lottie)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![WASM](https://img.shields.io/badge/WebAssembly-supported-654FF0?style=flat-square&logo=webassembly)](crates/wasm)
 
@@ -19,11 +22,11 @@
 
 `svg2lottie` 是一个不依赖浏览器的轻量编译器，支持范围见[功能支持矩阵](docs/supported-matrix.md)。它将 SVG/XML 与内嵌 CSS 解析为中间表示，解析已支持的动画时序，将几何图形降低为 Lottie Shape Path，最后生成 Lottie v5 JSON；同一套核心也通过 WebAssembly 暴露给 JavaScript。
 
-本仓库仍处于 **alpha 库阶段**，不是完整的 SVG 渲染器。项目目前没有命令行程序、浏览器 DOM 仿真或 `.lottie`/DotLottie 打包器。对于不支持的结构，会返回诊断或按照支持矩阵跳过；不能保证与浏览器渲染结果一致。
+本库支持部分 SVG 语法，转换时可能跳过不支持的元素。导出前请核对预览，具体的报错与忽略规则见[支持矩阵](docs/supported-matrix.md)。输出为 Lottie JSON。包内不含播放器、命令行程序或 DotLottie 打包工具。
 
 ## 快速开始
 
-执行 `npm install svg2lottie@alpha` 安装[已发布的 npm 包](https://www.npmjs.com/package/svg2lottie)，然后运行 [ESM 示例](#npm-包)。包内已包含 WebAssembly 和 TypeScript 类型声明。
+执行 `npm install svg2lottie` 安装[已发布的 npm 包](https://www.npmjs.com/package/svg2lottie)，然后运行 [ESM 示例](#npm-包)。包内已包含 WebAssembly 和 TypeScript 类型声明。
 
 从源码运行 Playground 需要 Node.js 22、npm、rustup 和 wasm-pack 0.13.1。完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录执行以下命令。
 
@@ -51,7 +54,7 @@ fn main() -> Result<(), CompileError> {
 }
 ```
 
-`svg` 是 SVG 字符串；`fps` 必须为有限且大于零的数。返回值是 JSON 字符串；错误包括 SVG/CSS 无效、时序无效、不支持的特性以及序列化失败。项目处于 alpha 阶段，从源码使用路径依赖：
+`svg` 是 SVG 字符串；`fps` 必须为有限且大于零的数。返回值是 JSON 字符串；错误包括 SVG/CSS 无效、时序无效、不支持的特性以及序列化失败。从源码使用 Rust 库时，请添加本地路径依赖。
 
 ```toml
 [dependencies]
@@ -73,10 +76,10 @@ const json = compile('<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></sv
 
 ### npm 包
 
-在 ESM 项目中安装公开的 Alpha 版本。
+在 ESM 项目中安装最新正式版。
 
 ```sh
-npm install svg2lottie@alpha
+npm install svg2lottie
 ```
 
 ```js
@@ -127,7 +130,7 @@ Lottie 预览会循环播放。如果原始动画只播放一次，点击 **Repl
 
 ## 项目与社区
 
-本项目仍处于 alpha 阶段。Playground 是本地开发应用。参与项目请查阅[贡献指南](CONTRIBUTING.md)、[问题分流与维护政策](docs/maintenance.md)、[行为准则](CODE_OF_CONDUCT.md)和[安全政策](SECURITY.md)。仓库提供 [Issue 模板](.github/ISSUE_TEMPLATE/)和 [Pull Request 模板](.github/PULL_REQUEST_TEMPLATE.md)。[代理协作规则](AGENTS.md)说明代码边界与验证要求；[Cherry Studio 工程对照](docs/engineering-comparison.md)解释本项目为何保留较轻的工程配置，不代表成熟度相同。
+Playground 是本地开发应用。参与项目请查阅[贡献指南](CONTRIBUTING.md)、[问题分流与维护政策](docs/maintenance.md)、[行为准则](CODE_OF_CONDUCT.md)和[安全政策](SECURITY.md)。仓库提供 [Issue 模板](.github/ISSUE_TEMPLATE/)和 [Pull Request 模板](.github/PULL_REQUEST_TEMPLATE.md)。[代理协作规则](AGENTS.md)说明代码边界与验证要求；[Cherry Studio 工程对照](docs/engineering-comparison.md)解释本项目为何保留较轻的工程配置，不代表成熟度相同。
 
 ## 许可证
 

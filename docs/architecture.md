@@ -1,6 +1,6 @@
 # Architecture
 
-This guide describes the implementation present in the repository, not a proposed roadmap. The public native entry point is `svg2lottie_core::compile_svg_to_lottie(svg: &str, fps: f64) -> Result<String, CompileError>` in `crates/core/src/lib.rs`; `crates/wasm/src/lib.rs` exposes it to JavaScript as `compile(svg, fps)`. There is no CLI, browser DOM, SMIL implementation, or DotLottie packager in this alpha version.
+This guide describes the implementation present in the repository, not a proposed roadmap. The public native entry point is `svg2lottie_core::compile_svg_to_lottie(svg: &str, fps: f64) -> Result<String, CompileError>` in `crates/core/src/lib.rs`; `crates/wasm/src/lib.rs` exposes it to JavaScript as `compile(svg, fps)`. There is no CLI, browser DOM, SMIL implementation, or DotLottie packager in this version.
 
 ## Compiler flow
 
@@ -53,7 +53,7 @@ See [Input/Resource Boundaries](supported-matrix.md#inputresource-boundaries) fo
 - `crates/wasm/` exposes the core compiler and translates errors. Its release configuration enables bulk memory and non-trapping float-to-int operations during WASM optimization.
 - The root [npm workspace](../package.json) builds the web target and TypeScript bindings into the ignored `packages/svg2lottie/pkg/` directory. Node reads the sibling WASM file and the browser loads it by URL. [The shared loader](../packages/svg2lottie/src/compiler.ts) owns readiness, concurrent initialization and retry after rejection. Only the default `init` and named `compile` are public in the packaged module.
 - [Playground](../playground/src/main.ts) manages editor state, diagnostics and exports. [The preview](../playground/src/preview.ts) owns the sandboxed SVG image, Lottie player, replay and shape path detection, including precompositions. An edit invalidates the previous export immediately. The editor uses the workspace browser entry.
-- [Packaging](../packages/svg2lottie/pack.ts) assembles the compiled JS, matching generated declarations and WASM using the Cargo version. The private workspace name and its development dependencies stay local. A separate consumer installs the tarball. See the [release guide](releasing.md).
+- [Packaging](../packages/svg2lottie/pack.ts) assembles the compiled JS, matching generated declarations and WASM using the Cargo version. The [notice generator](../packages/svg2lottie/notices.ts) records licenses and source URLs for the locked WASM dependency graph. The private workspace name and its development dependencies stay local. A separate consumer installs the tarball. See the [release guide](releasing.md).
 
 ## Tests
 

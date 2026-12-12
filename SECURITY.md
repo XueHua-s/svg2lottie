@@ -1,10 +1,10 @@
 # Security Policy
 
-`svg2lottie` is an alpha Rust/WASM library. It parses SVG/XML and selected embedded CSS and may be used on untrusted input. Treat the compiler and generated animation as untrusted-input processing software; do not infer a security guarantee from the browser-independent design, a successful conversion, or the current release status.
+`svg2lottie` is a Rust/WASM library. It parses SVG/XML and selected embedded CSS and may be used on untrusted input. Treat the compiler and generated animation as untrusted-input processing software; do not infer a security guarantee from the browser-independent design, a successful conversion, or the current release status.
 
 ## Supported versions
 
-There is no stable release or formal supported-version schedule. Security fixes are assessed for the current alpha codebase and, when applicable, the latest maintainer-approved alpha release. A locally packed tarball is not a supported registry release.
+Security reports are assessed against the current source and latest non-prerelease npm version. There is no fixed support period or backport schedule.
 
 ## Reporting a vulnerability
 

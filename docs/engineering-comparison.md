@@ -1,6 +1,6 @@
 # Engineering comparison: Cherry Studio and svg2lottie
 
-Reference: the official [`CherryHQ/cherry-studio` repository at `e76eae5`](https://github.com/CherryHQ/cherry-studio/commit/e76eae5161eeea64fb54c5387798d34631b74a25). The links below refer to that revision. This compares checked-in practices, not project maturity, GitHub settings, published releases, or review activity. Cherry Studio is a multi-platform Electron application; svg2lottie is an alpha Rust/WASM library.
+Reference: the official [`CherryHQ/cherry-studio` repository at `e76eae5`](https://github.com/CherryHQ/cherry-studio/commit/e76eae5161eeea64fb54c5387798d34631b74a25). The links below refer to that revision. This compares checked-in practices, not project maturity, GitHub settings, published releases, or review activity. Cherry Studio is a multi-platform Electron application; svg2lottie is a Rust/WASM library.
 
 | Area | What Cherry Studio does at that revision | What svg2lottie adopts, and what it does not |
 | --- | --- | --- |

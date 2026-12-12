@@ -1,9 +1,16 @@
 # Changelog
-All notable changes to this project are documented here. This project is in alpha; APIs and supported input may change between releases.
+All notable changes to this project are documented here. Before 1.0, APIs and supported input may change between releases.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/spec/v2.0.0.html) where applicable.
 
 ## [Unreleased]
+
+## [0.1.0] - 2026-12-13
+
+### Changed
+- Publish the first non-prerelease npm version on `latest`. Use `npm install svg2lottie`.
+- Include third-party notices and source links for the locked WebAssembly build.
+- Keep the same compiler, supported subset and ESM entry points as `0.1.0-alpha`.
 
 ## [0.1.0-alpha] - 2026-12-13
 

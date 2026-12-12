@@ -5,6 +5,7 @@ import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { thirdPartyNotices } from './notices.ts';
 import { smoke } from './smoke/check.ts';
 import { workspaceVersion } from './version.ts';
 
@@ -35,6 +36,7 @@ try {
   for (const path of ['browser.js', 'node.js', 'compiler.js', 'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm']) {
     await copyFile(join(generated, path), join(staging, path));
   }
+  await writeFile(join(staging, 'THIRD_PARTY_NOTICES.txt'), thirdPartyNotices());
   await copyFile(join(repo, 'LICENSE'), join(staging, 'LICENSE'));
   await writeFile(join(staging, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
 
@@ -50,7 +52,7 @@ try {
   assert.equal(record.version, manifest.version);
   assert.equal(record.filename, `${manifest.name}-${manifest.version}.tgz`);
   const expected = [
-    'LICENSE', 'README.md', 'package.json', 'browser.js', 'node.js', 'compiler.js', 'index.d.ts',
+    'LICENSE', 'THIRD_PARTY_NOTICES.txt', 'README.md', 'package.json', 'browser.js', 'node.js', 'compiler.js', 'index.d.ts',
     'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm',
   ].sort();
   assert.deepEqual(record.files.map(({ path }) => path).sort(), expected);

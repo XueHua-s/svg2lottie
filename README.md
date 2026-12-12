@@ -6,8 +6,11 @@
 
 <p><strong>Headless SVG + selected CSS animation to Lottie JSON, implemented in Rust and WebAssembly.</strong></p>
 
+<p><strong><a href="https://svg2lottie.pages.dev/">Try the converter</a></strong> · <a href="https://www.npmjs.com/package/svg2lottie">npm package</a> · <a href="./docs/supported-matrix.md">Supported features</a></p>
+
 <p><a href="./README.zh-CN.md">简体中文</a> · <a href="./README.md">English</a></p>
 
+[![npm version](https://img.shields.io/npm/v/svg2lottie?style=flat-square&logo=npm)](https://www.npmjs.com/package/svg2lottie)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
 [![WASM](https://img.shields.io/badge/WebAssembly-supported-654FF0?style=flat-square&logo=webassembly)](crates/wasm)
 
@@ -19,11 +22,11 @@
 
 `svg2lottie` is a small, browser-independent compiler for the SVG subset documented in the [support matrix](docs/supported-matrix.md). It parses SVG/XML and embedded CSS into an intermediate representation, resolves supported animation timing, lowers geometry to Lottie shape paths, and emits Lottie v5 JSON. The same core is exposed to JavaScript through WebAssembly.
 
-This repository is an **alpha library**, not a complete SVG renderer. It does not provide a command-line binary, browser DOM emulation, or `.lottie`/DotLottie packaging. Unsupported constructs fail with a diagnostic or are skipped according to the documented matrix; they are not silently guaranteed to match browser rendering.
+The library supports a subset of SVG. Some unsupported elements are skipped, so check the preview before exporting. See the [support matrix](docs/supported-matrix.md) for error and omission behavior. The output is Lottie JSON. The package does not include a player, CLI or DotLottie packager.
 
 ## Quick start
 
-To use the [published npm package](https://www.npmjs.com/package/svg2lottie), run `npm install svg2lottie@alpha` and try the [ESM example](#npm-package). The package includes WebAssembly and TypeScript declarations.
+To use the [published npm package](https://www.npmjs.com/package/svg2lottie), run `npm install svg2lottie` and try the [ESM example](#npm-package). The package includes WebAssembly and TypeScript declarations.
 
 To run the playground from source, use Node.js 22, npm, rustup and wasm-pack 0.13.1. After [development setup](CONTRIBUTING.md#development-setup), run from the repository root.
 
@@ -51,7 +54,7 @@ fn main() -> Result<(), CompileError> {
 }
 ```
 
-`svg` is an SVG string. `fps` must be finite and positive. The result is a JSON string; errors include invalid SVG/CSS, invalid timing, unsupported features, and serialization failures. Add the workspace crate from a checkout with a path dependency while the project is alpha:
+`svg` is an SVG string. `fps` must be finite and positive. The result is a JSON string; errors include invalid SVG/CSS, invalid timing, unsupported features, and serialization failures. Use a local path dependency for the Rust crate from a checkout.
 
 ```toml
 [dependencies]
@@ -73,10 +76,10 @@ const json = compile('<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="4"/></sv
 
 ### npm package
 
-Install the public alpha in an ESM project.
+Install the latest release in an ESM project.
 
 ```sh
-npm install svg2lottie@alpha
+npm install svg2lottie
 ```
 
 ```js
@@ -127,7 +130,7 @@ After [development setup](CONTRIBUTING.md#development-setup), run `./scripts/pre
 
 ## Project and community
 
-This is an alpha project. The playground is a local development app. See [Contributing](CONTRIBUTING.md), the [maintenance and triage policy](docs/maintenance.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and the [Security Policy](SECURITY.md). The repository includes [issue templates](.github/ISSUE_TEMPLATE/) and a [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md). [Agent instructions](AGENTS.md) cover source and verification rules. The [Cherry Studio comparison](docs/engineering-comparison.md) explains why the toolchain stays small; it is not a claim of comparable maturity.
+The playground is a local development app. See [Contributing](CONTRIBUTING.md), the [maintenance and triage policy](docs/maintenance.md), the [Code of Conduct](CODE_OF_CONDUCT.md), and the [Security Policy](SECURITY.md). The repository includes [issue templates](.github/ISSUE_TEMPLATE/) and a [pull request checklist](.github/PULL_REQUEST_TEMPLATE.md). [Agent instructions](AGENTS.md) cover source and verification rules. The [Cherry Studio comparison](docs/engineering-comparison.md) explains why the toolchain stays small; it is not a claim of comparable maturity.
 
 ## License
 

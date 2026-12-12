@@ -1,6 +1,6 @@
 # Public npm releases
 
-The public npm package is `svg2lottie`. The repository can remain private.
+The public npm package is `svg2lottie`. The public repository is [XueHua-s/svg2lottie](https://github.com/XueHua-s/svg2lottie).
 Publishing the package exposes the JavaScript entry points, WebAssembly, declarations,
 license, package metadata (including the repository URL) and [package README](../packages/svg2lottie/README.md).
 It does not change GitHub visibility. Keep the workspace and playground private.
@@ -9,11 +9,11 @@ It does not change GitHub visibility. Keep the workspace and playground private.
 
 The source of truth is `[workspace.package].version` in [Cargo.toml](../Cargo.toml).
 The root npm manifest and the development workspace `svg2lottie-local` are never published.
-Use the following example for the next alpha after `0.1.0-alpha`.
+For example, prepare a patch after `0.1.0`.
 
 ```sh
 npm ci --include=dev --engine-strict --ignore-scripts
-npm run version:set -- 0.1.0-alpha.1
+npm run version:set -- 0.1.1
 npm run --silent version:crate
 git diff -- Cargo.toml crates/wasm/Cargo.toml Cargo.lock
 ```
@@ -82,7 +82,7 @@ integrity, installs the actual tarball offline in an empty directory and
 verifies Node ESM, TypeScript NodeNext and Bundler resolution and a Vite build
 served under `/smoke/`. Successful verification writes one `.tgz` under
 `packages/svg2lottie/dist/` and prints its SHA-256. For an independent project
-install the resulting file with `npm install /absolute/path/to/svg2lottie-0.1.0-alpha.tgz`.
+install the resulting file with `npm install /absolute/path/to/svg2lottie-0.1.0.tgz`.
 
 For Rust, `npm run test:crate` packages the current core source, unpacks it
 outside the checkout, checks the license and runs its tests offline. Each run
@@ -124,6 +124,4 @@ Use `svg2lottie@alpha` to follow future alphas.
    OIDC but cannot generate public provenance. A saved mapping alone cannot
    prove that token exchange will succeed on the next version.
 
-Opening the source remains a separate decision. Review the license, third-party
-notices, examples, history, contact details and repository protections before
-changing visibility. This workflow never publishes to crates.io.
+This workflow never publishes to crates.io.

@@ -1,13 +1,14 @@
 # svg2lottie
 
-Compile an SVG string with supported embedded CSS animations to Lottie v5 JSON. This
-alpha package does not render animations or support the full SVG and CSS specifications.
-It has no runtime npm dependencies and does not fetch from a CDN.
+Convert SVG and supported CSS animations into Lottie v5 JSON with Rust and WebAssembly.
+Use the same ESM API in Node.js and Vite. No runtime npm dependencies or CDN are required.
+
+[Online converter](https://svg2lottie.pages.dev/) · [Supported SVG and CSS](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) · [Source](https://github.com/XueHua-s/svg2lottie)
 
 ## Install
 
 ```sh
-npm install svg2lottie@alpha
+npm install svg2lottie
 ```
 
 Use an ESM project with Node.js 22+ or a browser application built with Vite.
@@ -63,4 +64,4 @@ are outside the supported subset.
 
 ## License
 
-MIT.
+MIT. The installed `THIRD_PARTY_NOTICES.txt` lists WebAssembly dependencies, licenses and source archives.

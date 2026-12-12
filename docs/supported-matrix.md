@@ -1,6 +1,6 @@
 # Support matrix
 
-This matrix describes what the current alpha compiler actually accepts. ✅ means covered by the implementation and fixture/native tests. ⚠ means partial, constrained, or planned. ❌ means rejected or not implemented. A successful compile is not a promise that browser SVG semantics outside this table are preserved.
+This matrix describes what the current compiler actually accepts. ✅ means covered by the implementation and fixture/native tests. ⚠ means partial, constrained, or planned. ❌ means rejected or not implemented. A successful compile is not a promise that browser SVG semantics outside this table are preserved.
 
 ## SVG structure and geometry
 

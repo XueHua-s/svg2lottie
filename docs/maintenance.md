@@ -1,6 +1,6 @@
 # Triage and maintenance
 
-This is the working policy for the alpha source tree. It does not assert GitHub branch protections, required checks, assigned reviewers, or service-level commitments.
+This is the working policy for the source tree. It does not assert GitHub branch protections, required checks, assigned reviewers, or service-level commitments.
 
 ## Route and triage reports
 
@@ -17,6 +17,6 @@ Check for duplicates first. During triage, classify the report as a confirmed re
 ## Review and maintain
 
 - Review focused PRs against [Contributing](../CONTRIBUTING.md) and the [PR checklist](../.github/PULL_REQUEST_TEMPLATE.md). Confirm the correctness boundary, tests and doc impact. Do not interpret passing CI as approval, or count a check that was skipped or blocked. Maintainers decide when to merge.
-- Review dependency update PRs and vulnerability advisories. [Dependabot config](../.github/dependabot.yml) describes the requested Cargo, playground npm, package-smoke npm, and GitHub Actions update schedules; it does not prove the service is enabled. Compare affected lockfiles, inspect compatibility and advisories, and re-run the relevant checks before merging. Keep any Rust advisory exception narrow, with a documented reason and revisit point.
-- For user-visible changes, update the [changelog](../CHANGELOG.md); verify the bilingual READMEs and support matrix against the actual behavior. Review alpha support status with the [security policy](../SECURITY.md#supported-versions), not a release cadence or LTS assumption.
+- Review dependency update PRs and vulnerability advisories. [Dependabot config](../.github/dependabot.yml) describes the requested Cargo, npm workspace and GitHub Actions update schedules; it does not prove the service is enabled. Compare affected lockfiles, inspect compatibility and advisories, and re-run the relevant checks before merging. Keep any Rust advisory exception narrow, with a documented reason and revisit point.
+- For user-visible changes, update the [changelog](../CHANGELOG.md); verify the bilingual READMEs and support matrix against the actual behavior. Review support status with the [security policy](../SECURITY.md#supported-versions), not a release cadence or LTS assumption.
 - For a release candidate, verify compiler and consumer artifacts separately and follow the [maintainer release guide](releasing.md). Do not push a tag, publish, or change repository/registry settings merely to verify readiness.

@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please check the [support matrix](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) and existing issues first. Feature requests should describe a concrete input or workflow; implementation is not guaranteed for this alpha project.
+        Please check the [support matrix](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) and existing issues first. Feature requests should describe a concrete input or workflow.
 
   - type: dropdown
     id: category

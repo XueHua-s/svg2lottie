@@ -1,7 +1,9 @@
 {
   "name": "svg2lottie",
   "description": "Compile SVG with supported embedded CSS animations to Lottie JSON using WebAssembly",
-  "keywords": ["svg", "lottie", "animation", "css", "webassembly"],
+  "homepage": "https://svg2lottie.pages.dev/",
+  "bugs": "https://github.com/XueHua-s/svg2lottie/issues",
+  "keywords": ["svg", "lottie", "svg-to-lottie", "lottie-json", "css-animation", "vector-graphics", "animation", "wasm", "webassembly", "typescript", "rust"],
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -26,7 +28,8 @@
     "index.d.ts",
     "compiler.js",
     "svg2lottie_wasm.js",
-    "svg2lottie_wasm_bg.wasm"
+    "svg2lottie_wasm_bg.wasm",
+    "THIRD_PARTY_NOTICES.txt"
   ],
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
