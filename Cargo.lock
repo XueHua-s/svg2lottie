@@ -548,7 +548,7 @@ dependencies = [
 
 [[package]]
 name = "svg2lottie-core"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "getrandom 0.3.4",
  "kurbo",
@@ -562,7 +562,7 @@ dependencies = [
 
 [[package]]
 name = "svg2lottie-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "svg2lottie-core",
  "wasm-bindgen",
