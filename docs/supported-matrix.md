@@ -59,7 +59,8 @@ This matrix describes what the current compiler actually accepts. ✅ means cove
 | --- | :---: | --- |
 | Lottie v5 JSON | ✅ | Compact JSON with canvas, frame range, layers, shape paths, paint and supported keyframes. |
 | JavaScript/WASM binding | ✅ | `compile(svg, fps)` returns JSON or throws a diagnostic `Error`. |
-| npm distribution artifact | ✅ | A locally packed WASM library, separate from the playground. See the [package documentation](../packages/svg2lottie/README.md) for tested consumers and [release guide](releasing.md) for registry prerequisites. |
+| npm distribution artifact | ✅ | The [published package](https://www.npmjs.com/package/svg2lottie) supports Node.js 22+ ESM and Vite browser builds. See the [package documentation](../packages/svg2lottie/README.md) for entry points. |
+| React Native and Expo | ⚠ | The [example](../examples/react-native/) builds JSON in Node.js and imports the asset into `lottie-react-native`. Mobile bundling is separate from device playback. Running the WASM compiler in Hermes is unverified. |
 | Native Rust API | ✅ | `compile_svg_to_lottie(svg, fps)` returns `Result<String, CompileError>`. |
 | `.lottie`/DotLottie archive | ❌ | No packager is present in this repository. |
 | CLI | ❌ | No command-line binary is present. |

@@ -6,6 +6,7 @@
   },
   "include": [
     "eslint.config.ts",
+    "examples/react-native/*.mts",
     "scripts/**/*.ts",
     "scripts/**/*.mts",
     "packages/svg2lottie/*.ts",

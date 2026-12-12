@@ -1,0 +1,54 @@
+---
+name: svg-to-lottie
+description: Create or edit a Lottie JSON asset from SVG and embedded CSS keyframes with svg2lottie. Use for animated icons, loading indicators, stroke reveals and other vector motion for web, React Native or Expo when the deliverable is a Lottie asset.
+---
+
+# SVG and CSS to Lottie JSON
+
+## Choose the authoring format
+
+Use editable SVG as the source when a project needs a reusable Lottie asset
+and the motion fits the [supported subset](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md).
+If the target accepts the original SVG as-is, conversion may be unnecessary.
+For interactive gestures, text layout, path morphs, gradients, filters, masks
+or SMIL, explain the limitation and preserve the requested design. Ask before
+simplifying it. This workflow generates Lottie v5 JSON, not a .lottie archive.
+
+## Author the motion
+
+- Keep a viewBox, explicit dimensions and stable class names. Use paths or
+  basic shapes, solid fills and strokes. Outline text and expand symbol references.
+- Put CSS in an embedded style element. Animate transform, opacity or
+  stroke-dashoffset with @keyframes. For rotation or scale about a shape's
+  center, use transform-box: fill-box and transform-origin: center.
+- Choose a one-shot or loop intentionally. Use forwards for a finished state.
+  For a repeating pulse, alternate two keyframes and enable looping in the player.
+  Keep existing source and generated output separate. Revise the SVG for each edit.
+
+## Compile and verify
+
+With the npm package `svg2lottie` in a Node.js 22+ ESM build step, read the SVG
+as UTF-8 and use the public API. The same API works in a Vite browser build.
+
+```ts
+import init, { compile } from 'svg2lottie';
+
+await init();
+const json = compile(svg, 60);
+const animation = JSON.parse(json);
+```
+
+- Write the returned string directly to the JSON asset. Surface errors and
+  stop the build on failure. Never serialize the string a second time.
+- Check the dimensions, frame rate, duration and expected animated properties.
+  Unsupported elements can disappear without a thrown error. Check shape paths
+  in layers and precomposition assets. Inspect the first, peak and final visible
+  frames in the target player and check the loop boundary.
+- For React Native or Expo, compile before bundling, then use the static JSON
+  asset with lottie-react-native. Keep the compiler out of the mobile runtime.
+  For web playback, give lottie-web the parsed animation object.
+- Report what ran, the generated file and any target device left untested.
+
+[Pulse example and build script](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native)
+· [Local browser preview](https://svg2lottie.pages.dev/#pulse)
+· [React Native guide](https://svg2lottie.pages.dev/react-native/)
