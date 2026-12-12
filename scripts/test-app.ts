@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { chromium, type Page } from 'playwright-core';
 import { optimize } from 'svgo';
 import { preview } from 'vite';
+import { testDiscovery } from './test-discovery.ts';
 
 async function download(page: Page, filename: string) {
   const [file] = await Promise.all([page.waitForEvent('download'), page.locator('.primary').click()]);
@@ -80,7 +81,7 @@ assert.ok(policy);
 const origin = process.env.CONVERTER_ORIGIN;
 if (origin) assert.equal(origin, 'https://svg2lottie.pages.dev');
 const server = origin ? null : await preview({
-  root: 'app', configFile: false, preview: { host: '127.0.0.1', port: 0, headers: { 'Content-Security-Policy': policy } },
+  root: 'app', appType: 'mpa', configFile: false, preview: { host: '127.0.0.1', port: 0, headers: { 'Content-Security-Policy': policy } },
 });
 try {
   const address = server?.httpServer.address();
@@ -88,6 +89,7 @@ try {
   assert.ok(url);
   const browser = await chromium.launch();
   try {
+    await testDiscovery(browser, url);
     for (const zh of [false, true]) {
       const page = await browser.newPage({
         viewport: zh ? { width: 375, height: 812 } : { width: 1366, height: 768 },
@@ -110,6 +112,11 @@ try {
         await page.getByRole('button', { name: '播放' }).click();
         assert.equal(JSON.parse(await download(page, 'rocket.json')).fr, 60);
       } else await testConverter(page);
+      await page.locator('main a[href$="react-native/"]').click();
+      await page.locator('article a[href$="#pulse"]').click();
+      await page.locator('.good').waitFor();
+      assert.equal(await page.locator('textarea').inputValue(), await readFile('fixtures/pulse.svg', 'utf8'));
+      assert.equal(JSON.parse(await download(page, 'pulse.json')).op, 78);
       assert.deepEqual(problems, []);
       await page.close();
     }

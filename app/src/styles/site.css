@@ -60,8 +60,8 @@ h1 svg { color: var(--violet); width: .93em; }
 .intro p { margin-top: 13px; color: var(--dim); font-size: 16px; line-height: 1.55; }
 .support {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8%;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4%;
   padding: 35px 0;
   border-top: 1px solid var(--line);
   font-size: 14px;
@@ -71,7 +71,7 @@ h1 svg { color: var(--violet); width: .93em; }
 .support a { font-weight: 700; color: var(--violet); }
 .support a:hover { text-decoration: underline; }
 .support code { display: inline-block; font: 14px var(--mono); margin-top: 14px; }
-footer { font-size: 13px; color: var(--dim); border-top: 1px solid var(--line); padding: 25px 0; }
+footer { font-size: 13px; color: var(--dim); border-top: 1px solid var(--line); padding: 25px 0; flex-wrap: wrap; }
 footer span { margin-right: auto; }
 :lang(zh-CN) { letter-spacing: normal; }
 @media (min-width: 761px) and (max-height: 850px) {

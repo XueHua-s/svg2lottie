@@ -1,0 +1,26 @@
+# svg2lottie
+
+> Compile SVG with embedded CSS keyframes into Lottie v5 JSON in Node.js 22+ or a Vite browser build. MIT-licensed Rust and WebAssembly with TypeScript declarations.
+
+Keep animation source in SVG. Edit CSS timing, transforms, opacity or stroke offsets and regenerate the asset. For React Native and Expo, compile before Metro runs and pass the JSON to lottie-react-native. The compiler does not run in the mobile app.
+
+## Start here
+
+- [API, runnable example and limitations](https://svg2lottie.pages.dev/llms-full.txt)
+- [Agent skill](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/skills/svg-to-lottie/SKILL.md)
+- [SVG and CSS support matrix](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/supported-matrix.md)
+- [npm package](https://www.npmjs.com/package/svg2lottie)
+- [Repository](https://github.com/XueHua-s/svg2lottie)
+
+## React Native and Expo
+
+- [Animated SVG to Lottie walkthrough](https://svg2lottie.pages.dev/react-native/)
+- [Build script and React Native component](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native)
+- [Editable pulse SVG with CSS](https://svg2lottie.pages.dev/examples/pulse.svg)
+- [Compiled 60 fps Lottie JSON](https://svg2lottie.pages.dev/examples/pulse.json)
+
+## Optional
+
+- [Local browser converter](https://svg2lottie.pages.dev/)
+- [中文在线转换器](https://svg2lottie.pages.dev/zh/)
+- [React Native 与 Expo 动画教程](https://svg2lottie.pages.dev/zh/react-native/)

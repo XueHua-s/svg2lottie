@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, CircleCheck, CircleDot, Copy, Download, Eye, LoaderCircle, LockKeyhole, Rocket } from 'lucide-react';
 import rocket from '../../fixtures/rocket.svg?raw';
 import spinner from '../../fixtures/spinner.svg?raw';
@@ -35,6 +35,14 @@ export default function Converter({ zh }: { zh: boolean }) {
   const [displayed, setDisplayed] = useState('');
   const [copyState, setCopy] = useState<'done' | 'error' | null>(null);
   const revision = useRef(0);
+  // Read a named example only on first load. Hash changes must not erase edits.
+  useEffect(() => {
+    const sample = examples.find(item => '#' + item.name.toLowerCase() === location.hash);
+    if (sample && revision.current === 0) {
+      setSvg(sample.svg);
+      setName(sample.name.toLowerCase() + '.svg');
+    }
+  }, []);
   const result = useConversion(svg, fps, retry);
   const rendered = result && 'json' in result ? result : null;
   const error = displayed === 'failed' ? 'preview' : result && 'error' in result ? result.error : null;

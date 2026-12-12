@@ -6,6 +6,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 ## [Unreleased]
 
 ### Added
+- [React Native and Expo guide](https://svg2lottie.pages.dev/react-native/) with a Node.js build script, a mobile player component, downloadable SVG and Lottie JSON, and a [coding agent skill](skills/svg-to-lottie/SKILL.md).
+- Bilingual guide pages, structured metadata, an expanded sitemap, a real 404 page and a [plain-text documentation index](https://svg2lottie.pages.dev/llms.txt).
 - [Online converter](https://svg2lottie.pages.dev/) with English and Chinese static pages, local Web Worker conversion, SVG import and Lottie timeline controls. The website uses the published npm package.
 - Test the production site in Chromium on desktop and mobile. Use Node.js 24 for workspace development. The published library still supports Node.js 22+.
 

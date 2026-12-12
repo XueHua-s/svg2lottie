@@ -1,0 +1,125 @@
+---
+import Converter from '../Converter';
+import ReactNative from '../ReactNative.astro';
+import { repo, npm, features, pages } from '../site';
+import type { InferGetStaticPropsType } from 'astro';
+import icon from '../../../docs/assets/icon.svg?url';
+import '../styles/site.css';
+import '../styles/workspace.css';
+
+export function getStaticPaths() {
+  return pages.flatMap(page => (['en', 'zh'] as const).map(lang => ({
+    params: { path: page[lang].path.slice(1, -1) || undefined },
+    props: { page, lang },
+  })));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { page, lang } = Astro.props;
+const zh = lang === 'zh';
+const guide = page.kind === 'guide';
+const { title, description, path } = page[lang];
+const [converter, mobile] = pages;
+const home = Astro.site!;
+const url = new URL(path, home);
+const preview = new URL(zh ? 'converter-zh.png' : 'converter.png', home);
+const data = {
+  '@context': 'https://schema.org',
+  url, description, inLanguage: zh ? 'zh-CN' : 'en',
+  isAccessibleForFree: true,
+  ...(guide ? {
+    '@type': 'TechArticle', headline: title,
+    about: ['SVG animation', 'CSS keyframes', 'Lottie JSON', 'React Native', 'Expo'],
+    hasPart: {
+      '@type': 'SoftwareSourceCode', name: 'React Native pulse animation',
+      programmingLanguage: 'TypeScript', codeRepository: repo,
+      url: repo + '/tree/main/examples/react-native',
+    },
+  } : {
+    '@type': 'WebApplication', name: 'svg2lottie',
+    applicationCategory: 'DeveloperApplication', operatingSystem: 'Any',
+    screenshot: preview, sameAs: [repo, npm],
+    license: repo + '/blob/main/LICENSE',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  }),
+};
+---
+<!doctype html>
+<html lang={zh ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <meta name="theme-color" content="#faf9ff"/>
+    <meta property="og:type" content={guide ? 'article' : 'website'}/>
+    <meta property="og:site_name" content="svg2lottie"/>
+    <meta property="og:locale" content={zh ? 'zh_CN' : 'en_US'}/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:url" content={url}/>
+    <meta property="og:image" content={preview}/>
+    <meta property="og:image:alt" content={converter[lang].title}/>
+    <meta name="twitter:card" content="summary_large_image"/>
+    <link rel="canonical" href={url}/>
+    <link rel="alternate" hreflang="en" href={new URL(page.en.path, home)}/>
+    <link rel="alternate" hreflang="zh-CN" href={new URL(page.zh.path, home)}/>
+    <link rel="alternate" hreflang="x-default" href={new URL(page.en.path, home)}/>
+    <link rel="describedby" href="/llms.txt" type="text/plain"/>
+    <script type="application/ld+json" set:html={JSON.stringify(data)}></script>
+    <link rel="icon" type="image/svg+xml" href={icon}/>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a class="brand" href={converter[lang].path}><img src={icon} alt="" width="34" height="34"/>svg2lottie</a>
+        <a class="docs" href={guide ? converter[lang].path : mobile[lang].path}>
+          {guide ? (zh ? '在线转换' : 'Converter') : 'React Native'}
+        </a>
+        <a href={features} class="docs">{zh ? '支持范围' : 'Supported SVG'}</a>
+        <a href={npm} class="docs">npm</a>
+        <a href={page[zh ? 'en' : 'zh'].path} lang={zh ? 'en' : 'zh-CN'}>{zh ? 'English' : '简体中文'}</a>
+        <a class="github" href={repo}>
+          <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true">
+            <path d="m12 2 3.1 6.5 7.3 1-5.2 5.1 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5.1 7.3-1z"/>
+          </svg>
+          GitHub
+        </a>
+      </nav>
+    </header>
+    <main>
+      {guide ? <ReactNative zh={zh} home={converter[lang].path}/> : <>
+      <section class="intro">
+        <h1>SVG <svg width="52" height="40" viewBox="0 0 52 40" fill="none" aria-hidden="true"><path d="M5 20H45M30 5L45 20L30 35" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sr">{zh ? '转' : 'to'}</span> Lottie</h1>
+        <p>{zh ? '将 SVG 与 CSS 动画转换为 Lottie JSON，实时预览并下载。' : 'Convert SVG and CSS animations to Lottie JSON in your browser.'}</p>
+      </section>
+      <Converter zh={zh} client:load />
+      <noscript>{zh ? '请启用 JavaScript 运行本地转换器。' : 'Enable JavaScript to run the local converter.'}</noscript>
+      <section class="support">
+        <div>
+          <h2>{zh ? '支持哪些动画？' : 'What converts?'}</h2>
+          <p>{zh ? '支持路径、基础形状、纯色、变换、透明度和部分描边动画。文本请先转曲，展开 use 引用。渐变、滤镜、SMIL 和路径变形暂不支持。' : 'Use paths, basic shapes, solid colors and CSS keyframes for transforms, opacity and stroke offsets. Outline text and expand use references. Gradients, filters, SMIL and path morphing are unsupported.'}</p>
+          <a href={features}>{zh ? '查看完整支持矩阵' : 'See the support matrix'} ↗</a>
+        </div>
+        <div>
+          <h2>{zh ? '在项目中使用' : 'Use in your project'}</h2>
+          <code>npm install svg2lottie</code>
+          <p>{zh ? 'Node.js 22+ 和 Vite 共用同一套 TypeScript 类型与 WebAssembly 编译器。' : 'The same WebAssembly compiler and TypeScript declarations work in Node.js 22+ and Vite.'}</p>
+          <a href={npm}>{zh ? '查看 npm 示例' : 'View npm examples'} ↗</a>
+        </div>
+        <div>
+          <h2>{zh ? '用 AI 制作移动端动画' : 'Author app animations with AI'}</h2>
+          <p>{zh ? '和编程助手一起编辑 SVG 和 CSS 关键帧，在构建时生成 JSON，再交给手机端的 Lottie 播放器。' : 'Edit SVG and CSS keyframes with a coding agent. Generate JSON at build time and play it with lottie-react-native.'}</p>
+          <a href={mobile[lang].path}>{zh ? 'React Native 与 Expo 动画教程' : 'React Native and Expo guide'} →</a>
+        </div>
+      </section>
+      </>}
+    </main>
+    <footer>
+      <span>svg2lottie · MIT</span>
+      <a href="/llms.txt">llms.txt</a>
+      <a href={repo + '/issues'}>{zh ? '反馈问题' : 'Report an issue'} ↗</a>
+      <a href="/notices.txt">{zh ? '开源许可' : 'Licenses'}</a>
+    </footer>
+  </body>
+</html>

@@ -2,11 +2,18 @@
 
 [English](https://svg2lottie.pages.dev/) · [简体中文](https://svg2lottie.pages.dev/zh/)
 
-Astro generates both localized pages at build time. React hydrates the editor,
+Astro generates the localized converter and [React Native guide](https://svg2lottie.pages.dev/react-native/) at build time. React hydrates the editor,
 preview, timeline and export controls. The browser runs the public `svg2lottie`
 package in a dedicated worker. The app sends no SVG or JSON to a server.
 It loads the compiler, WASM, player and font from the same origin. Input
 stays in the active page, so download before refreshing or changing language.
+
+The [page catalog](src/site.ts) drives the sitemap, localized links and canonical
+URLs. A top-level 404 page keeps missing routes from returning the converter.
+[llms.txt](public/llms.txt) points to the docs and sample assets. The build
+assembles [llms-full.txt](src/pages/llms-full.txt.ts) from the package README,
+mobile example and SVG fixture. It also compiles that fixture to static JSON.
+Use [#pulse](https://svg2lottie.pages.dev/#pulse) to open it directly in the editor.
 
 ## Development
 
@@ -45,3 +52,16 @@ credentials are needed to build the site.
 
 After a deployment, test the public site with
 `CONVERTER_ORIGIN=https://svg2lottie.pages.dev npm run test:app`.
+
+### Search discovery
+
+The production Pages environment can provide `INDEXNOW_KEY`, a dedicated
+32-character lowercase hexadecimal value. At the end of the static build,
+Astro writes the public ownership proof required by [IndexNow](https://www.indexnow.org/documentation).
+The filename and contents use this value. Never reuse a password or service
+credential. Keep the value out of Git and logs. To rotate it, change the
+production variable and rebuild.
+
+The build makes no submissions. After checking the production deployment,
+maintainers can notify IndexNow of changed canonical URLs on this host.
+An accepted notification does not establish indexing or model training.

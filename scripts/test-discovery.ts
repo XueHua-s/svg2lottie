@@ -1,0 +1,113 @@
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import type { Browser, Page } from 'playwright-core';
+
+const site = 'https://svg2lottie.pages.dev';
+const sample = 'examples/react-native/';
+
+async function verifyExample(svg: string, json: string) {
+  const cwd = await mkdtemp(join(tmpdir(), 'pulse-example-'));
+  const input = join(cwd, 'assets/pulse.svg');
+  const output = join(cwd, 'assets/pulse.json');
+  const build = () => execFileSync(process.execPath, [
+    fileURLToPath(import.meta.resolve('tsx/cli')), resolve(sample + 'build-pulse.mts'),
+  ], { cwd, stdio: 'pipe' });
+  try {
+    await mkdir(join(cwd, 'assets'));
+    await writeFile(input, svg);
+    build();
+    assert.equal(await readFile(output, 'utf8'), json);
+    const { w, h, fr, ip, op, layers } = JSON.parse(json);
+    assert.deepEqual([w, h, fr, ip, op], [64, 64, 60, 0, 78]);
+    assert.deepEqual(layers[0].ks.o.k.map((key: { t: number }) => key.t), [0, 39, 78]);
+    await writeFile(input, svg.replace('650ms', '900ms'));
+    build();
+    const slower = await readFile(output, 'utf8');
+    assert.equal(JSON.parse(slower).op, 108);
+    await writeFile(input, '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="8"/></svg>');
+    assert.throws(build, /Expected a shape with animated opacity and scale/);
+    assert.equal(await readFile(output, 'utf8'), slower);
+  } finally {
+    await rm(cwd, { recursive: true, force: true });
+  }
+}
+
+async function checkPage(page: Page, url: string, zh: boolean, guide: boolean) {
+  const suffix = guide ? 'react-native/' : '';
+  const path = (zh ? '/zh/' : '/') + suffix;
+  const response = await page.goto(url + path);
+  assert.equal(response?.status(), 200, path);
+  assert.doesNotMatch(response.headers()['x-robots-tag'] ?? '', /noindex/i);
+  assert.equal(await page.locator('html').getAttribute('lang'), zh ? 'zh-CN' : 'en');
+  assert.equal(await page.locator('h1').count(), 1);
+  assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 0);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), site + path);
+  assert.equal(await page.locator('link[rel=describedby]').getAttribute('href'), '/llms.txt');
+  for (const lang of ['en', 'zh-CN', 'x-default']) {
+    const link = page.locator('link[hreflang="' + lang + '"]');
+    assert.equal(await link.getAttribute('href'), site + (lang === 'zh-CN' ? '/zh/' : '/') + suffix);
+  }
+  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  assert.equal(data['@type'], guide ? 'TechArticle' : 'WebApplication');
+  assert.equal(data.url, site + path);
+  assert.equal(data.description, await page.locator('meta[name=description]').getAttribute('content'));
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
+  if (guide) {
+    for (const file of ['build-pulse.mts', 'Pulse.tsx']) {
+      const code = (await readFile(sample + file, 'utf8')).trim();
+      assert.ok((await page.locator('pre code').allTextContents()).includes(code), file);
+    }
+    assert.equal(await page.locator('a[download]').count(), 2);
+  } else {
+    assert.ok(await page.locator('main a[href="' + path + 'react-native/"]').isVisible());
+  }
+}
+
+export async function testDiscovery(browser: Browser, url: string) {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  try {
+    const get = async (path: string, mime: RegExp) => {
+      const response = await page.request.get(url + path);
+      assert.equal(response.status(), 200, path);
+      assert.match(response.headers()['content-type'] ?? '', mime, path);
+      return response.text();
+    };
+    const robots = await get('/robots.txt', /^text\/plain/);
+    assert.match(robots, /^User-agent: \*\s+Allow: \/$/m);
+    assert.ok(robots.includes('Sitemap: ' + site + '/sitemap.xml'));
+    const xml = await get('/sitemap.xml', /xml/);
+    const paths = await page.evaluate(source => {
+      const document = new DOMParser().parseFromString(source, 'application/xml');
+      return Array.from(document.querySelectorAll('url > loc'), element => element.textContent);
+    }, xml);
+    assert.deepEqual(paths.sort(), ['/', '/zh/', '/react-native/', '/zh/react-native/'].map(path => site + path).sort());
+    const index = await get('/llms.txt', /^text\/plain/);
+    const full = await get('/llms-full.txt', /^text\/plain/);
+    assert.match(index, /^# svg2lottie\n/);
+    for (const path of [...paths, site + '/llms-full.txt', site + '/examples/pulse.json', site + '/examples/pulse.svg']) {
+      assert.ok(path && index.includes('(' + path + ')'), path ?? 'missing link');
+    }
+    const svg = await get('/examples/pulse.svg', /image\/svg\+xml/);
+    const json = await get('/examples/pulse.json', /application\/json/);
+    assert.equal(svg, await readFile('fixtures/pulse.svg', 'utf8'));
+    for (const file of ['build-pulse.mts', 'Pulse.tsx']) {
+      assert.ok(full.includes((await readFile(sample + file, 'utf8')).trim()));
+    }
+    assert.ok(full.includes(svg.trim()));
+    await verifyExample(svg, json);
+    for (const zh of [false, true]) {
+      await page.setViewportSize({ width: zh ? 375 : 1366, height: 812 });
+      await checkPage(page, url, zh, false);
+      await checkPage(page, url, zh, true);
+    }
+    const missing = await page.request.get(url + '/unknown-discovery-page/');
+    assert.equal(missing.status(), 404);
+    console.log('Static bilingual pages, sitemap, agent docs, 404 and 78/108-frame asset builds verified');
+  } finally {
+    await page.close();
+  }
+}
