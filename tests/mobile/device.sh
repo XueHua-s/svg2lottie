@@ -10,7 +10,6 @@ if [[ "$(uname)" == Darwin ]]; then
     xcrun simctl launch "$SIMULATOR_UDID" "$bundle"
     exit
   fi
-  xcrun simctl install "$SIMULATOR_UDID" "$RUNNER_TEMP/Expo.app"
   xcrun simctl list devices | grep "$SIMULATOR_UDID"
   # The same Expo Go deep link registration used by Expo CLI on new simulators.
   prefs="$HOME/Library/Developer/CoreSimulator/Devices/$SIMULATOR_UDID/data/Library/Preferences"
