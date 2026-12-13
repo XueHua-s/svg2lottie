@@ -26,6 +26,12 @@
 - Review `git diff --check` and the staged content. Do not commit generated WASM/JS, `.tgz` files, build output, dependencies, credentials, or unrelated lockfile changes. If committing as part of the task, use a focused Conventional Commit, e.g. `fix(timeline): preserve terminal opacity`.
 - Local work does not authorize pushing, tagging releases, dispatching workflows, publishing packages, uploading private artifacts, changing repository/registry settings, or handling release credentials. These are explicit maintainer actions; do not perform them as routine implementation or verification steps.
 
+## Change the package version only on explicit request
+
+- Keep `[workspace.package].version` in [Cargo.toml](Cargo.toml) unchanged unless the user explicitly asks to update the package version. A request to implement features, commit, push, deploy or publish does not by itself authorize a version bump. Record pending user-visible changes under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
+- When the user requests a version update, follow any target version or increment they specify. If they delegate the choice, use semantic versioning and explain the change. Follow the [release guide](docs/releasing.md) to keep the manifests and lockfile in sync.
+- A version increase pushed to `main` can trigger automatic npm publication. Before pushing, check the release plan against the previous remote `main` commit. For work without a version change, verify `publish=false`.
+
 ## Load the relevant skill
 
 | Trigger | Skill |
