@@ -36,6 +36,8 @@ export function thirdPartyNotices() {
       // lightningcss-derive ships without a license file and uses its parent's MPL text.
       if (names.includes('LICENSE')) files.push('LICENSE');
       else assert.equal(pkg.name, 'lightningcss-derive');
+    } else if (pkg.license === 'Zlib') {
+      files.push('LICENSE');
     } else {
       assert.match(pkg.license, /\bMIT\b/);
       files.push(names.includes('LICENSE-MIT') ? 'LICENSE-MIT' : 'LICENSE');
