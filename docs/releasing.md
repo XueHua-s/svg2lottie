@@ -9,11 +9,11 @@ It does not change GitHub visibility. Keep the workspace, app and playground npm
 
 The source of truth is `[workspace.package].version` in [Cargo.toml](../Cargo.toml).
 The root npm manifest and the development workspace `svg2lottie-local` are never published.
-For example, prepare a patch after `0.1.1`.
+For example, prepare a patch after `0.2.0`.
 
 ```sh
 npm ci --include=dev --engine-strict --ignore-scripts
-npm run version:set -- 0.1.2
+npm run version:set -- 0.2.1
 npm run --silent version:crate
 git diff -- Cargo.toml crates/wasm/Cargo.toml Cargo.lock
 ```
@@ -31,7 +31,7 @@ preflight and package check, then review and merge the version change into
 | `0.1.0-alpha.1` | `alpha` | `npm install svg2lottie@alpha` |
 | `0.1.0-beta.1` | `beta` | `npm install svg2lottie@beta` |
 | `0.1.0-rc.1` | `rc` | `npm install svg2lottie@rc` |
-| `0.1.1` | `latest` | `npm install svg2lottie` |
+| `0.2.0` | `latest` | `npm install svg2lottie` |
 
 Each prerelease channel also accepts a bare suffix such as `-alpha`. Decreasing
 versions, unknown channels and build metadata fail validation. The workflow requests
@@ -82,11 +82,21 @@ integrity, installs the actual tarball offline in an empty directory and
 verifies Node ESM, TypeScript NodeNext and Bundler resolution and a Vite build
 served under `/smoke/`. Successful verification writes one `.tgz` under
 `packages/svg2lottie/dist/` and prints its SHA-256. For an independent project
-install the resulting file with `npm install /absolute/path/to/svg2lottie-0.1.1.tgz`.
+install the resulting file with `npm install /absolute/path/to/svg2lottie-0.2.0.tgz`.
 
 For Rust, `npm run test:crate` packages the current core source, unpacks it
 outside the checkout, checks the license and runs its tests offline. Each run
 uses an empty build directory and the local Cargo dependency cache.
+
+## Verify real installs
+
+The package job installs the checked archive again on Node.js 22 with
+`./scripts/test-consumer.sh candidate`. The existing build and tarball tests
+use Node.js 24. After a successful publish, two read-only jobs install by
+exact version from the public registry in temporary directories on Node.js
+22 and 24. Run `./scripts/test-consumer.sh registry 0.2.0` locally under each
+major to repeat the checks. These tests exercise the API introduced in 0.2.0.
+A post-publication failure needs investigation and cannot roll back a release.
 
 ## Initial publication and trusted publishing
 
