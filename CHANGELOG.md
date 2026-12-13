@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-13
+
+### Added
+- Opt in to source-position warnings for skipped scene elements in Rust and npm. The existing JSON string API and error behavior remain available.
+- Show mixed-scene warnings in the editors. Include a [connection restored](https://svg2lottie.pages.dev/#reconnect) animation, downloadable assets and a reproducible 61-to-73-frame edit.
+- Exercise real installs on Node.js 22 and 24 and add [Expo simulator tests](tests/mobile/) for playback, app lifecycle and reduced motion.
+
+### Fixed
+- Write `ty` before shape data so Lottie Android can read paths and load the composition. [Rebuild older mobile assets](docs/mobile-playback.md) and preserve the emitted key order. JSON text and hashes can change.
+
 ## [0.1.1] - 2026-12-13
 
 ### Added
