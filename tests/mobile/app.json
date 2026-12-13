@@ -1,0 +1,8 @@
+{
+  "expo": {
+    "name": "svg2lottie playback",
+    "slug": "svg2lottie-playback",
+    "version": "1.0.0",
+    "orientation": "portrait"
+  }
+}

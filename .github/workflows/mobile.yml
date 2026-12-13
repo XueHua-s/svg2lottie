@@ -1,0 +1,81 @@
+name: Native Lottie playback
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/mobile.yml
+      - tests/mobile/**
+      - fixtures/pulse.svg
+      - fixtures/payment.svg
+      - fixtures/equalizer.svg
+      - app/package.json
+
+permissions:
+  contents: read
+
+jobs:
+  playback:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: tests/mobile
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Compile with the website pin and render SVG reference frames
+        run: |
+          npm ci --prefix ../.. --ignore-scripts --no-audit --no-fund
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ls expo lottie-react-native react-native --depth=0
+          node -p 'require("../../app/package.json").dependencies.svg2lottie'
+          ../../node_modules/.bin/playwright-core install chromium
+          node prepare.mts
+          npm run check
+      - name: Launch iPhone simulator with Expo Go 58.0.9
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p "$RUNNER_TEMP/expo"
+          curl -fsSL --retry 3 https://github.com/expo/expo-go-releases/releases/download/Expo-Go-58.0.9/Expo-Go-58.0.9.tar.gz -o "$RUNNER_TEMP/go.tar.gz"
+          echo "e3771d2c77a66582058b527ff8a2378b6b35e85ccd4912e543858daa9aa8bed7  $RUNNER_TEMP/go.tar.gz" | shasum -a 256 -c -
+          tar -xzf "$RUNNER_TEMP/go.tar.gz" -C "$RUNNER_TEMP/expo"
+          export SIMULATOR_UDID=$(xcrun simctl list devices available -j | jq -r '
+            [.devices | to_entries[] | select(.key|contains("SimRuntime.iOS"))
+            | . as $os | .value[] | select(.name|startswith("iPhone"))
+            | [.udid,$os.key,.name]] | sort_by(.[1],.[2]) | last[0]')
+          xcrun simctl list devices available | grep -E -- 'iOS|'"$SIMULATOR_UDID"
+          xcrun simctl boot "$SIMULATOR_UDID"
+          xcrun simctl bootstatus "$SIMULATOR_UDID" -b
+          bash device.sh run
+      - name: Prepare Android emulator with Expo Go 58.0.7
+        if: runner.os == 'Linux'
+        run: |
+          curl -fsSL --retry 3 https://github.com/expo/expo-go-releases/releases/download/Expo-Go-58.0.7/Expo-Go-58.0.7.apk -o "$RUNNER_TEMP/expo.apk"
+          echo "9bc02e54e7a5e55f8b1286dd0ee9dcfe184537343d55f1a290065f6d889b8e56  $RUNNER_TEMP/expo.apk" | sha256sum -c -
+          sudo setfacl -m u:"$(id -un)":rw /dev/kvm
+      - name: Run Android playback
+        if: runner.os == 'Linux'
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: false
+          script: cd tests/mobile && bash device.sh run
+      - name: Keep the fixture views for inspection
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: native-frames-${{ matrix.os }}-${{ github.run_attempt }}
+          path: tests/mobile/evidence/*.png
+          retention-days: 7
