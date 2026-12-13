@@ -4,6 +4,10 @@ A status dot scales and fades over 650 ms, then reverses. Keep the editable
 SVG and embedded CSS in version control. Compile it in Node.js before Metro
 bundles the app. Only the JSON and the player belong in the mobile bundle.
 
+**Android migration** · Rebuild 0.1.x assets from the SVG with 0.2.0 or later.
+Avoid sorting the JSON keys. The player reads the shape type before its data.
+See [native playback results](../../docs/mobile-playback.md).
+
 [Interactive converter](https://svg2lottie.pages.dev/#pulse) · [Guide](https://svg2lottie.pages.dev/react-native/) · [中文教程](https://svg2lottie.pages.dev/zh/react-native/)
 
 ## Run in an existing Expo project

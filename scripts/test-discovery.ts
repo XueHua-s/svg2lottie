@@ -96,6 +96,11 @@ export async function testDiscovery(browser: Browser, url: string) {
     const index = await get('/llms.txt', /^text\/plain/);
     const full = await get('/llms-full.txt', /^text\/plain/);
     assert.ok(index.includes(site + '/examples/catalog.json'));
+    assert.ok(index.includes(site + '/#reconnect'));
+    for (const doc of [index, full]) {
+      assert.ok(doc.includes('compileWithDiagnostics'));
+      assert.ok(doc.includes('main/docs/mobile-playback.md'));
+    }
     assert.match(index, /^# svg2lottie\n/);
     for (const path of [...paths, site + '/llms-full.txt', site + '/examples/pulse.json', site + '/examples/pulse.svg']) {
       assert.ok(path && index.includes('(' + path + ')'), path ?? 'missing link');

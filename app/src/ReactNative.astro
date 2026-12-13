@@ -60,6 +60,11 @@ const example = repo + '/tree/main/examples/react-native';
   <p>{zh
     ? '将组件放在项目根目录，在界面中渲染 <Pulse />。Metro 会打包静态 JSON。手机端无需加载 WASM，也无需运行 SVG 编译器。'
     : 'Save this component at the root and render <Pulse /> in a screen. Metro bundles the static JSON. The mobile runtime needs neither WebAssembly nor the SVG compiler.'}</p>
+  <p>{zh
+    ? '从 0.1.x 升级时，请重新生成并替换旧 JSON。保留字段顺序，确保 Android 先读取形状类型，再读取路径。'
+    : 'Upgrading from 0.1.x? Regenerate older JSON assets. Keep the field order so Android reads the shape type before the path.'}
+    {' '}<a href={repo + '/blob/main/docs/mobile-playback.md'}>{zh ? '查看原生播放验证' : 'Native playback results'}</a>
+  </p>
   <h3>Pulse.tsx</h3>
   <Code code={component.trim()} lang="tsx" theme="github-light"/>
   <h2>{zh ? '4. 验证一次完整循环' : '4. Check one complete loop'}</h2>

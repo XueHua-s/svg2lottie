@@ -4,6 +4,8 @@
 
 Keep animation source in SVG. Edit CSS timing, transforms, opacity or stroke offsets and regenerate the asset. For React Native and Expo, compile before Metro runs and pass the JSON to lottie-react-native. The compiler does not run in the mobile app.
 
+Use compileWithDiagnostics(svg, fps) to locate skipped elements. Check the preview for unsupported CSS and save only the json field. Rebuild 0.1.x assets with 0.2.0 or newer and preserve key order for Android playback.
+
 ## Start here
 
 - [API, runnable example and limitations](https://svg2lottie.pages.dev/llms-full.txt)
@@ -15,12 +17,14 @@ Keep animation source in SVG. Edit CSS timing, transforms, opacity or stroke off
 ## Animation examples
 
 - [Machine-readable catalog](https://svg2lottie.pages.dev/examples/catalog.json)
+- [Connection restored, editable one-shot animation](https://svg2lottie.pages.dev/#reconnect)
 - [Editable SVG, matching Lottie JSON and AI prompts](https://svg2lottie.pages.dev/examples/)
 - [中文动画示例与提示词](https://svg2lottie.pages.dev/zh/examples/)
 
 ## React Native and Expo
 
 - [Animated SVG to Lottie walkthrough](https://svg2lottie.pages.dev/react-native/)
+- [Native playback matrix and Android migration](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/mobile-playback.md)
 - [Build script and React Native component](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native)
 - [Editable pulse SVG with CSS](https://svg2lottie.pages.dev/examples/pulse.svg)
 - [Compiled 60 fps Lottie JSON](https://svg2lottie.pages.dev/examples/pulse.json)

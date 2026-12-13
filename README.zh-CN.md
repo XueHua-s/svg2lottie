@@ -25,7 +25,7 @@
 | 目标 | 从这里开始 |
 | --- | --- |
 | 在线把 SVG 动画转成 Lottie | [在线转换器](https://svg2lottie.pages.dev/zh/)，支持时间轴预览与 JSON 下载 |
-| 从应用交互或动态图标开始创作 | [九套可编辑动画](https://svg2lottie.pages.dev/zh/examples/)，附带 AI 提示词 |
+| 从应用交互或动态图标开始创作 | [十套可编辑动画](https://svg2lottie.pages.dev/zh/examples/)，附带 AI 提示词 |
 | 给 React Native 或 Expo 项目生成动画资源 | [Node.js 构建脚本与 LottieView 组件](examples/react-native/) |
 | 让 AI 编程助手参与动画设计 | [Agent 技能](skills/svg-to-lottie/SKILL.md)与[纯文本 API 和示例](https://svg2lottie.pages.dev/llms-full.txt) |
 | 在网页或构建工具中集成转换器 | [Node.js 与 Vite API](#npm-包) |
@@ -36,7 +36,7 @@
 
 从[支付成功](https://svg2lottie.pages.dev/zh/#payment)、[正在输入](https://svg2lottie.pages.dev/zh/#typing)或[音频波形](https://svg2lottie.pages.dev/zh/#equalizer)开始。每套示例都提供可编辑的 SVG 和 CSS 源码，以及 60 FPS 的 Lottie JSON 下载。可以[查看全部源文件](examples/)，也可以让工具读取 [JSON 目录](https://svg2lottie.pages.dev/examples/catalog.json)，获取播放方式、帧数、尺寸和中英文修改提示词。
 
-[发展计划](docs/roadmap.md)列出了后续的移动端播放验证、诊断改进与示例扩充标准。
+[发展计划](docs/roadmap.md)记录移动端播放验证、诊断接口与示例扩充标准。
 
 ## 用 AI 为 React Native 和 Expo 制作动画
 
@@ -45,6 +45,8 @@
 > 把脉冲动画放慢到单程 900 毫秒，保持圆心和透明度范围不变。用 svg2lottie 按 60 FPS 重新生成 JSON，并验证完整循环为 108 帧。
 
 [原动画](https://svg2lottie.pages.dev/zh/#pulse)单程 650 毫秒，往返共 78 帧。可以对照 [SVG 源文件](https://svg2lottie.pages.dev/examples/pulse.svg)与[生成的 JSON](https://svg2lottie.pages.dev/examples/pulse.json)。打包前在 Node.js 中完成编译，移动端通过 `lottie-react-native` 加载 JSON，应用包里无需引入 WASM。[查看 React Native 中文教程](https://svg2lottie.pages.dev/zh/react-native/)。
+
+**Android 项目升级至 0.2.0 后，请从 SVG 重新生成旧 JSON。** 保留导出的字段顺序，让原生播放器先读到形状类型，再读取路径数据。详见[原生播放验证与兼容矩阵](docs/mobile-playback.md)。
 
 需要让兼容的 Agent 复用这套流程时，可以先查看[可选技能](skills/svg-to-lottie/SKILL.md)，再在项目中执行 `npx skills add XueHua-s/svg2lottie --skill svg-to-lottie`。能联网的工具也可以直接读取[文档索引](https://svg2lottie.pages.dev/llms.txt)。
 
@@ -71,7 +73,7 @@ npm run dev
 
 ### Rust
 
-核心 crate 暴露一个编译入口：
+只需要动画 JSON 时，可以直接调用返回字符串的接口。
 
 ```rust
 use svg2lottie_core::{compile_svg_to_lottie, CompileError};
@@ -90,6 +92,8 @@ fn main() -> Result<(), CompileError> {
 [dependencies]
 svg2lottie-core = { path = "crates/core" }
 ```
+
+Rust 可调用 `svg2lottie_core::compile_svg_with_diagnostics` 获取包含 `json`、`warnings` 和 `omitted_warnings` 的 `Compilation`。
 
 ### WebAssembly
 
@@ -123,6 +127,24 @@ console.log(animation.layers.length); // 1
 
 该接口支持 Node.js 22+ 和 Vite 浏览器构建。并发调用共享初始化，加载失败后可以再次调用 `init()`。[包说明](packages/svg2lottie/README.md)中提供了 CSS 动画示例。如需在发布前测试本地构建，请按[独立验收指南](docs/releasing.md#pack-and-test-without-credentials)操作。
 
+### 定位被跳过的元素
+
+混合图形可能只转换了一部分。使用 `compileWithDiagnostics` 可以在导出前检查遗漏。
+
+```js
+import init, { compileWithDiagnostics } from 'svg2lottie';
+
+await init();
+const source = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><text>Pay</text></svg>';
+const { json, warnings, omittedWarnings } = compileWithDiagnostics(source, 60);
+console.log(warnings[0].element, omittedWarnings); // text 0
+console.log(JSON.parse(json).layers.length); // 1
+```
+
+npm 接口的 `json` 与 `compile` 的返回值相同。`warnings` 按文档顺序列出前 32 处被跳过的元素，
+每项含 `skipped-element` 代码、标签名及从 1 开始的行列号。`omittedWarnings` 是剩余数量。
+空几何也会提示。定义、元数据、样式节点和被忽略的 CSS 声明不在检查范围内。编译失败时仍会抛出异常。
+
 ## Playground
 
 [快速开始](#快速开始)会把浏览器入口构建到由 Git 忽略的 `packages/svg2lottie/pkg/` 目录，并启动 Vite。修改编译器后使用 `npm run build:lib` 重新构建。可以编辑源码和 FPS、对照 SVG 和 Lottie、重播、复制或下载 JSON。内置样例包括 spinner、checkmark、pulse 和项目图标。
@@ -131,17 +153,17 @@ Lottie 预览会循环播放。如果原始动画只播放一次，点击 **Repl
 
 ## WASM 实测 smoke 结果
 
-集成 Node smoke 脚本（`scripts/smoke-wasm.ts`）先对每个 fixture 预热 50 次，再使用 `performance.now()` 测量 500 次同步 `compile(svg, 60)` 调用。以下是早期 alpha release 构建的历史数据（首次记录于 `e118039`），不是当前构建的测量结果：
+集成 Node smoke 脚本（`scripts/smoke-wasm.ts`）先对每个 fixture 预热 50 次，再使用 `performance.now()` 测量 500 次同步 `compile(svg, 60)` 调用。以下数据于 2026 年 12 月 13 日使用 0.2.0 发布构建测得。
 
 | Fixture | 单次平均 | p95 | 调用次数 |
 | --- | ---: | ---: | ---: |
-| `spinner.svg` | 0.188 ms | 0.290 ms | 500 |
-| `checkmark.svg` | 0.145 ms | 0.153 ms | 500 |
-| `pulse.svg` | 0.070 ms | 0.076 ms | 500 |
+| `spinner.svg` | 0.341 ms | 0.546 ms | 500 |
+| `checkmark.svg` | 0.315 ms | 0.431 ms | 500 |
+| `pulse.svg` | 0.161 ms | 0.239 ms | 500 |
 
-环境：Apple M5 arm64、macOS 27.3、Node v26.14.0、`wasm-pack` 0.13.1；使用 workspace 优化配置的 release 构建。该构建的 WASM 二进制文件 为 **1,816,703 字节原始大小**、**470,303 字节 gzip 大小**。
+测试使用 Apple M5 arm64、macOS 27.3、Node v24.18.1、`wasm-pack` 0.13.1 和工作区发布配置。该构建的 WASM 二进制文件为 **1,865,903 字节原始大小**、**479,946 字节 gzip 大小**。
 
-这些是 fixture 测量值，不是延迟保证。CPU、运行时、SVG 大小与复杂度、分配器/运行时版本、浏览器和优化工具链都会改变结果；测量不包含 Vite 启动、模块加载、渲染和 JSON 解析。
+CPU、运行时、SVG 大小与复杂度、分配器/运行时版本、浏览器和优化工具链都会改变结果；测量不包含 Vite 启动、模块加载、渲染和 JSON 解析。
 
 ## 已知限制
 
@@ -156,7 +178,7 @@ Lottie 预览会循环播放。如果原始动画只播放一次，点击 **Repl
 
 完成[开发环境配置](CONTRIBUTING.md#development-setup)后，运行 `./scripts/preflight.sh fast` 进行快速检查，运行 `./scripts/preflight.sh full` 进行完整的编译器和 Playground 检查。完整检查包含解包后的 Rust 测试和 Chromium 逐帧对照。npm 压缩包需另行执行 `npm run pack:verify` 验证。
 
-[GitHub Actions](.github/workflows/npm.yml) 调用[编译器检查](.github/workflows/ci.yml)，浏览器和包测试复用一次 WASM 构建。`main` 合入更高的版本号后，两项检查均通过才会自动发布到 npm。详见[架构说明](docs/architecture.md)与[发布指南](docs/releasing.md)。
+[GitHub Actions](.github/workflows/npm.yml) 调用[编译器检查](.github/workflows/ci.yml)，浏览器和包测试复用一次 WASM 构建。`main` 合入更高的版本号后，编译器和包检查均通过才会自动发布到 npm，随后在 Node.js 22 和 24 上从公共仓库安装验证。详见[架构说明](docs/architecture.md)与[发布指南](docs/releasing.md)。
 
 ## 项目与社区
 

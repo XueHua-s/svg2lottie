@@ -46,6 +46,10 @@ const json = compile(svg, 60);
 const animation = JSON.parse(json);
 ```
 
+- With svg2lottie 0.2.0 or newer, prefer `compileWithDiagnostics(svg, 60)` when
+  checking mixed input. Read `warnings` and `omittedWarnings`, review skipped
+  tags at their source positions and save only the `json` field. Empty warnings
+  do not rule out ignored styles or visual differences.
 - Write the returned string directly to the JSON asset. Surface errors and
   stop the build on failure. Never serialize the string a second time.
 - Check the dimensions, frame rate, duration and expected animated properties.
@@ -54,6 +58,8 @@ const animation = JSON.parse(json);
   frames in the target player and check the loop boundary.
 - For React Native or Expo, compile before bundling, then use the static JSON
   asset with lottie-react-native. Keep the compiler out of the mobile runtime.
+  Regenerate 0.1.x assets from the original SVG with 0.2.0 or newer.
+  Preserve key order so Android reads each shape type before its data.
   For web playback, give lottie-web the parsed animation object.
 - Report what ran, the generated file and any target device left untested.
 

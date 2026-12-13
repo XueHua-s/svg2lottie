@@ -25,7 +25,7 @@
 | Goal | Where to start |
 | --- | --- |
 | Convert an SVG animation to Lottie online | [Live editor](https://svg2lottie.pages.dev/) with timeline preview and JSON download |
-| Start from an animated icon or app interaction | [Nine editable SVG and Lottie examples](https://svg2lottie.pages.dev/examples/) with AI prompts |
+| Start from an animated icon or app interaction | [Ten editable SVG and Lottie examples](https://svg2lottie.pages.dev/examples/) with AI prompts |
 | Build an asset for React Native or Expo | [Node.js build script and LottieView component](examples/react-native/) |
 | Generate animation with an AI coding agent | [Agent skill](skills/svg-to-lottie/SKILL.md) and [plain-text API and examples](https://svg2lottie.pages.dev/llms-full.txt) |
 | Integrate the converter into a web app or build tool | [Node.js and Vite API](#npm-package) |
@@ -43,6 +43,8 @@ Try this request with a coding agent using [pulse.svg](fixtures/pulse.svg).
 > Slow the pulse to 900 ms in each direction. Keep the center and opacity range. Use svg2lottie at 60 fps to regenerate the JSON, then verify a 108-frame loop.
 
 The [original animation](https://svg2lottie.pages.dev/#pulse) takes 650 ms in each direction, or 78 frames. Compare the [SVG source](https://svg2lottie.pages.dev/examples/pulse.svg) with the [generated JSON](https://svg2lottie.pages.dev/examples/pulse.json). Run the compiler in Node.js before bundling. The mobile app loads the JSON with `lottie-react-native` and leaves WASM out of the bundle. [Follow the React Native guide](https://svg2lottie.pages.dev/react-native/).
+
+**Upgrading to 0.2.0 for Android?** Regenerate older JSON assets from the SVG. Preserve the emitted field order so the native player sees the shape type before its path data. See [playback checks and compatibility](docs/mobile-playback.md).
 
 To give a compatible agent this workflow, review the [optional skill](skills/svg-to-lottie/SKILL.md) and install it in your project with `npx skills add XueHua-s/svg2lottie --skill svg-to-lottie`. Tools with web access can also read the [documentation index](https://svg2lottie.pages.dev/llms.txt).
 
@@ -69,7 +71,7 @@ Open the printed local URL, select **Project icon**, and click **Download JSON**
 
 ### Rust
 
-The core crate exposes one compiler entry point:
+Use the string API when you only need the animation.
 
 ```rust
 use svg2lottie_core::{compile_svg_to_lottie, CompileError};
@@ -88,6 +90,8 @@ fn main() -> Result<(), CompileError> {
 [dependencies]
 svg2lottie-core = { path = "crates/core" }
 ```
+
+For optional warnings, use `svg2lottie_core::compile_svg_with_diagnostics`. It returns a `Compilation` with `json`, `warnings` and `omitted_warnings`.
 
 ### WebAssembly
 
@@ -121,6 +125,26 @@ console.log(animation.layers.length); // 1
 
 Node.js 22+ and Vite browser builds share this interface. Concurrent callers share initialization. After a failed load, call `init()` again. See the [package README](packages/svg2lottie/README.md) for a CSS animation example. To test a local build, follow the [no-publish verification guide](docs/releasing.md#pack-and-test-without-credentials).
 
+### Detect skipped elements
+
+Use `compileWithDiagnostics` to review a mixed SVG before exporting it.
+
+```js
+import init, { compileWithDiagnostics } from 'svg2lottie';
+
+await init();
+const source = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><text>Pay</text></svg>';
+const { json, warnings, omittedWarnings } = compileWithDiagnostics(source, 60);
+console.log(warnings[0].element, omittedWarnings); // text 0
+console.log(JSON.parse(json).layers.length); // 1
+```
+
+The npm API returns the same JSON string as `compile` plus the first 32 skipped
+scene elements and a count of additional warnings. Each warning has a
+`skipped-element` code, a tag name and one-based `line` and `column`. This
+includes empty geometry. Definitions, metadata, styles and ignored CSS
+declarations are outside this check. Conversion errors still throw.
+
 ## Playground
 
 The [quick start](#quick-start) builds the browser entry into the ignored `packages/svg2lottie/pkg/` directory and starts Vite. Rebuild with `npm run build:lib` after editing the compiler. Edit the source and FPS, compare SVG and Lottie, replay, copy or download the JSON. Templates include spinner, checkmark, pulse and the project icon.
@@ -129,17 +153,17 @@ The Lottie preview loops. If the source animation plays once, use **Replay** to 
 
 ## Measured WASM smoke results
 
-The integrated Node smoke script (`scripts/smoke-wasm.ts`) warms each fixture with 50 calls and measures 500 synchronous `compile(svg, 60)` calls with `performance.now()`. These are historical measurements from an early alpha release build, first recorded in `e118039`, not measurements of the current build:
+The integrated Node smoke script (`scripts/smoke-wasm.ts`) warms each fixture with 50 calls and measures 500 synchronous `compile(svg, 60)` calls with `performance.now()`. The following run used the 0.2.0 release build on 13 December 2026.
 
 | Fixture | Mean per call | p95 | Calls |
 | --- | ---: | ---: | ---: |
-| `spinner.svg` | 0.188 ms | 0.290 ms | 500 |
-| `checkmark.svg` | 0.145 ms | 0.153 ms | 500 |
-| `pulse.svg` | 0.070 ms | 0.076 ms | 500 |
+| `spinner.svg` | 0.341 ms | 0.546 ms | 500 |
+| `checkmark.svg` | 0.315 ms | 0.431 ms | 500 |
+| `pulse.svg` | 0.161 ms | 0.239 ms | 500 |
 
-Environment: Apple M5 arm64, macOS 27.3, Node v26.14.0, `wasm-pack` 0.13.1, release build with the workspace optimizer settings. The WASM binary was **1,816,703 bytes raw** and **470,303 bytes gzip-compressed** for that build.
+This run used an Apple M5 arm64, macOS 27.3, Node v24.18.1, `wasm-pack` 0.13.1 and the workspace release settings. The WASM binary was **1,865,903 bytes raw** and **479,946 bytes gzip-compressed** for that build.
 
-These are fixture measurements, not latency guarantees. Results vary with CPU, runtime, SVG size/complexity, allocator/runtime versions, browser, and optimization toolchain. They exclude Vite startup, module loading, rendering, and JSON parsing.
+Results vary with CPU, runtime, SVG size/complexity, allocator/runtime versions, browser, and optimization toolchain. They exclude Vite startup, module loading, rendering, and JSON parsing.
 
 ## Known limitations
 
@@ -154,7 +178,7 @@ See [Input/Resource Boundaries](docs/supported-matrix.md#inputresource-boundarie
 
 After [development setup](CONTRIBUTING.md#development-setup), run `./scripts/preflight.sh fast` for a quick check and `./scripts/preflight.sh full` for the complete compiler and playground checks. The latter tests the unpacked Rust crate and compares rendered frames in Chromium. Run `npm run pack:verify` separately for the npm tarball.
 
-[GitHub Actions](.github/workflows/npm.yml) runs the [compiler checks](.github/workflows/ci.yml) and shares one WASM build across browser and package tests. A version increase on `main` triggers public npm publication after both jobs pass. See [architecture](docs/architecture.md) and the [release guide](docs/releasing.md).
+[GitHub Actions](.github/workflows/npm.yml) runs the [compiler checks](.github/workflows/ci.yml) and shares one WASM build across browser and package tests. A version increase on `main` triggers public npm publication after the compiler and package checks pass, followed by public installs on Node.js 22 and 24. See [architecture](docs/architecture.md) and the [release guide](docs/releasing.md).
 
 ## Project and community
 
