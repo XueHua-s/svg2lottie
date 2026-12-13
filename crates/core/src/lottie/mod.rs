@@ -210,7 +210,12 @@ fn shape_items(
 
 fn group(mut items: Vec<Value>, name: &str) -> Result<Value, CompileError> {
     let mut identity = transform(Transform::default(), [0.0; 2], &[], scalar(100.0))?;
-    identity["ty"] = json!("tr");
+    // Lottie Android skips fields before the item discriminator, including
+    // "ks" on paths and "it" on groups. Keep ty first for every shape item.
+    identity
+        .as_object_mut()
+        .ok_or_else(|| CompileError::InvalidSvg("invalid group transform".into()))?
+        .shift_insert(0, "ty".into(), json!("tr"));
     items.push(identity);
     Ok(json!({"ty": "gr", "it": items, "nm": name, "np": items.len() - 1, "bm": 0, "hd": false}))
 }

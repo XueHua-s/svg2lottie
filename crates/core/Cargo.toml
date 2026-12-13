@@ -14,7 +14,8 @@ parcel_selectors = "=0.28.3"
 # 0.21.2 tokenizes nested XML without recursing on the native or WASM stack.
 roxmltree = "0.21.2"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+# Android reads each shape type before it reads the shape payload.
+serde_json = { version = "1", features = ["preserve_order"] }
 thiserror = "2"
 
 [target.wasm32-unknown-unknown.dependencies]

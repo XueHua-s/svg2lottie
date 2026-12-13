@@ -242,3 +242,31 @@ fn skipped_elements_preserve_the_supported_subset() {
     assert_eq!(array(&mixed["layers"]).len(), 1);
     assert_eq!(mixed["layers"][0]["ty"], 4);
 }
+
+#[test]
+fn android_can_read_shape_type_before_its_payload() {
+    // ContentModelParser consumes fields until it finds 'ty'. An ordinary
+    // value comparison misses an otherwise correct shape with an unreadable path.
+    for source in [
+        r#"<svg viewBox="0 0 8 8"><path d="M1 1H5V5Z"/></svg>"#,
+        SPINNER,
+        CHECKMARK,
+        include_str!("../fixtures/payment.svg"),
+        r#"<svg viewBox="0 0 8 8"><path d="M1 1H5" stroke="red" stroke-dasharray="2 1"/></svg>"#,
+    ] {
+        let json = compile_svg_to_lottie(source, FPS).unwrap();
+        let mut count = 0;
+        for kind in ["sh", "st", "fl", "tr", "gr", "tm"] {
+            let tag = format!(r#""ty":"{kind}""#);
+            let occurrences = json.matches(&tag).count();
+            assert_eq!(
+                json.matches(&format!("{{{tag}")).count(),
+                occurrences,
+                "{kind} must start with ty"
+            );
+            count += occurrences;
+        }
+        assert!(count > 1);
+        assert!(json.contains(r#""ty":"sh""#));
+    }
+}

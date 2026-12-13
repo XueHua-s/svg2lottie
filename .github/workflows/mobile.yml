@@ -6,6 +6,8 @@ on:
     paths:
       - .github/workflows/mobile.yml
       - tests/mobile/**
+      - crates/core/examples/mobile_assets.rs
+      - crates/core/src/lottie/**
       - fixtures/pulse.svg
       - fixtures/payment.svg
       - fixtures/equalizer.svg
@@ -29,18 +31,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           package-manager-cache: false
-      - name: Compile with the website pin and render SVG reference frames
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
+        with:
+          shared-key: mobile-assets
+      - name: Compile the candidate or matching npm release and render reference frames
         run: |
           npm ci --prefix ../.. --ignore-scripts --no-audit --no-fund
           npm ci --ignore-scripts --no-audit --no-fund
           npm ls expo lottie-react-native react-native --depth=0
           node -p 'require("../../app/package.json").dependencies.svg2lottie'
           ../../node_modules/.bin/playwright-core install chromium
-          node prepare.mts
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || ! git diff --quiet HEAD^ HEAD -- ../../app/package.json; then
+            node prepare.mts --published
+          else
+            node prepare.mts
+          fi
           npm run check
       - name: Launch iPhone simulator with Expo Go 58.0.9
         if: runner.os == 'macOS'

@@ -11,6 +11,10 @@ if [[ "$(uname)" == Darwin ]]; then
   fi
   xcrun simctl install "$SIMULATOR_UDID" "$RUNNER_TEMP/Expo.app"
   xcrun simctl list devices | grep "$SIMULATOR_UDID"
+  # The same Expo Go deep link registration used by Expo CLI on new simulators.
+  bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$RUNNER_TEMP/Expo.app/Info.plist")
+  xcrun simctl spawn "$SIMULATOR_UDID" defaults write com.apple.launchservices.schemeapproval \
+    'com.apple.CoreSimulator.CoreSimulatorBridge-->exp' -string "$bundle"
 else
   export ANDROID_SERIAL=emulator-5554
   [[ "$(adb shell getprop ro.kernel.qemu | tr -d '\r')" == 1 ]]
@@ -23,8 +27,6 @@ else
   adb shell getprop ro.build.version.release
   adb shell getprop ro.product.model
   adb install -g "$RUNNER_TEMP/expo.apk"
-  # Keep Expo Go on the fixture screen during startup on an empty AVD.
-  adb shell appops set host.exp.exponent SYSTEM_ALERT_WINDOW allow
   adb reverse tcp:8081 tcp:8081
   adb reverse tcp:8098 tcp:8098
 fi
@@ -40,6 +42,8 @@ cleanup() {
   if [[ "$(uname)" == Linux ]]; then
     adb shell dumpsys activity activities | grep -m 2 'mResumedActivity\|topResumedActivity' || true
     adb logcat -d -s AndroidRuntime:E ReactNativeJS:E ReactNative:E Expo:E LOTTIE:E | tail -50
+  elif [[ ! -f evidence/pulse-0.png ]]; then
+    xcrun simctl io "$SIMULATOR_UDID" screenshot evidence/simulator.png
   fi
 }
 trap cleanup EXIT
