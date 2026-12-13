@@ -19,6 +19,7 @@ body:
         - Lottie JSON output
         - WebAssembly binding or npm distribution
         - Playground or developer workflow
+        - Mobile player or editable example
         - Documentation or CI
     validations:
       required: true
@@ -38,6 +39,11 @@ body:
       description: Share a reduced, safe example when the request concerns input support.
       render: xml
 
+  - type: input
+    id: playback
+    attributes:
+      label: Target player and interaction
+      description: For animations, include platform, player version, app state, start and end behavior, and whether to loop.
   - type: textarea
     id: proposal
     attributes:

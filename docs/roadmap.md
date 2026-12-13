@@ -26,44 +26,58 @@ source, a reproducible build and a preview in the intended player.
 
 ## 2. Verify mobile playback · 验证移动端播放
 
-Next candidate, contingent on device access. Start with a pulse, a payment
-confirmation and the equalizer. They exercise a loop, a terminal frame with
-a nested composition, and staggered tracks.
+**v0.2.0** · [Player matrix](mobile-playback.md) · [Reproduce the checks](../tests/mobile/) · [CI runs](https://github.com/XueHua-s/svg2lottie/actions/workflows/mobile.yml)
 
-- Record device, OS, Expo SDK, player version and source revision for each run.
-  Compare initial, peak and final visible frames. Check background and resume,
-  replay after navigation and motion reduction.
-- Publish a player matrix with reproducible results. A Metro export proves
-  bundling only. Keep untested combinations marked as such.
-- Reproduce discrepancies with a minimal fixture before changing the compiler.
-  Only promote a combination after a repeatable playback check.
+Render pulse, payment and equalizer in Expo Go. Compare nine frames per
+platform with the SVG at the same times. Exercise remounts, the app's static
+motion policy and a trip to the background. An Android loading failure led
+to a regression test for shape field order. Rebuild JSON produced by 0.1.x.
 
-下一步优先覆盖 iOS 和 Android 设备。以脉冲、支付成功、音柱为基准，
-记录系统和播放器版本、关键帧、循环衔接、退后台恢复与减少动态效果的表现。
-发现差异先缩小到可复现样本，再决定修改编译器还是记录播放器限制。
+Keep simulator results separate from physical devices. The next validation
+needs a device model, OS, player version, source revision and a recording
+with the system motion setting both enabled and disabled.
+
+用 Expo Go 验证三组动画、重播、静态展示和前后台切换。Android 加载失败
+已转成字段顺序回归用例。请重新生成 0.1.x 导出的 JSON。真机 GPU 和系统
+“减少动态效果”开关仍需分别验证，提交结果时请附设备、版本、源码和录屏。
 
 ## 3. Improve authoring feedback · 改进创作反馈
 
-Prioritize real, shareable reports from the [issue tracker](https://github.com/XueHua-s/svg2lottie/issues).
-Test a mixed scene with a supported path and a skipped element. Evaluate
-opt-in diagnostics that identify omissions without changing the existing
-string-returning API. Add published-package checks on the minimum Node.js
-major alongside the development runtime. Keep accepted SVG behavior in
-the [support matrix](supported-matrix.md).
+**v0.2.0** · [API](../README.md#api) · [Support matrix](supported-matrix.md) · [Package checks](releasing.md#verify-real-installs)
 
-针对混合场景中元素被跳过的问题，评估可选诊断接口，保持原有 API 兼容。
-优先处理能提供最小 SVG、预期效果和实际输出的问题，把最低支持的 Node.js
-版本加入真实安装测试。
+Call `compileWithDiagnostics` or `compile_svg_with_diagnostics` when
+partial output matters. Report the first 32 skipped scene subtrees, their
+source positions and the number of further omissions. Keep fatal errors
+and the existing string API. Check both candidate archives and published
+versions on Node.js 22 and 24.
+
+可选诊断会列出被跳过的元素及源码位置，最多展示 32 条并统计其余数量。
+原有字符串接口仍可用。空警告不能排除不支持的样式或播放器差异。
+后续按可复现的输入补充诊断，每项都需验证有无警告两种调用的输出一致。
 
 ## 4. Grow from demonstrated use · 按真实需求扩展示例
 
-Review public issues, package downloads and referrals after releases.
-Use these signals to choose the next use case. For every new example, require
-an original or explicitly licensed SVG, a predictable edit, a loop decision,
-a visual regression and a working download. Recheck documentation links,
-agent skill discovery and the online catalog. Search ranking and inclusion
-in training data are outside the project's control.
+**v0.2.0** · [Connection restored](https://svg2lottie.pages.dev/#reconnect) · [中文示例](https://svg2lottie.pages.dev/zh/#reconnect) · [Request an example](https://github.com/XueHua-s/svg2lottie/issues/new?template=feature_request.yml)
 
-每次发布后结合公开问题、包下载量和访问来源选择后续场景。新增示例必须
-明确授权、可修改、可验证，并注明播放方式。搜索排名和训练收录不作为
-发布成功的标准。后续阶段按验证结果排序，不承诺未经验证的兼容性或发布日期。
+On 13 December 2026 there were no open user issues to rank use cases.
+The [npm download count](https://api.npmjs.org/downloads/point/2026-12-06:2026-12-12/svg2lottie)
+does not identify apps or frameworks. We chose a short connection-restored
+cue as an experiment for app status screens. Change the badge delay from 700 ms to 900 ms to
+extend it from 61 to 73 frames at 60 fps. Play once. All ten examples include
+editable SVG, JSON, localized edit prompts and visual checks.
+
+After each release, a maintainer with repository traffic access can run
+`npm run review:adoption` locally with an authenticated GitHub CLI. Review
+open issues, npm downloads for the last seven complete days and aggregate referral
+sources. Keep traffic data private. Prefer an example that resolves a
+reproducible user request. Verify permission to share the SVG, test the edit
+and visible frames, then run `npm run build:app`, `npm run docs:examples`
+and `npm run test:app`. Check the deployed catalog, agent instructions and
+downloads after the website update.
+
+首次复核时暂无公开用户问题，下载量也无法说明具体框架的使用情况。
+本次选用“网络恢复”验证应用状态反馈场景。修改徽章延迟可将 61 帧延长至
+73 帧，适合单次播放。每次发布后在本地复核问题、下载和来源，优先选择
+有真实反馈且可以公开复现的场景。新增示例需注明授权、播放方式和可核对
+的修改结果，并完成画面对比和线上下载验证。搜索排名、训练收录和模型推荐
+均由外部平台决定。

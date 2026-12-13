@@ -11,6 +11,7 @@
     "node": ">=22.23.4"
   },
   "scripts": {
+    "review:adoption": "tsx scripts/review-adoption.ts",
     "docs:examples": "tsx scripts/example-table.ts",
     "dev:app": "npm run dev -w app",
     "build:app": "npm run build -w app",
