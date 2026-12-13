@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 import { ids, samples } from './frames.ts';
 
@@ -34,8 +35,22 @@ export function errorRatio(reference: Buffer, actual: Buffer) {
   return delta / ink;
 }
 
+// iOS view-shot embeds a Display P3 profile. pngjs exposes raw RGB values
+// without applying that profile. ColorSync converts a copy for comparison
+// against Chromium's sRGB reference. Leave original evidence untouched.
+function readCaptures() {
+  let dir = 'evidence/';
+  if (process.platform === 'darwin') {
+    dir = 'evidence/srgb/';
+    mkdirSync(dir, { recursive: true });
+    execFileSync('sips', ['--matchTo', '/System/Library/ColorSync/Profiles/sRGB Profile.icc',
+      ...shots.map(name => 'evidence/' + name + '.png'), '--out', dir]);
+  }
+  return (id: string) => readFileSync(dir + id + '.png');
+}
+
 export function compare() {
-  const capture = (id: string) => readFileSync('evidence/' + id + '.png');
+  const capture = readCaptures();
   const baseline = (id: string) => readFileSync('assets/' + id + '.png');
   const differences = new Map<string, number>();
   for (const name of shots) {

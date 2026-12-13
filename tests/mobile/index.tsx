@@ -64,7 +64,11 @@ function Playback() {
       await pause(1600);
       states.length = 0;
       await send('background');
-      for (let tick = 0; tick < 100 && !states.includes('active'); tick++) await pause(100);
+      // A cold Settings launch can take seconds before iOS even reports inactive.
+      for (let tick = 0; tick < 600; tick++) {
+        if (states.includes('background') && states.at(-1) === 'active') break;
+        await pause(100);
+      }
       if (!states.includes('background') || states.at(-1) !== 'active') {
         throw new Error('Unexpected app states ' + states);
       }

@@ -6,7 +6,7 @@ if [[ "$(uname)" == Darwin ]]; then
   bundle=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$RUNNER_TEMP/Expo.app/Info.plist")
   if [[ $1 == cycle ]]; then
     xcrun simctl launch "$SIMULATOR_UDID" com.apple.Preferences
-    sleep 3
+    sleep 6
     xcrun simctl launch "$SIMULATOR_UDID" "$bundle"
     exit
   fi

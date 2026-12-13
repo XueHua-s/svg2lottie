@@ -9,7 +9,7 @@ const expected = new Set(['start', 'background', ...shots]);
 const timer = setTimeout(() => {
   console.error('Timeout waiting for', [...expected]);
   process.exit(1);
-}, 110000);
+}, 180000);
 
 const server = createServer(async (req, res) => {
   try {
@@ -27,6 +27,7 @@ const server = createServer(async (req, res) => {
     if (id === 'progress') {
       console.log('Stage', body.slice(0, 100));
     } else if (id === 'start') {
+      timer.refresh(); // Metro startup and playback each get their own deadline.
       console.log('Native host:', body.slice(0, 80));
     } else if (id === 'background') {
       execFile('bash', ['device.sh', 'cycle'], (err, stdout, stderr) => {

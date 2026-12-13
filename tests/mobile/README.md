@@ -17,6 +17,8 @@ the gallery nor the distributed library depends on React Native.
 
 The app captures its fixture view. If startup fails, CI captures the disposable iOS simulator screen for diagnosis. A loopback receiver compares nine
 native frames with Chromium rendering of the SVG at the same timestamps.
+ColorSync converts iOS Display P3 captures to sRGB for the comparison. The
+workflow uploads the original PNGs with their embedded profiles.
 We normalize RGB error to the amount of ink on a white canvas, require less
 than 8% per frame, and independently check motion from the first to peak frame.
 The app also checks two visits to a one-shot player, a deliberately static
