@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import type { Browser, Page } from 'playwright-core';
+import { verifyExampleTable } from './example-table.ts';
 import { compareFrames } from './verify-render.ts';
 
 const expected = {
@@ -10,6 +11,7 @@ const expected = {
   typing: { loop: true, frames: 72, samples: [0, 8, 22, 42, 71] },
   rocket: { loop: true, frames: 144, samples: [0, 18, 72, 143] },
   bell: { loop: false, frames: 61, samples: [0, 10, 22, 35, 60] },
+  reconnect: { loop: false, frames: 61, samples: [0, 12, 30, 48, 60] },
   // The playground already compares these three SVGs against the local compiler.
   spinner: { loop: true, frames: 84, samples: [14, 64] },
   checkmark: { loop: false, frames: 40, samples: [12, 39] },
@@ -52,6 +54,10 @@ function checkTracks(id: string, layers: Layer[]) {
   } else if (id === 'bell') {
     assert.deepEqual(tracks('r'), [[0, 15, -13, 9, -6, 3, 0]]);
     assert.equal(tracks('o')[0]?.at(-1), 100);
+  } else if (id === 'reconnect') {
+    const opacity = tracks('o');
+    assert.equal(opacity.filter(keys => keys[0] === 18 && keys.at(-1) === 100).length, 3);
+    assert.ok(opacity.some(keys => keys.join() === '0,0,100,100'));
   } else if (id === 'payment') {
     assert.deepEqual(tracks('p', 1), [[8, 0]]);
     assert.equal(tracks('o')[0]?.at(-1), 100);
@@ -80,6 +86,16 @@ async function checkFiles(page: Page, browser: Browser, url: string, item: Item)
   const animation = JSON.parse(json);
   assert.deepEqual([animation.w, animation.h, animation.fr, animation.ip, animation.op], [width, height, fps, 0, frames]);
   checkTracks(id, animation.layers);
+  if (id === 'reconnect') {
+    const edited = svg.replace('700ms', '900ms');
+    assert.notEqual(edited, svg);
+    const { default: init, compile } = await import('svg2lottie');
+    await init();
+    const changed = JSON.parse(compile(edited, fps));
+    assert.equal(changed.op, 73);
+    assert.equal(changed.layers[0].ks.o.k[1].t, 54);
+    assert.deepEqual(changed.layers.slice(1), animation.layers.slice(1).map((layer: object) => ({ ...layer, op: 73 })));
+  }
   await compareFrames(browser, id, svg, json, sample.samples);
 }
 
@@ -102,7 +118,7 @@ async function interact(page: Page, url: string, zh: boolean, items: Item[]) {
   await state('equalizer', 'pause').click();
   await state('equalizer', 'play').waitFor();
   await page.locator('[data-filter=once]').click();
-  assert.equal(await page.locator('.tile:visible').count(), 4);
+  assert.equal(await page.locator('.tile:visible').count(), items.filter(i => !i.loop).length);
   await state('payment', 'replay').click();
   await state('payment', 'pause').waitFor();
   await state('payment', 'replay').waitFor();
@@ -111,7 +127,7 @@ async function interact(page: Page, url: string, zh: boolean, items: Item[]) {
   await page.getByText(zh ? '已复制' : 'Copied', { exact: true }).waitFor();
   assert.equal(await page.evaluate(() => navigator.clipboard.readText()), await page.locator('#payment details p').innerText());
   await page.locator('[data-filter=loop]').click();
-  assert.equal(await page.locator('.tile:visible').count(), 5);
+  assert.equal(await page.locator('.tile:visible').count(), items.filter(i => i.loop).length);
   await page.locator('[data-filter=all]').click();
   await page.locator('#payment .tile-title a').click();
   await page.locator('.good').waitFor();
@@ -122,6 +138,7 @@ async function interact(page: Page, url: string, zh: boolean, items: Item[]) {
 }
 
 export async function testGallery(browser: Browser, url: string) {
+  await verifyExampleTable();
   for (const zh of [false, true]) {
     const page = await browser.newPage({
       viewport: { width: zh ? 375 : 1366, height: 830 }, reducedMotion: zh ? 'reduce' : 'no-preference',
@@ -141,5 +158,6 @@ export async function testGallery(browser: Browser, url: string) {
       await page.close();
     }
   }
-  console.log('Nine paired animations, 35 gallery frames, filters, playback, prompts and exports verified');
+  const frames = Object.values(expected).reduce((n, item) => n + item.samples.length, 0);
+  console.log(Object.keys(expected).length, 'paired animations,', frames, 'gallery frames, controls and exports verified');
 }

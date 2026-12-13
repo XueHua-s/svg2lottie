@@ -15,7 +15,7 @@ assembles [llms-full.txt](src/pages/llms-full.txt.ts) from the package README,
 mobile example and SVG fixture. It also compiles that fixture to static JSON.
 Use [#pulse](https://svg2lottie.pages.dev/#pulse) to open it directly in the editor.
 
-The [gallery](https://svg2lottie.pages.dev/examples/) offers nine editable animations and a
+The [gallery](https://svg2lottie.pages.dev/examples/) offers editable animations and a
 [JSON catalog](https://svg2lottie.pages.dev/examples/catalog.json). Source files, downloads and
 prompts are available in static HTML. The player pauses offscreen loops and
 honors reduced motion. One-shot animations start on their finished frame.

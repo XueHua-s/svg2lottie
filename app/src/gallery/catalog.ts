@@ -59,6 +59,14 @@ export const examples = [
     },
   },
   {
+    id: 'reconnect', loop: false,
+    name: { en: 'Connection restored', zh: '连接已恢复' },
+    prompt: {
+      en: 'In reconnect.svg, delay the confirmation badge from 700 ms to 900 ms. Keep the three signal arcs staggered and check that the checkmark holds on the last of 73 frames at 60 fps.',
+      zh: '把 reconnect.svg 中确认徽章的延迟从 700 毫秒改为 900 毫秒。保持三条信号弧线的错峰顺序，确认 60 FPS 下共 73 帧，末帧保留勾选标记。',
+    },
+  },
+  {
     id: 'spinner', loop: true,
     name: { en: 'Loading spinner', zh: '加载指示器' },
     prompt: {

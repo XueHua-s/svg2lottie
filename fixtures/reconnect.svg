@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="112" viewBox="0 0 128 112" aria-label="Connection restored">
+  <style>
+    .signal { opacity: .18; animation: reveal 300ms ease-out forwards }
+    .middle { animation-delay: 150ms }
+    .outer { animation-delay: 300ms }
+    .badge { opacity: 0; transform-origin: 96px 79px; animation: confirm 300ms ease-out 700ms forwards }
+    @keyframes reveal {
+      from { opacity: .18 }
+      to { opacity: 1 }
+    }
+    @keyframes confirm {
+      0% { opacity: 0; transform: scale(.5) }
+      70% { opacity: 1; transform: scale(1.12) }
+      100% { opacity: 1; transform: scale(1) }
+    }
+  </style>
+  <rect x="14" y="6" width="94" height="94" rx="30" fill="#202753"/>
+  <path d="M14 36 Q14 6 44 6 H78 Q108 6 108 36 V39 Q71 65 14 60Z" fill="#2a3569"/>
+  <g fill="none" stroke-linecap="round" stroke-width="8">
+    <path class="signal outer" d="M28 39 Q61 12 94 39" stroke="#92aaff"/>
+    <path class="signal middle" d="M39 51 Q61 33 83 51" stroke="#8cd4ff"/>
+    <path class="signal" d="M50 63 Q61 54 72 63" stroke="#7ce4f8"/>
+  </g>
+  <circle cx="61" cy="75" r="5" fill="#8cf4ea"/>
+  <g class="badge">
+    <circle cx="96" cy="79" r="19" fill="#ffffff"/>
+    <circle cx="96" cy="79" r="16" fill="#44e4bb"/>
+    <path d="M89 79 L94 84 L104 74" fill="none" stroke="#0c4944" stroke-width="4" stroke-linecap="round"/>
+  </g>
+</svg>

@@ -58,9 +58,11 @@ async function checkPage(page: Page, url: string, zh: boolean, suffix: string) {
   assert.equal(data.description, await page.locator('meta[name=description]').getAttribute('content'));
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
   if (gallery) {
-    assert.equal(data.mainEntity.itemListElement.length, 9);
-    assert.equal(await page.locator('article a[download]').count(), 18);
-    assert.equal(await page.locator('article details p').count(), 9);
+    const count = await page.locator('article').count();
+    assert.ok(count > 0);
+    assert.equal(data.mainEntity.itemListElement.length, count);
+    assert.equal(await page.locator('article a[download]').count(), count * 2);
+    assert.equal(await page.locator('article details p').count(), count);
   } else if (guide) {
     for (const file of ['build-pulse.mts', 'Pulse.tsx']) {
       const code = (await readFile(sample + file, 'utf8')).trim();
