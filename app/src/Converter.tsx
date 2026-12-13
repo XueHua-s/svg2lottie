@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Check, CircleCheck, CircleDot, Copy, Download, Eye, LoaderCircle, LockKeyhole, Rocket } from 'lucide-react';
+import { describeWarnings } from '../../shared/warnings';
 import { sources } from './gallery/sources';
 import { useConversion } from './useConversion';
 import { Editor } from './Editor';
@@ -15,7 +16,7 @@ const examples = [
 
 function message(error: string, zh: boolean) {
   const hints: Record<string, [string, string]> = {
-    empty: ['No paths to display. Outline text and expand <use> elements.', '没有可显示的路径。请将文字转曲，展开 <use> 引用。'],
+    empty: ['No paths to display. Add a visible shape before exporting.', '没有可显示的路径。请添加可见的图形后再导出。'],
     failed: ['Cannot load the converter. Check your connection and retry.', '无法加载转换器。请检查网络并重试。'],
     size: ['The editor accepts up to 1 MiB of SVG.', '编辑器最多支持 1 MiB 的 SVG。'],
     large: ['The animation exceeds the 8 MiB preview limit.', '动画超过 8 MiB 预览限制。'],
@@ -43,6 +44,7 @@ export default function Converter({ zh, galleryUrl }: { zh: boolean; galleryUrl:
   }, []);
   const result = useConversion(svg, fps, retry);
   const rendered = result && 'json' in result ? result : null;
+  const omissions = result && ('json' in result ? result : result.omissions);
   const error = displayed === 'failed' ? 'preview' : result && 'error' in result ? result.error : null;
   const ready = !!rendered && displayed === rendered.json;
   const playerError = useCallback(() => setDisplayed('failed'), []);
@@ -110,6 +112,18 @@ export default function Converter({ zh, galleryUrl }: { zh: boolean; galleryUrl:
           </div>}
       </section>
     </div>
+    {omissions && omissions.warnings.length > 0 && <div className="omissions" role="status">
+      <p>{describeWarnings(omissions, zh)}</p>
+      {omissions.warnings.length > 1 && <details>
+        <summary>{zh ? '查看已定位的元素' : 'View skipped elements'}</summary>
+        <ul>{omissions.warnings.map(({ element, line, column }, index) =>
+          <li key={index}><code>{'<' + element + '>'}</code>
+            {zh ? ` · 第 ${line} 行第 ${column} 列` : ` · line ${line}, column ${column}`}</li>)}</ul>
+        {omissions.omittedWarnings > 0 && <p>{zh
+          ? `另有 ${omissions.omittedWarnings} 处未列出。`
+          : `${omissions.omittedWarnings} more not listed.`}</p>}
+      </details>}
+    </div>}
     <div className="actions">
       <div className="metadata" role="status">
         <span className={ready ? 'good' : error ? 'bad' : ''}>{ready && <Check/>}{label}</span>

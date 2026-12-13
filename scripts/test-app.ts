@@ -42,6 +42,13 @@ async function testConverter(page: Page) {
     assert.ok(await page.locator('.primary').isDisabled());
     await page.waitForSelector('[role=alert]');
     assert.match(await page.getByRole('alert').innerText(), svg === '<svg>' ? /invalid SVG/ : /No paths/);
+    const warnings = page.locator('.omissions');
+    if (svg === '<svg>') assert.equal(await warnings.count(), 0);
+    else {
+      assert.match(await warnings.innerText(), svg.includes('<text>')
+        ? /line 1, column 26 .*<text>.*Convert text to paths/
+        : /line 1, column 26 .*<use>.*Expand the reference/);
+    }
     assert.equal(await page.locator('.art svg').count(), 0);
     assert.ok(await button('Copy JSON').isDisabled());
   }
@@ -114,6 +121,20 @@ try {
         await page.getByRole('button', { name: '播放' }).click();
         assert.equal(JSON.parse(await download(page, 'rocket.json')).fr, 60);
       } else await testConverter(page);
+      const input = page.locator('textarea');
+      const mixed = '<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="4"/>\n  <text>Amount</text>';
+      await input.fill(mixed + '<use/>'.repeat(34) + '</svg>');
+      const omitted = page.locator('.omissions');
+      await omitted.locator('summary').click();
+      assert.match(await omitted.innerText(), zh ? /已跳过 35 个.*第 2 行第 3 列.*<text>/ : /Skipped 35.*line 2, column 3.*<text>/);
+      assert.match(await omitted.innerText(), zh ? /另有 3 处/ : /3 more not listed/);
+      assert.equal(await omitted.locator('li').count(), 32);
+      const exported = JSON.parse(await download(page, 'animation.json'));
+      assert.ok(!('warnings' in exported));
+      assert.equal(exported.layers.length, 1);
+      await input.fill('<svg viewBox="0 0 20 20"><circle r="2"/></svg>');
+      await page.locator('.good').waitFor();
+      assert.equal(await omitted.count(), 0);
       await page.locator('main a[href$="react-native/"]').click();
       await page.locator('article a[href$="#pulse"]').click();
       await page.locator('.good').waitFor();
