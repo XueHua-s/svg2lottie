@@ -23,13 +23,19 @@ function Playback() {
   const completions = useRef(0);
   useEffect(() => {
     const states: string[] = [];
-    const subscription = AppState.addEventListener('change', value => states.push(value));
+    const subscription = AppState.addEventListener('change', value => {
+      states.push(value);
+      send('progress', value).catch(console.error);
+    });
     const capture = async (name: string) => {
       if (!view.current) throw new Error('Missing animation view');
-      await send(name, await captureRef(view.current, { format: 'png', result: 'base64' }));
+      await send('progress', 'Capturing ' + name);
+      const image = await captureRef(view.current, { format: 'png', result: 'base64' });
+      await send(name, image);
     };
     async function run() {
       await send('start', Platform.OS + ' ' + Platform.Version);
+      await send('progress', 'Rendering ' + ids.join(', '));
       for (const id of ids) {
         for (const frame of samples[id]) {
           show({ id, frame });

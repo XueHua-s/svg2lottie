@@ -9,12 +9,12 @@ const expected = new Set(['start', 'background', ...shots]);
 const timer = setTimeout(() => {
   console.error('Timeout waiting for', [...expected]);
   process.exit(1);
-}, 210000);
+}, 110000);
 
 const server = createServer(async (req, res) => {
   try {
     const id = req.url?.slice(1) ?? '';
-    if (req.method !== 'POST' || (!expected.has(id) && id !== 'done' && id !== 'failed')) {
+    if (req.method !== 'POST' || (!expected.has(id) && id !== 'done' && id !== 'failed' && id !== 'progress')) {
       res.writeHead(400).end();
       return;
     }
@@ -24,7 +24,9 @@ const server = createServer(async (req, res) => {
       assert.ok(body.length < 2000000);
     }
     if (id === 'failed') throw new Error(body.slice(0, 250));
-    if (id === 'start') {
+    if (id === 'progress') {
+      console.log('Stage', body.slice(0, 100));
+    } else if (id === 'start') {
       console.log('Native host:', body.slice(0, 80));
     } else if (id === 'background') {
       execFile('bash', ['device.sh', 'cycle'], (err, stdout, stderr) => {

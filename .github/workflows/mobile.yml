@@ -45,16 +45,16 @@ jobs:
       - name: Launch iPhone simulator with Expo Go 58.0.9
         if: runner.os == 'macOS'
         run: |
-          mkdir -p "$RUNNER_TEMP/expo"
+          mkdir -p "$RUNNER_TEMP/Expo.app"
           curl -fsSL --retry 3 https://github.com/expo/expo-go-releases/releases/download/Expo-Go-58.0.9/Expo-Go-58.0.9.tar.gz -o "$RUNNER_TEMP/go.tar.gz"
           echo "e3771d2c77a66582058b527ff8a2378b6b35e85ccd4912e543858daa9aa8bed7  $RUNNER_TEMP/go.tar.gz" | shasum -a 256 -c -
-          tar -xzf "$RUNNER_TEMP/go.tar.gz" -C "$RUNNER_TEMP/expo"
+          tar -xzf "$RUNNER_TEMP/go.tar.gz" -C "$RUNNER_TEMP/Expo.app"
+          test -f "$RUNNER_TEMP/Expo.app/Info.plist"
           export SIMULATOR_UDID=$(xcrun simctl list devices available -j | jq -r '
             [.devices | to_entries[] | select(.key|contains("SimRuntime.iOS"))
             | . as $os | .value[] | select(.name|startswith("iPhone"))
             | [.udid,$os.key,.name]] | sort_by(.[1],.[2]) | last[0]')
           xcrun simctl list devices available | grep -E -- 'iOS|'"$SIMULATOR_UDID"
-          xcrun simctl boot "$SIMULATOR_UDID"
           xcrun simctl bootstatus "$SIMULATOR_UDID" -b
           bash device.sh run
       - name: Prepare Android emulator with Expo Go 58.0.7

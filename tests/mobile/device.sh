@@ -9,7 +9,7 @@ if [[ "$(uname)" == Darwin ]]; then
     xcrun simctl launch "$SIMULATOR_UDID" host.exp.Exponent
     exit
   fi
-  xcrun simctl install "$SIMULATOR_UDID" "$RUNNER_TEMP"/expo/*.app
+  xcrun simctl install "$SIMULATOR_UDID" "$RUNNER_TEMP/Expo.app"
   xcrun simctl list devices | grep "$SIMULATOR_UDID"
 else
   export ANDROID_SERIAL=emulator-5554
@@ -23,6 +23,8 @@ else
   adb shell getprop ro.build.version.release
   adb shell getprop ro.product.model
   adb install -g "$RUNNER_TEMP/expo.apk"
+  # Keep Expo Go on the fixture screen during startup on an empty AVD.
+  adb shell appops set host.exp.exponent SYSTEM_ALERT_WINDOW allow
   adb reverse tcp:8081 tcp:8081
   adb reverse tcp:8098 tcp:8098
 fi
@@ -35,6 +37,10 @@ receiver=$!
 cleanup() {
   kill "$metro" "$receiver" 2>/dev/null || true
   tail -40 metro.log
+  if [[ "$(uname)" == Linux ]]; then
+    adb shell dumpsys activity activities | grep -m 2 'mResumedActivity\|topResumedActivity' || true
+    adb logcat -d -s AndroidRuntime:E ReactNativeJS:E ReactNative:E Expo:E LOTTIE:E | tail -50
+  fi
 }
 trap cleanup EXIT
 for attempt in {1..60}; do
