@@ -185,6 +185,7 @@ textarea:focus-visible { outline-offset: -3px; }
 .output .panel-header { border-bottom: 1px solid var(--border); }
 #status { margin: 0; color: var(--muted); font-size: 0.8rem; }
 
+#warning { margin: 1rem 1rem 0; color: #ffe0a0; line-height: 1.5; overflow-wrap: anywhere; }
 #error {
   max-height: 12rem;
   overflow: auto;

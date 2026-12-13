@@ -53,12 +53,14 @@ async function testEditor(page: Page, browser: Browser) {
   const title = '🟣';
   await source.fill(box('<title>' + title + '</title><g opacity=".5">' + circle + '<text>Title</text></g>'));
   await status('Ready');
+  assert.match(await page.innerText('#warning'), /Skipped 1 element.*<text>.*Convert text to paths/);
   const previewDocument = await page.getAttribute('#svg-preview', 'srcdoc');
   assert.ok(previewDocument?.includes(encodeURIComponent(title)), 'preview must preserve Unicode pairs');
   assert.ok(await page.locator('#lottie-preview path').count() > 0, 'precomposition has geometry');
   await page.fill('#fps', '0');
   await status('Compilation failed');
   await disabled();
+  assert.ok(await page.locator('#warning').isHidden());
   await page.fill('#fps', '29.97');
   await status('Ready');
   assert.ok(await page.locator('#error').isHidden());

@@ -1,4 +1,5 @@
-import init, { compile } from "svg2lottie-local";
+import { describeWarnings } from "../../shared/warnings";
+import init, { compileWithDiagnostics } from "svg2lottie-local";
 import { createPreview } from "./preview";
 import { hasGeometry } from "../../shared/geometry";
 import icon from "../../docs/assets/icon.svg?raw";
@@ -29,6 +30,7 @@ const copy = element<HTMLButtonElement>("copy");
 const download = element<HTMLButtonElement>("download");
 const status = element("status");
 const error = element("error");
+const warning = element("warning");
 const compileTime = element("compile-time");
 const jsonSize = element("json-size");
 const encoder = new TextEncoder();
@@ -61,6 +63,8 @@ function resetExport(): void {
   jsonSize.textContent = "—";
   error.hidden = true;
   error.textContent = "";
+  warning.hidden = true;
+  warning.textContent = "";
 }
 
 function renderSource(): void {
@@ -83,7 +87,10 @@ function renderSource(): void {
   let json: string;
   try {
     const start = performance.now();
-    json = compile(svg, fps.valueAsNumber);
+    const report = compileWithDiagnostics(svg, fps.valueAsNumber);
+    json = report.json;
+    warning.textContent = describeWarnings(report);
+    warning.hidden = !warning.textContent;
     elapsed = performance.now() - start;
   } catch (reason) {
     clearOutput("Resolve the compiler error to see the animation.");
