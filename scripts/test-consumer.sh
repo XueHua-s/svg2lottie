@@ -21,7 +21,19 @@ case "$1" in
 esac
 cd "$work"
 printf '%s\n' '{"private":true,"type":"module"}' > package.json
-npm install --engine-strict --ignore-scripts --no-fund --no-audit "${args[@]}"
+# The version metadata can reach npm edges before the archive. A cached 404
+# can live for five minutes. Only retry missing registry versions or files.
+deadline=$((SECONDS + 360))
+until npm install --engine-strict --ignore-scripts --no-fund --no-audit "${args[@]}" >install.log 2>&1; do
+  if [[ $1 != registry || $SECONDS -ge $deadline ]] ||
+    ! grep -Eq 'npm (error|ERR!) code (E404|ETARGET)$' install.log; then
+    cat install.log >&2
+    exit 1
+  fi
+  echo "Waiting for svg2lottie@$version to reach the registry edge" >&2
+  sleep 20
+done
+cat install.log
 [[ "$(node -p "require('./node_modules/svg2lottie/package.json').version")" == "$version" ]]
 node consumer.mts
 echo "$(node --version) verified svg2lottie@$version with shared initialization, mixed input and errors"

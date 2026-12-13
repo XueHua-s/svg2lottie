@@ -96,7 +96,11 @@ use Node.js 24. After a successful publish, two read-only jobs install by
 exact version from the public registry in temporary directories on Node.js
 22 and 24. Run `./scripts/test-consumer.sh registry 0.2.0` locally under each
 major to repeat the checks. These tests exercise the API introduced in 0.2.0.
-A post-publication failure needs investigation and cannot roll back a release.
+When a new version or its tarball is missing at a registry edge (`ETARGET`
+or `E404`), the install check waits 20 seconds between attempts for up to
+six minutes. Integrity and API failures stop the check. For a failed public
+install, verify the version and archive, then rerun only the failed jobs.
+A post-publication failure cannot roll back a release.
 
 ## Initial publication and trusted publishing
 
