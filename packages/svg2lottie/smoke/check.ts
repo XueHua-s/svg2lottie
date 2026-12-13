@@ -16,6 +16,7 @@ interface Results {
   invalidSvg: string;
   invalidFps: string;
   beforeInit: string;
+  report: { warnings: unknown[]; omittedWarnings: number; json: string };
 }
 interface Probe {
   probe(input: Fixtures): Promise<Results>;
@@ -25,7 +26,10 @@ declare global {
   interface Window { svg2lottieSmoke: Probe }
 }
 
-function verify({ animations, invalidSvg, invalidFps, beforeInit }: Results) {
+function verify({ animations, invalidSvg, invalidFps, beforeInit, report }: Results) {
+  assert.deepEqual(report.warnings, [{ code: 'skipped-element', element: 'text', line: 2, column: 3 }]);
+  assert.equal(report.omittedWarnings, 0);
+  assert.ok(JSON.parse(report.json).layers.some((layer: { ty: number }) => layer.ty === 4));
   assert.match(beforeInit, /await init/);
   for (const [name, json] of Object.entries(animations)) {
     const animation: {
@@ -48,7 +52,7 @@ function buildProbe(consumer: string) {
     const node = resolution === 'NodeNext';
     execFileSync(process.execPath, [tsc, '--strict', '--noUncheckedIndexedAccess', '--target', 'ES2022',
       '--module', node ? 'NodeNext' : 'ESNext', '--moduleResolution', resolution,
-      '--resolveJsonModule', ...(node ? ['--outDir', 'out'] : ['--noEmit']), 'browser.ts', 'node.ts', 'probe.ts',
+      '--resolveJsonModule', ...(node ? ['--outDir', 'out'] : ['--noEmit']), 'browser.ts', 'node.ts', 'probe.ts', 'consumer.mts',
     ], { cwd: consumer, stdio: 'inherit' });
   }
 }
@@ -68,7 +72,7 @@ export async function smoke({ work, tarball, manifest, expected, repo }: {
   const fixture = (name: string) => readFile(join(repo, 'fixtures', name + '.svg'), 'utf8');
   const fixtures = { spinner: await fixture('spinner'), pulse: await fixture('pulse'), checkmark: await fixture('checkmark') };
   await writeFile(join(consumer, 'fixtures.json'), JSON.stringify(fixtures));
-  for (const name of ['index.html', 'browser.ts', 'node.ts', 'probe.ts']) {
+  for (const name of ['index.html', 'browser.ts', 'node.ts', 'probe.ts', 'consumer.mts']) {
     await copyFile(join(here, name), join(consumer, name));
   }
   buildProbe(consumer);

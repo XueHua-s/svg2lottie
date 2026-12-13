@@ -5,6 +5,7 @@ use super::{
     transform::{parse_origin, parse_transform, with_origin},
     unqualified_attribute,
     viewport::{canvas_size, parse_viewbox, viewport},
+    Diagnostics,
 };
 use crate::error::CompileError;
 use crate::ir::*;
@@ -15,7 +16,7 @@ use roxmltree::{Children, Document, Node};
 const MAX_ELEMENT_LEVELS: usize = 500;
 
 /// Parse an SVG document into the shared scene IR.
-pub fn parse_svg(svg: &str) -> Result<SceneIr, CompileError> {
+pub fn parse_svg(svg: &str, report: Option<&mut Diagnostics>) -> Result<SceneIr, CompileError> {
     let doc = Document::parse(svg).map_err(|e| CompileError::InvalidSvg(e.to_string()))?;
     let root = doc.root_element();
     if root.tag_name().name() != "svg" {
@@ -33,7 +34,7 @@ pub fn parse_svg(svg: &str) -> Result<SceneIr, CompileError> {
     let viewport_transform = viewport(root, view_box, width, height)?;
     let view_box = view_box.unwrap_or_else(|| Rect::new(0.0, 0.0, width, height));
     let css = parse_css(root)?;
-    let layers = walk(root, &css, view_box)?;
+    let layers = walk(root, &css, view_box, report)?;
     Ok(SceneIr {
         width,
         height,
@@ -48,7 +49,12 @@ struct WalkFrame<'a, 'input: 'a> {
     layer: Option<usize>,
 }
 
-fn walk(root: Node<'_, '_>, css: &Css, view_box: Rect) -> Result<Vec<LayerIr>, CompileError> {
+fn walk(
+    root: Node<'_, '_>,
+    css: &Css,
+    view_box: Rect,
+    mut report: Option<&mut Diagnostics>,
+) -> Result<Vec<LayerIr>, CompileError> {
     let mut layers = Vec::new();
     // Keep traversal state on the heap even for inputs within the depth limit.
     let mut stack = vec![WalkFrame {
@@ -64,7 +70,8 @@ fn walk(root: Node<'_, '_>, css: &Css, view_box: Rect) -> Result<Vec<LayerIr>, C
                     "deeply nested SVG groups (depth > {MAX_ELEMENT_LEVELS})"
                 )));
             }
-            if let Some(child) = enter_layer(node, frame, css, &mut layers)? {
+            if let Some(child) = enter_layer(node, frame, css, &mut layers, report.as_deref_mut())?
+            {
                 stack.push(child);
             }
         } else if let Some(WalkFrame {
@@ -85,6 +92,7 @@ fn enter_layer<'a, 'input>(
     parent: &WalkFrame<'a, 'input>,
     css: &Css,
     layers: &mut Vec<LayerIr>,
+    report: Option<&mut Diagnostics>,
 ) -> Result<Option<WalkFrame<'a, 'input>>, CompileError> {
     let tag = node.tag_name().name();
     if matches!(tag, "style" | "defs" | "title" | "desc" | "metadata") {
@@ -98,6 +106,9 @@ fn enter_layer<'a, 'input>(
     }
     let path = if is_group { None } else { shape_path(node)? };
     if !is_group && path.is_none() {
+        if let Some(report) = report {
+            report.skip(node);
+        }
         return Ok(None);
     }
     let own = resolve_props(node, &parent.props, css)?;

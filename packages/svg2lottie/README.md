@@ -40,6 +40,26 @@ be finite and positive. Invalid or unsupported documents can throw a JavaScript
 - TypeScript declarations are included. CommonJS and other bundlers/runtimes are
   not verified. The root `import` is the only supported entry point.
 
+### Detect skipped elements
+
+Use `compileWithDiagnostics` to review a mixed SVG before exporting it.
+
+```js
+import init, { compileWithDiagnostics } from 'svg2lottie';
+
+await init();
+const source = '<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><text>Pay</text></svg>';
+const { json, warnings, omittedWarnings } = compileWithDiagnostics(source, 60);
+console.log(warnings[0].element, omittedWarnings); // text 0
+console.log(JSON.parse(json).layers.length); // 1
+```
+
+The npm API returns the same JSON string as `compile` plus the first 32 skipped
+scene elements and a count of additional warnings. Each warning has a
+`skipped-element` code, a tag name and one-based `line` and `column`. This
+includes empty geometry. Definitions, metadata, styles and ignored CSS
+declarations are outside this check. Conversion errors still throw.
+
 ## Try a CSS animation
 
 ```js
@@ -64,7 +84,7 @@ are outside the supported subset.
 
 ## SVG to Lottie examples
 
-The [animation gallery](https://svg2lottie.pages.dev/examples/) includes nine
+The [animation gallery](https://svg2lottie.pages.dev/examples/) includes ten
 editable examples such as a loading spinner, payment confirmation, notification
 bell, typing indicator and audio waveform. Download SVG and Lottie JSON separately.
 The [catalog](https://svg2lottie.pages.dev/examples/catalog.json) includes a
@@ -72,6 +92,10 @@ playback flag and editing prompts for each sample. These assets stay outside
 the npm package.
 
 ## Build animations for React Native and Expo
+
+When upgrading from 0.1.x, recompile your SVG files and replace older JSON
+assets. Preserve the order of the fields. Lottie Android needs the shape type
+before the path data. See the [native playback checks](https://github.com/XueHua-s/svg2lottie/blob/main/docs/mobile-playback.md).
 
 Keep the editable SVG and CSS in your project. For a loading indicator,
 ask a coding agent to revise the timing of [pulse.svg](https://svg2lottie.pages.dev/examples/pulse.svg).

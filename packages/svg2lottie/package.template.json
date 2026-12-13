@@ -30,6 +30,7 @@
     "browser.js",
     "node.js",
     "index.d.ts",
+    "report.d.ts",
     "compiler.js",
     "svg2lottie_wasm.js",
     "svg2lottie_wasm_bg.wasm",

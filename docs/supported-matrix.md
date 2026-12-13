@@ -68,6 +68,23 @@ This matrix describes what the current compiler actually accepts. ✅ means cove
 
 Skipped elements can leave an empty composition. The library preserves this behavior, including when all input elements are ignored. The playground checks the result for shape paths in both the main composition and its assets. Without any paths it displays a diagnostic and disables export. This check cannot detect missing content in a mixed scene or guarantee visibility.
 
+## Optional omission report
+
+`compileWithDiagnostics(svg, fps)` in npm and `compile_svg_with_diagnostics` in
+Rust return the same JSON and preserve fatal errors. The raw wasm-bindgen
+function serializes the entire report as a string. The npm adapter parses
+that envelope, leaving the `json` field as a string.
+
+- Each `skipped-element` warning gives the local tag name and one-based line
+  and column of the opening tag. The first 32 are returned in document order.
+  `omittedWarnings` (Rust `omitted_warnings`) counts further warnings.
+- The report covers unsupported scene elements such as `text`, `use`, images
+  and SMIL, as well as paths with missing data and zero-size geometry skipped
+  by the parser. A skipped subtree produces one warning at its root.
+- The parser excludes `style`, `title`, `desc`, `metadata` and `defs` subtrees.
+  This check cannot detect ignored CSS, unsupported attributes, visual
+  differences or off-canvas content. Review the result in the target player.
+
 ## Input/Resource Boundaries
 
 | Boundary | Limit | Behavior |

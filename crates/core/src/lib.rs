@@ -8,6 +8,29 @@ mod parser;
 mod timeline;
 
 pub use error::CompileError;
+pub use parser::Warning;
+
+/// Lottie JSON and a bounded list of nonfatal conversion warnings in source order.
+#[derive(Debug, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Compilation {
+    pub json: String,
+    pub warnings: Vec<Warning>,
+    /// Number of further warnings beyond the first 32.
+    pub omitted_warnings: usize,
+}
+
+/// Compile and report skipped scene subtrees. The JSON and errors are identical
+/// to [`compile_svg_to_lottie`]. Unused definitions and metadata are excluded.
+pub fn compile_svg_with_diagnostics(svg: &str, fps: f64) -> Result<Compilation, CompileError> {
+    let mut report = parser::Diagnostics::default();
+    let json = convert(svg, fps, Some(&mut report))?;
+    Ok(Compilation {
+        json,
+        warnings: report.warnings,
+        omitted_warnings: report.omitted,
+    })
+}
 
 /// Compile an SVG document into Lottie JSON at the given frame rate.
 ///
@@ -24,11 +47,19 @@ pub use error::CompileError;
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
 pub fn compile_svg_to_lottie(svg: &str, fps: f64) -> Result<String, CompileError> {
+    convert(svg, fps, None)
+}
+
+fn convert(
+    svg: &str,
+    fps: f64,
+    report: Option<&mut parser::Diagnostics>,
+) -> Result<String, CompileError> {
     if !fps.is_finite() || fps <= 0.0 {
         return Err(CompileError::InvalidFps { fps });
     }
 
-    let scene = parser::parse_svg(svg)?;
+    let scene = parser::parse_svg(svg, report)?;
     let timeline = timeline::resolve_timeline(&scene, fps)?;
     lottie::emit_lottie(&scene, &timeline)
 }

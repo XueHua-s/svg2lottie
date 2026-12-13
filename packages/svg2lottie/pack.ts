@@ -33,7 +33,7 @@ try {
   assert.deepEqual(nodeTypes, await readFile(join(generated, 'browser.d.ts')), 'entry point type mismatch');
   await writeFile(join(staging, 'index.d.ts'), nodeTypes);
   await copyFile(join(here, 'README.md'), join(staging, 'README.md'));
-  for (const path of ['browser.js', 'node.js', 'compiler.js', 'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm']) {
+  for (const path of ['browser.js', 'node.js', 'compiler.js', 'report.d.ts', 'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm']) {
     await copyFile(join(generated, path), join(staging, path));
   }
   await writeFile(join(staging, 'THIRD_PARTY_NOTICES.txt'), thirdPartyNotices());
@@ -52,7 +52,7 @@ try {
   assert.equal(record.version, manifest.version);
   assert.equal(record.filename, `${manifest.name}-${manifest.version}.tgz`);
   const expected = [
-    'LICENSE', 'THIRD_PARTY_NOTICES.txt', 'README.md', 'package.json', 'browser.js', 'node.js', 'compiler.js', 'index.d.ts',
+    'LICENSE', 'THIRD_PARTY_NOTICES.txt', 'README.md', 'package.json', 'browser.js', 'node.js', 'compiler.js', 'index.d.ts', 'report.d.ts',
     'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm',
   ].sort();
   assert.deepEqual(record.files.map(({ path }) => path).sort(), expected);

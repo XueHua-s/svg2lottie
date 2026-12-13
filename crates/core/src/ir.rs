@@ -1,6 +1,6 @@
 //! Shared contract for SVG parsing, timeline resolution, and Lottie emission.
 //!
-//! The compiler connects `parser::parse_svg(&str) -> Result<SceneIr, CompileError>`,
+//! The compiler connects `parser::parse_svg(&str, Option<&mut Diagnostics>) -> Result<SceneIr, CompileError>`,
 //! `timeline::resolve_timeline(&SceneIr, f64) -> Result<Timeline, CompileError>`,
 //! and `lottie::emit_lottie(&SceneIr, &Timeline) -> Result<String, CompileError>`.
 //! These stage boundaries keep SVG coordinates, CSS timing, and Lottie fields

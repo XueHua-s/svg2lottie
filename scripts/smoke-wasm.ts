@@ -7,11 +7,19 @@ import { gzipSync } from 'node:zlib';
 
 const packageDir = resolve(process.argv[2] ?? 'packages/svg2lottie/pkg');
 const fixtureDir = resolve(process.argv[3] ?? 'fixtures');
-const { default: init, compile }: typeof import("../packages/svg2lottie/pkg/svg2lottie_wasm.js") = await import(
+const { default: init, compile, compileWithDiagnostics }: typeof import("../packages/svg2lottie/pkg/svg2lottie_wasm.js") = await import(
   pathToFileURL(resolve(packageDir, 'svg2lottie_wasm.js')).href
 );
 const wasm = await readFile(resolve(packageDir, 'svg2lottie_wasm_bg.wasm'));
 await init({ module_or_path: wasm });
+
+const mixed = '<svg viewBox="0 0 16 16">\n  <use/><path d="M0 0H4V4Z"/></svg>';
+assert.deepEqual(JSON.parse(compileWithDiagnostics(mixed, 60)), {
+  json: compile(mixed, 60),
+  warnings: [{ code: 'skipped-element', element: 'use', line: 2, column: 3 }],
+  omittedWarnings: 0,
+});
+assert.throws(() => compileWithDiagnostics('<svg>', 60), /invalid SVG/);
 
 const fps = 60;
 const samples = 500;
