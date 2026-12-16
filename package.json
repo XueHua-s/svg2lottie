@@ -48,7 +48,7 @@
     "semver": "7.8.6",
     "smol-toml": "1.9.1",
     "svgo": "4.1.0",
-    "tsx": "^4.20.6",
+    "tsx": "^4.23.16",
     "typescript": "~6.0.3",
     "typescript-eslint": "8.75.0",
     "vite": "8.4.2"
