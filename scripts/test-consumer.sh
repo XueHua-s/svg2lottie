@@ -36,4 +36,17 @@ done
 cat install.log
 [[ "$(node -p "require('./node_modules/svg2lottie/package.json').version")" == "$version" ]]
 node consumer.mts
-echo "$(node --version) verified svg2lottie@$version with shared initialization, mixed input and errors"
+verified="shared initialization, mixed input and errors"
+if [[ $1 == candidate ]] || node -e "process.exit(require('./node_modules/svg2lottie/package.json').bin?.svg2lottie ? 0 : 1)"; then
+  [[ "$(./node_modules/.bin/svg2lottie --version)" == "svg2lottie $version" ]]
+  printf '<svg viewBox="0 0 32 32"><path d="M1 1H9V8Z"/>\n<text>Amount</text></svg>' > mixed.svg
+  ./node_modules/.bin/svg2lottie mixed.svg -o mixed.json --diagnostics 2>diag.err
+  grep -Fq 'warning[skipped-element]: <text> at line 2, column 1' diag.err
+  node -e "const d = JSON.parse(require('node:fs').readFileSync('mixed.json', 'utf8')); if (d.layers[0].ty !== 4) process.exit(1);"
+  if ./node_modules/.bin/svg2lottie mixed.svg --strict >/dev/null 2>&1; then
+    echo 'Expected --strict to reject mixed.svg warnings' >&2
+    exit 1
+  fi
+  verified="shared initialization, CLI, mixed input and errors"
+fi
+echo "$(node --version) verified svg2lottie@$version with $verified"

@@ -1,7 +1,7 @@
 # svg2lottie
 
 Convert SVG and supported CSS animations into Lottie v5 JSON with Rust and WebAssembly.
-Use the same ESM API in Node.js and Vite. No runtime npm dependencies or CDN are required.
+Use the CLI or the same ESM API in Node.js and Vite. No runtime npm dependencies or CDN are required.
 
 [Online converter](https://svg2lottie.pages.dev/) · [React Native and Expo](https://svg2lottie.pages.dev/react-native/) · [Supported SVG and CSS](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) · [Source](https://github.com/XueHua-s/svg2lottie)
 
@@ -12,9 +12,35 @@ npm install svg2lottie
 ```
 
 Use an ESM project with Node.js 22+ or a browser application built with Vite.
-The package includes its WebAssembly binary and TypeScript declarations.
+The package includes its WebAssembly binary and TypeScript declarations. The CLI
+binary is available on `main` and ships in the next npm release after `0.2.0`
+(on `0.2.0`, use the JavaScript API below).
 
-## Usage
+## CLI
+
+> The `svg2lottie` CLI is available on `main` and ships in the next npm release
+> after `0.2.0`. On `svg2lottie@0.2.0`, use the [JavaScript API](#javascript-api) below.
+
+```sh
+svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnostics] [--strict] [-h|--help] [-v|--version]
+```
+
+Examples:
+
+```sh
+npx svg2lottie assets/pulse.svg -o assets/pulse.json
+npx svg2lottie assets/icon.svg --fps 30 --diagnostics --strict > assets/icon.json
+cat assets/spinner.svg | npx svg2lottie - > assets/spinner.json
+```
+
+- Pass a file path or `-` to read SVG from `stdin`.
+- Write Lottie JSON to `-o <path>` (`--output`) or `stdout` by default (`-o -` also writes to `stdout`).
+- `--fps <number>` sets a positive finite output frame rate (default: `60`).
+- `--diagnostics` reports skipped-element warnings to `stderr` without polluting `stdout` JSON.
+- `--strict` reports warnings to `stderr`, skips writing output and exits with code `1` if any warning occurs.
+- Exit codes: `0` on success, `1` on compilation, I/O or `--strict` warning failure, `2` on invalid CLI arguments.
+
+## JavaScript API
 
 ```js
 import init, { compile } from 'svg2lottie';

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -126,4 +127,15 @@ assert.equal(logo.w, 128);
 assert.equal(logo.h, 128);
 assert.ok(fixtureProperties(logo).some(trim => trim.e.a === 1));
 assert.ok(logo.layers.some(layer => layer.ks.s.a === 1));
+
+const cli = resolve(packageDir, 'cli.js');
+const cliStdin = spawnSync(process.execPath, [cli, '-', '--diagnostics'], { input: mixed, encoding: 'utf8' });
+assert.equal(cliStdin.status, 0, cliStdin.stderr);
+assert.equal(cliStdin.stdout, compile(mixed, 60));
+assert.match(cliStdin.stderr, /warning\[skipped-element\]: <use> at line 2, column 3/);
+const cliStrict = spawnSync(process.execPath, [cli, '-', '--strict'], { input: mixed, encoding: 'utf8' });
+assert.equal(cliStrict.status, 1);
+assert.equal(cliStrict.stdout, '');
+assert.match(cliStrict.stderr, /--strict/);
+
 console.log(`WASM smoke passed (${wasm.byteLength} raw bytes, ${gzipSync(wasm).byteLength} gzip bytes)`);

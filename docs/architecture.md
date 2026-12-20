@@ -1,6 +1,6 @@
 # Architecture
 
-This guide describes the implementation present in the repository, not a proposed roadmap. The public native entry point is `svg2lottie_core::compile_svg_to_lottie(svg: &str, fps: f64) -> Result<String, CompileError>` in `crates/core/src/lib.rs`; `crates/wasm/src/lib.rs` exposes it to JavaScript as `compile(svg, fps)`. There is no CLI, browser DOM, SMIL implementation, or DotLottie packager in this version.
+This guide describes the implementation present in the repository, not a proposed roadmap. The public native entry point is `svg2lottie_core::compile_svg_to_lottie(svg: &str, fps: f64) -> Result<String, CompileError>` in `crates/core/src/lib.rs`; `crates/wasm/src/lib.rs` exposes it to JavaScript as `compile(svg, fps)`, and `packages/svg2lottie/` packages both the ESM library and the Node.js `svg2lottie` CLI. There is no browser DOM, SMIL implementation, or DotLottie packager in this version.
 
 ## Compiler flow
 
@@ -56,7 +56,7 @@ See [Input/Resource Boundaries](supported-matrix.md#inputresource-boundaries) fo
 - [Online converter](../app/README.md) uses static Astro pages and a React island. Its [Web Worker](../app/src/convert.worker.ts) imports the public npm release and returns the JSON and optional omission details. The UI cancels outdated work. The [shared geometry check](../shared/geometry.ts) prevents both demos exporting an empty result.
 - [React Native example](../examples/react-native/) compiles SVG at build time in Node.js. The player imports the static JSON. The [site catalog](../app/src/site.ts) supplies localized URLs for the converter, gallery, mobile guide and sitemap.
 - [Gallery sources](../app/src/gallery/sources.ts) map editor deep links to the trusted SVG fixtures. [The catalog](../app/src/gallery/catalog.ts) owns playback intent and localized prompts. [Static generation](../app/src/gallery/build.ts) compiles those sources using the pinned npm package and derives the downloadable JSON, frame counts and dimensions. The website serves a machine-readable index alongside both formats.
-- [Packaging](../packages/svg2lottie/pack.ts) assembles the compiled JS, matching generated declarations and WASM using the Cargo version. The [notice generator](../packages/svg2lottie/notices.ts) records licenses and source URLs for the locked WASM dependency graph. The private workspace name and its development dependencies stay local. A separate consumer installs the tarball. See the [release guide](releasing.md).
+- [Packaging](../packages/svg2lottie/pack.ts) assembles the compiled JS, CLI (`cli.ts` / `cli-core.ts`), matching generated declarations and WASM using the Cargo version. The [notice generator](../packages/svg2lottie/notices.ts) records licenses and source URLs for the locked WASM dependency graph. The private workspace name and its development dependencies stay local. A separate consumer installs the tarball. See the [release guide](releasing.md).
 
 ## Tests
 
