@@ -1,6 +1,6 @@
 # Working on svg2lottie
 
-`svg2lottie` compiles a documented subset of SVG and embedded CSS animation into Lottie JSON. It is not a browser SVG renderer, a CLI, or a DotLottie packager. Treat the [support matrix](docs/supported-matrix.md) as the input/output contract and the [architecture guide](docs/architecture.md) as the ownership map.
+`svg2lottie` compiles a documented subset of SVG and embedded CSS animation into Lottie JSON. It is not a browser SVG renderer or a DotLottie packager. Treat the [support matrix](docs/supported-matrix.md) as the input/output contract and the [architecture guide](docs/architecture.md) as the ownership map.
 
 ## Own the change at the right boundary
 
