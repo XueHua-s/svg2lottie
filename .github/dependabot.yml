@@ -4,10 +4,22 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 10
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+      include: scope
     labels:
       - dependencies
       - rust
+    groups:
+      rust-minor-and-patch:
+        applies-to: version-updates
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
     ignore:
       # Match Lightning CSS's getrandom 0.3 so the WASM backend feature applies to it.
       - dependency-name: getrandom
@@ -17,10 +29,33 @@ updates:
     directory: /
     schedule:
       interval: weekly
-    open-pull-requests-limit: 10
+      day: monday
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore
+      include: scope
     labels:
       - dependencies
       - frontend
+    groups:
+      npm-development:
+        applies-to: version-updates
+        dependency-type: "development"
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
+      npm-production:
+        applies-to: version-updates
+        dependency-type: "production"
+        patterns:
+          - "*"
+        exclude-patterns:
+          - "svg2lottie"
+        update-types:
+          - "minor"
+          - "patch"
     ignore:
       # Match the npm package's minimum supported Node.js major.
       - dependency-name: "@types/node"
@@ -35,7 +70,15 @@ updates:
     directory: /
     schedule:
       interval: monthly
-    open-pull-requests-limit: 10
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: chore
+      include: scope
     labels:
       - dependencies
       - ci
+    groups:
+      github-actions:
+        applies-to: version-updates
+        patterns:
+          - "*"
