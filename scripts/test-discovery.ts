@@ -52,7 +52,11 @@ async function checkPage(page: Page, url: string, zh: boolean, suffix: string) {
     const link = page.locator('link[hreflang="' + lang + '"]');
     assert.equal(await link.getAttribute('href'), site + (lang === 'zh-CN' ? '/zh/' : '/') + suffix);
   }
-  const data = JSON.parse(await page.locator('script[type="application/ld+json"]').innerText());
+  const schemas = await page.locator('script[type="application/ld+json"]').evaluateAll(
+    nodes => nodes.map(node => JSON.parse(node.textContent ?? '')),
+  );
+  assert.equal(schemas.length, guide || gallery ? 1 : 2, path);
+  const [data, faqSchema] = schemas;
   assert.equal(data['@type'], guide ? 'TechArticle' : gallery ? 'CollectionPage' : 'WebApplication');
   assert.equal(data.url, site + path);
   assert.equal(data.description, await page.locator('meta[name=description]').getAttribute('content'));
@@ -72,6 +76,13 @@ async function checkPage(page: Page, url: string, zh: boolean, suffix: string) {
   } else {
     assert.ok(await page.locator('main a[href="' + path + 'examples/"]').isVisible());
     assert.ok(await page.locator('main a[href="' + path + 'react-native/"]').isVisible());
+    assert.ok(await page.locator('#why-svg-css table').isVisible());
+    assert.ok(await page.locator('#ai-workflow').isVisible());
+    const faqCount = await page.locator('#faq .faq-item').count();
+    assert.ok(faqCount >= 5);
+    assert.equal(faqSchema['@type'], 'FAQPage');
+    assert.equal(faqSchema.inLanguage, zh ? 'zh-CN' : 'en');
+    assert.equal(faqSchema.mainEntity.length, faqCount);
   }
 }
 
@@ -88,15 +99,23 @@ export async function testDiscovery(browser: Browser, url: string) {
     assert.match(robots, /^User-agent: \*\s+Allow: \/$/m);
     assert.ok(robots.includes('Sitemap: ' + site + '/sitemap.xml'));
     const xml = await get('/sitemap.xml', /xml/);
-    const paths = await page.evaluate(source => {
+    const { paths, alternates, parseErrors } = await page.evaluate(source => {
       const document = new DOMParser().parseFromString(source, 'application/xml');
-      return Array.from(document.querySelectorAll('url > loc'), element => element.textContent);
+      return {
+        parseErrors: document.querySelectorAll('parsererror').length,
+        paths: Array.from(document.querySelectorAll('url > loc'), element => element.textContent),
+        alternates: document.getElementsByTagNameNS('http://www.w3.org/1999/xhtml', 'link').length,
+      };
     }, xml);
+    assert.equal(parseErrors, 0);
     assert.deepEqual(paths.sort(), ['/', '/zh/', '/react-native/', '/zh/react-native/', '/examples/', '/zh/examples/'].map(path => site + path).sort());
+    assert.equal(alternates, paths.length * 3);
     const index = await get('/llms.txt', /^text\/plain/);
     const full = await get('/llms-full.txt', /^text\/plain/);
     assert.ok(index.includes(site + '/examples/catalog.json'));
     assert.ok(index.includes(site + '/#reconnect'));
+    assert.ok(index.includes(site + '/#faq'));
+    assert.ok(full.includes('## Frequently asked questions'));
     for (const doc of [index, full]) {
       assert.ok(doc.includes('compileWithDiagnostics'));
       assert.ok(doc.includes('main/docs/mobile-playback.md'));

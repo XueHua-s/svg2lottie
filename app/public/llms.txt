@@ -1,16 +1,18 @@
 # svg2lottie
 
-> Compile SVG with embedded CSS keyframes into Lottie v5 JSON in Node.js 22+ or a Vite browser build. MIT-licensed Rust and WebAssembly with TypeScript declarations.
+> Compile animated SVG and embedded CSS @keyframes into deterministic Lottie v5 JSON with Rust and WebAssembly. Built for AI coding agents, web, React Native and Expo — without hand-editing or hallucinating raw Lottie JSON. MIT-licensed with TypeScript declarations for Node.js 22+ and Vite.
 
-Keep animation source in SVG. Edit CSS timing, transforms, opacity or stroke offsets and regenerate the asset. For React Native and Expo, compile before Metro runs and pass the JSON to lottie-react-native. The compiler does not run in the mobile app.
+Keep animation source in readable SVG + CSS. Let developers or coding agents edit timing, transforms, opacity or stroke offsets and regenerate exact Lottie JSON locally. For React Native and Expo, compile before Metro runs and pass the static JSON to lottie-react-native (no WebAssembly ships in the mobile app).
 
-Use compileWithDiagnostics(svg, fps) to locate skipped elements. Check the preview for unsupported CSS and save only the json field. Rebuild 0.1.x assets with 0.2.0 or newer and preserve key order for Android playback.
+Use compileWithDiagnostics(svg, fps) to locate skipped elements (1-based line and column). Check the preview for unsupported CSS and save only the json field. Rebuild 0.1.x assets with 0.2.0 or newer and preserve key order for Android playback. Published npm 0.2.0 ships the Node.js & Vite ESM API; a zero-dependency CLI (`svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict]`) is on `main` for the next npm release.
 
 ## Start here
 
-- [API, runnable example and limitations](https://svg2lottie.pages.dev/llms-full.txt)
+- [API, comparison, FAQ, runnable example and limitations](https://svg2lottie.pages.dev/llms-full.txt)
 - [Agent skill](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/skills/svg-to-lottie/SKILL.md)
 - [SVG and CSS support matrix](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/supported-matrix.md)
+- [Why SVG + CSS keyframes instead of raw Lottie JSON](https://svg2lottie.pages.dev/#why-svg-css)
+- [Frequently asked questions](https://svg2lottie.pages.dev/#faq)
 - [npm package](https://www.npmjs.com/package/svg2lottie)
 - [Repository](https://github.com/XueHua-s/svg2lottie)
 

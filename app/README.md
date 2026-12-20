@@ -8,12 +8,16 @@ package in a dedicated worker. The app sends no SVG or JSON to a server.
 It loads the compiler, WASM, player and font from the same origin. Input
 stays in the active page, so download before refreshing or changing language.
 
-The [page catalog](src/site.ts) drives the sitemap, localized links and canonical
-URLs. A top-level 404 page keeps missing routes from returning the converter.
+The [page catalog](src/site.ts) drives the bilingual sitemap (`hreflang`),
+localized links and canonical URLs. [landing-content.ts](src/landing-content.ts)
+supplies the comparison table, AI workflow copy, and FAQ shared across the
+landing page, `FAQPage` structured data, and [llms-full.txt](src/pages/llms-full.txt.ts).
+A top-level 404 page keeps missing routes from returning the converter.
 [llms.txt](public/llms.txt) points to the docs and sample assets. The build
 assembles [llms-full.txt](src/pages/llms-full.txt.ts) from the package README,
-mobile example and SVG fixture. It also compiles that fixture to static JSON.
-Use [#pulse](https://svg2lottie.pages.dev/#pulse) to open it directly in the editor.
+landing FAQ/comparison, mobile example and SVG fixture. It also compiles that
+fixture to static JSON. Use [#pulse](https://svg2lottie.pages.dev/#pulse) to
+open it directly in the editor.
 
 The [gallery](https://svg2lottie.pages.dev/examples/) offers editable animations and a
 [JSON catalog](https://svg2lottie.pages.dev/examples/catalog.json). Source files, downloads and

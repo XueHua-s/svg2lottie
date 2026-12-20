@@ -1,0 +1,68 @@
+---
+import { landingContent } from './landing-content';
+import { skill } from './site';
+import './styles/landing.css';
+
+interface Props {
+  zh: boolean;
+}
+
+const { zh } = Astro.props;
+const copy = landingContent[zh ? 'zh' : 'en'];
+---
+<div class="landing-seo">
+  <section class="seo-block" id="why-svg-css">
+    <h2>{copy.comparisonHeading}</h2>
+    <p class="seo-lead">{copy.comparisonLead}</p>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            {copy.columns.map(col => <th scope="col">{col}</th>)}
+          </tr>
+        </thead>
+        <tbody>
+          {copy.rows.map(row => (
+            <tr>
+              <th scope="row">{row.topic}</th>
+              <td>{row.svg2lottie}</td>
+              <td>{row.rawJson}</td>
+              <td>{row.afterEffects}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="seo-block" id="ai-workflow">
+    <h2>{copy.workflowHeading}</h2>
+    <p class="seo-lead">{copy.workflowLead}</p>
+    <div class="workflow-steps">
+      {copy.steps.map(step => (
+        <article class="workflow-card">
+          <h3>{step.title}</h3>
+          <p>{step.body}</p>
+        </article>
+      ))}
+    </div>
+    <div class="skill-bar">
+      <strong>{copy.skillLabel}</strong>
+      <code>npx skills add XueHua-s/svg2lottie --skill svg-to-lottie</code>
+      <a href={skill}>{zh ? '查看 SKILL.md' : 'Read SKILL.md'} ↗</a>
+      <a href="/llms-full.txt">llms-full.txt →</a>
+    </div>
+  </section>
+
+  <section class="seo-block" id="faq">
+    <h2>{copy.faqHeading}</h2>
+    <div class="faq-list">
+      {copy.faq.map(item => (
+        <article class="faq-item">
+          <h3>{item.q}</h3>
+          <p>{item.a}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+</div>

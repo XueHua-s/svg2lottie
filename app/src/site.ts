@@ -9,13 +9,13 @@ export const pages = [
     kind: 'converter',
     en: {
       path: '/',
-      title: 'SVG to Lottie converter for CSS animations · svg2lottie',
-      description: 'Convert animated SVG and CSS keyframes to Lottie JSON. Preview, scrub and download locally in your browser, or use the Node.js package to build app assets.',
+      title: 'SVG to Lottie converter for CSS keyframes & AI agents · svg2lottie',
+      description: 'Compile animated SVG and CSS @keyframes to deterministic Lottie v5 JSON locally with Rust + WebAssembly. Built for AI coding agents, web, React Native and Expo.',
     },
     zh: {
       path: '/zh/',
-      title: 'SVG 转 Lottie 在线转换器 · 支持 CSS 动画 · svg2lottie',
-      description: '将 SVG 和 CSS 关键帧动画转换为 Lottie JSON。直接在浏览器中预览、调整帧率并下载，无需上传文件。也可用 Node.js 批量构建应用动画资源。',
+      title: 'SVG 转 Lottie 在线转换器 · 支持 CSS 关键帧与 AI 工作流 · svg2lottie',
+      description: '使用 Rust + WebAssembly 在本地将 SVG 与 CSS @keyframes 动画确定性编译为 Lottie v5 JSON。适合 AI 编程助手、网页、React Native 与 Expo 项目。',
     },
   },
   {
