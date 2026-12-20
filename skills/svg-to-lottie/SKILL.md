@@ -35,8 +35,19 @@ Use the prompt only if it matches the requested edit.
 
 ## Compile and verify
 
-With the npm package `svg2lottie` in a Node.js 22+ ESM build step, read the SVG
-as UTF-8 and use the public API. The same API works in a Vite browser build.
+With `svg2lottie@0.3.0` or newer on Node.js 22+, you can compile directly with
+the zero-dependency CLI:
+
+```sh
+npx svg2lottie assets/pulse.svg -o assets/pulse.json --fps 60 --diagnostics
+```
+
+Use `--strict` to fail with exit code `1` (without writing output) when any
+scene elements are skipped, or `-` to read SVG from `stdin` and write Lottie
+JSON to `stdout`.
+
+Or in a Node.js 22+ ESM build step (or Vite browser build), read the SVG as
+UTF-8 and use the public API:
 
 ```ts
 import init, { compile } from 'svg2lottie';

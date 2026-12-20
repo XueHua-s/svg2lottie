@@ -44,7 +44,7 @@
 | 从应用交互或动态图标开始创作 | [十套可编辑动画](https://svg2lottie.pages.dev/zh/examples/)，附带可复制的中英文 AI 提示词 |
 | 给 React Native 或 Expo 项目生成动画资源 | [Node.js 构建脚本与 LottieView 组件](examples/react-native/) |
 | 让 Claude、Codex、Cursor 复用这套流程 | [Agent 技能](skills/svg-to-lottie/SKILL.md)与[纯文本 API、对比和 FAQ](https://svg2lottie.pages.dev/llms-full.txt) |
-| 在 Node.js 构建或 Vite 网页中集成 | [npm 包 ESM API](#npm-包)（`0.2.0`）与 [`main` 分支 CLI 预览](#cli即将随下一版本发布) |
+| 在 Node.js 构建、CLI 或 Vite 网页中集成 | [npm 包 ESM API](#npm-包) 与 [`npx svg2lottie` CLI](#cli)（`0.3.0`） |
 
 支持路径、基础形状、纯色、变换、透明度和描边偏移动画。不支持的元素（如 `<text>`、`<use>`）可能被跳过，可使用 [`compileWithDiagnostics`](#定位被跳过的元素) 结合预览和[支持矩阵](docs/supported-matrix.md)检查。播放器与 DotLottie（`.lottie`）打包不在编译器范围内。
 
@@ -62,7 +62,7 @@
 
 [原动画](https://svg2lottie.pages.dev/zh/#pulse)单程 650 毫秒，往返共 78 帧。可以对照 [SVG 源文件](https://svg2lottie.pages.dev/examples/pulse.svg)与[生成的 JSON](https://svg2lottie.pages.dev/examples/pulse.json)。在 Metro 打包前于 Node.js 中完成编译，移动端通过 `lottie-react-native` 加载静态 JSON，应用包里无需引入 WASM。[查看 React Native 中文教程](https://svg2lottie.pages.dev/zh/react-native/)。
 
-**Android 项目升级至 0.2.0 后，请从 SVG 重新生成旧 JSON。** 保留导出的字段顺序，让原生播放器先读到形状类型，再读取路径数据。详见[原生播放验证与兼容矩阵](docs/mobile-playback.md)。
+**Android 项目从 0.1.x 升级至 0.2.0 或更新版本后，请从 SVG 重新生成旧 JSON。** 保留导出的字段顺序，让原生播放器先读到形状类型，再读取路径数据。详见[原生播放验证与兼容矩阵](docs/mobile-playback.md)。
 
 需要让兼容的 AI 编程助手复用这套流程时，可以先查看[可选技能](skills/svg-to-lottie/SKILL.md)，再在项目中执行：
 
@@ -80,7 +80,7 @@ npx skills add XueHua-s/svg2lottie --skill svg-to-lottie
 
 ## 快速开始
 
-执行 `npm install svg2lottie` 安装[已发布的 npm 包（`0.2.0`）](https://www.npmjs.com/package/svg2lottie)，然后运行 [ESM 示例](#npm-包)。包内已包含 WebAssembly 和 TypeScript 类型声明，零额外运行时 npm 依赖。
+可直接运行 `npx svg2lottie pulse.svg -o pulse.json` 使用 [CLI](#cli)，或执行 `npm install svg2lottie` 安装[已发布的 npm 包（`0.3.0`）](https://www.npmjs.com/package/svg2lottie)并运行 [ESM 示例](#npm-包)。包内已包含 WebAssembly、CLI 可执行程序和 TypeScript 类型声明，零额外运行时 npm 依赖。
 
 开发环境建议使用 Node.js 24。单独运行 [Astro + React 网站](app/README.md) 时，执行 `npm ci --ignore-scripts` 和 `npm run dev:app`。运行本地编译器 Playground 还需要 `rustup` 和 `wasm-pack 0.13.1`。完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录执行以下命令：
 
@@ -95,7 +95,7 @@ npm run dev
 
 ### npm 包
 
-在 Node.js 22+ 或 Vite ESM 项目中安装最新正式版（`0.2.0`）：
+在 Node.js 22+ 或 Vite ESM 项目中安装最新正式版（`0.3.0`）：
 
 ```sh
 npm install svg2lottie
@@ -128,9 +128,9 @@ console.log(JSON.parse(json).layers.length); // 1
 
 npm 接口的 `json` 与 `compile` 的返回值相同。`warnings` 按文档顺序列出前 32 处被跳过的元素，每项含 `skipped-element` 代码、标签名及从 1 开始的行列号。`omittedWarnings` 是剩余数量。空几何也会提示。定义、元数据、样式节点和被忽略的 CSS 声明不在检查范围内。编译失败时仍会抛出异常。
 
-### CLI（即将随下一版本发布）
+### CLI
 
-> **版本说明：** 已发布的 npm `0.2.0` 提供上述 Node.js 与 Vite ESM API，**暂不包含** `svg2lottie` 命令行程序。下列零额外依赖的 CLI 已在 `main` 分支实现，将随下一个 npm 版本发布。
+`svg2lottie@0.3.0` 内置零额外依赖的 Node.js 22+ 命令行工具（`svg2lottie` / `npx svg2lottie`）：
 
 ```sh
 svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnostics] [--strict] [-h|--help] [-v|--version]
@@ -138,13 +138,13 @@ svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnos
 
 ```sh
 # 按 60 FPS 将文件编译为 Lottie JSON
-svg2lottie pulse.svg -o pulse.json --fps 60
+npx svg2lottie pulse.svg -o pulse.json --fps 60
 
 # 从标准输入读取，stdout 输出纯 Lottie JSON，stderr 打印遗漏警告
-cat icon.svg | svg2lottie - --diagnostics > icon.json
+cat icon.svg | npx svg2lottie - --diagnostics > icon.json
 
 # 严格模式：检测到任何跳过元素时以退出码 1 终止且不写输出
-svg2lottie icon.svg -o icon.json --strict
+npx svg2lottie icon.svg -o icon.json --strict
 ```
 
 - **输入与输出：** 支持文件路径或 `-`（`stdin`）；默认将纯 Lottie JSON 写到 `stdout`（或通过 `-o`/`--output <path>` 指定输出文件，`-` 同样输出到 `stdout`）。

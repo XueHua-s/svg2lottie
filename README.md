@@ -44,7 +44,7 @@
 | Start from an animated icon or app interaction | [Ten editable SVG and Lottie examples](https://svg2lottie.pages.dev/examples/) with copyable AI prompts |
 | Build an asset for React Native or Expo | [Node.js build script and LottieView component](examples/react-native/) |
 | Give Claude, Codex, or Cursor this workflow | [Agent skill](skills/svg-to-lottie/SKILL.md) and [plain-text API, comparison & FAQ](https://svg2lottie.pages.dev/llms-full.txt) |
-| Integrate into a Node.js build or Vite web app | [npm package ESM API](#npm-package) (`0.2.0`) and [CLI preview on `main`](#cli-upcoming-post-020) |
+| Integrate into a Node.js build, CLI, or Vite web app | [npm package ESM API](#npm-package) and [`npx svg2lottie` CLI](#cli) (`0.3.0`) |
 
 Supported inputs include `<path>`, basic shapes, solid colors, transforms, opacity, and `stroke-dashoffset` keyframes. Unsupported elements such as `<text>` and `<use>` are skipped (inspect them with [`compileWithDiagnostics`](#detect-skipped-elements) and the [support matrix](docs/supported-matrix.md)). Playback and DotLottie (`.lottie`) packaging are outside the compiler.
 
@@ -60,7 +60,7 @@ Try this prompt with a coding agent using [pulse.svg](fixtures/pulse.svg):
 
 The [original animation](https://svg2lottie.pages.dev/#pulse) takes 650 ms in each direction, or 78 frames. Compare the [SVG source](https://svg2lottie.pages.dev/examples/pulse.svg) with the [generated JSON](https://svg2lottie.pages.dev/examples/pulse.json). Run the compiler in Node.js before Metro bundles the app — the mobile app loads plain JSON with `lottie-react-native` and leaves WASM out of the bundle. [Follow the React Native guide](https://svg2lottie.pages.dev/react-native/).
 
-**Upgrading to 0.2.0 for Android?** Regenerate older JSON assets from the SVG. Preserve the emitted field order so the native player sees the shape type before its path data. See [playback checks and compatibility](docs/mobile-playback.md).
+**Upgrading from 0.1.x for Android?** Regenerate older JSON assets from the SVG with 0.2.0 or newer. Preserve the emitted field order so the native player sees the shape type before its path data. See [playback checks and compatibility](docs/mobile-playback.md).
 
 To install this workflow in compatible coding agents, review the [optional skill](skills/svg-to-lottie/SKILL.md) and run:
 
@@ -76,7 +76,7 @@ Open **[https://svg2lottie.pages.dev/](https://svg2lottie.pages.dev/)** to try t
 
 ## Quick start
 
-To use the [published npm package (`0.2.0`)](https://www.npmjs.com/package/svg2lottie) today, run `npm install svg2lottie` and use the [ESM API](#npm-package). The package includes its WebAssembly binary and TypeScript declarations with zero runtime npm dependencies.
+To use the [published npm package (`0.3.0`)](https://www.npmjs.com/package/svg2lottie) right now, run `npx svg2lottie pulse.svg -o pulse.json` via the [CLI](#cli) or `npm install svg2lottie` for the [ESM API](#npm-package). The package includes its WebAssembly binary, CLI binary, and TypeScript declarations with zero runtime npm dependencies.
 
 Use Node.js 24 for local repository development. To run just the [Astro + React website](app/README.md), use `npm ci --ignore-scripts` and `npm run dev:app`. The local compiler playground additionally requires `rustup` and `wasm-pack 0.13.1`. After [development setup](CONTRIBUTING.md#development-setup), run from the repository root:
 
@@ -91,7 +91,7 @@ Open the printed local URL, select **Project icon**, and click **Download JSON**
 
 ### npm package
 
-Install the latest release (`0.2.0`) in a Node.js 22+ or Vite ESM project:
+Install the latest release (`0.3.0`) in a Node.js 22+ or Vite ESM project:
 
 ```sh
 npm install svg2lottie
@@ -124,9 +124,9 @@ console.log(JSON.parse(json).layers.length); // 1
 
 The npm API returns the same JSON string as `compile` plus the first 32 skipped scene elements and a count of additional warnings. Each warning has a `skipped-element` code, a tag name, and one-based `line` and `column`. This includes empty geometry. Definitions, metadata, styles, and ignored CSS declarations are outside this check. Conversion errors still throw.
 
-### CLI (upcoming, post-0.2.0)
+### CLI
 
-> **Release note:** Published npm `0.2.0` ships the Node.js & Vite ESM API above and does **not** include the `svg2lottie` CLI binary yet. The zero-dependency CLI below is implemented on `main` for the next npm release.
+`svg2lottie@0.3.0` ships a zero-dependency Node.js 22+ CLI (`svg2lottie` / `npx svg2lottie`):
 
 ```sh
 svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnostics] [--strict] [-h|--help] [-v|--version]
@@ -134,13 +134,13 @@ svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnos
 
 ```sh
 # Compile a file to JSON at 60 fps
-svg2lottie pulse.svg -o pulse.json --fps 60
+npx svg2lottie pulse.svg -o pulse.json --fps 60
 
 # Read from stdin, emit pure Lottie JSON to stdout, and print warnings to stderr
-cat icon.svg | svg2lottie - --diagnostics > icon.json
+cat icon.svg | npx svg2lottie - --diagnostics > icon.json
 
 # Fail the build (exit 1, no output written) if any elements are skipped
-svg2lottie icon.svg -o icon.json --strict
+npx svg2lottie icon.svg -o icon.json --strict
 ```
 
 - **Input / output:** accepts a file path or `-` for `stdin`; writes pure Lottie JSON to `-o`/`--output <path>` or `stdout` by default (`-` also writes to `stdout`).

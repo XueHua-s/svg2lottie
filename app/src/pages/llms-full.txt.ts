@@ -15,17 +15,6 @@ export function GET() {
   );
   const text = [
     api.trim(),
-    '## CLI status (upcoming post-0.2.0)',
-    [
-      'Published npm `0.2.0` provides the Node.js 22+ and Vite ESM API (`compile`, `compileWithDiagnostics`).',
-      'A zero-dependency CLI is implemented on `main` for the next npm release:',
-      '',
-      '```sh',
-      'svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnostics] [--strict] [-h|--help] [-v|--version]',
-      '```',
-      '',
-      'Diagnostics print to `stderr` so `stdout` stays pure Lottie JSON. Exit codes: `0` success, `1` compile/IO/strict-warning failure, `2` CLI usage error.',
-    ].join('\n'),
     '## ' + landing.comparisonHeading,
     landing.comparisonLead,
     [

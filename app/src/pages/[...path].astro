@@ -57,6 +57,7 @@ const data = {
     keywords: 'SVG to Lottie, CSS keyframes to Lottie, Rust WebAssembly, AI coding agent animation, React Native Lottie, Expo Lottie',
     featureList: [
       'Compile SVG shapes and CSS @keyframes into deterministic Lottie v5 JSON',
+      'Zero-dependency Node.js 22+ CLI (npx svg2lottie) and shared ESM API with TypeScript declarations',
       'Local Rust + WebAssembly execution in browser Web Worker and Node.js 22+',
       'Skipped-element diagnostics with 1-based line and column locations',
       'Build-time JSON generation for lottie-web, lottie-react-native, and Expo',
@@ -145,7 +146,7 @@ const faqData = !guide && !gallery ? {
         <div>
           <h2>{zh ? '在项目中使用' : 'Use in your project'}</h2>
           <code>npm install svg2lottie</code>
-          <p>{zh ? 'Node.js 22+ 和 Vite 共用同一套 TypeScript 类型与 WebAssembly 编译器。CLI 已合入 main，将随下一版本发布。' : 'Node.js 22+ and Vite share the same WebAssembly compiler and TypeScript types. A zero-dependency CLI is on main for the next release.'}</p>
+          <p>{zh ? 'svg2lottie@0.3.0 提供零依赖 CLI（npx svg2lottie），并与 Node.js 22+ 及 Vite 共用同一套 WebAssembly 编译器和 TypeScript 类型。' : 'svg2lottie@0.3.0 ships a zero-dependency CLI (npx svg2lottie) alongside the shared Node.js 22+ and Vite WebAssembly compiler and TypeScript types.'}</p>
           <a href={npm}>{zh ? '查看 npm 示例' : 'View npm examples'} ↗</a>
         </div>
         <div>
