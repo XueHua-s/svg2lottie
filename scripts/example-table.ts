@@ -24,9 +24,9 @@ async function table() {
   const { examples }: { examples: Asset[] } = JSON.parse(await readFile('app/dist/examples/catalog.json', 'utf8'));
   assert.ok(examples.length);
   const rows = examples.map(({ id, name, frames, json, loop, edit }) => {
-    const target = new URL(edit);
-    target.pathname = '/zh/';
-    return `| [${name.en}](../fixtures/${id}.svg) | [${name.zh}](${target}) | [${frames} frames](${json}) | ${loop ? 'Loop' : 'Once'} |`;
+    const zhTarget = new URL(edit);
+    zhTarget.pathname = '/zh/';
+    return `| [${name.en}](../fixtures/${id}.svg) | [Edit](${edit}) · [${name.zh}](${zhTarget}) | [${frames} frames](${json}) | ${loop ? 'Loop' : 'Once'} |`;
   });
   const current = [
     original.slice(0, original.indexOf(start) + start.length), '',

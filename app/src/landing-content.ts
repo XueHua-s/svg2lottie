@@ -54,7 +54,7 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         topic: 'Target players',
-        svg2lottie: 'Standard Lottie v5 JSON for lottie-web, lottie-react-native, and Expo (no WASM in app bundles).',
+        svg2lottie: 'Standard Lottie v5 JSON for lottie-web, lottie-react-native, Expo, lottie-android, and lottie-ios (no WASM in app bundles).',
         rawJson: 'Standard Lottie JSON when manually authored to match each player.',
         afterEffects: 'Broad Lottie feature set including advanced motion outside CSS animations.',
       },
@@ -74,11 +74,11 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         title: '2. Compile deterministically',
-        body: 'Run svg2lottie@0.3.0 locally in this browser converter, via npx svg2lottie in the terminal, or through the Node.js 22+ and Vite ESM API.',
+        body: 'Run svg2lottie locally in this browser converter, via npx svg2lottie in the terminal (0.3.0+), or through the Node.js 22+ and Vite ESM API.',
       },
       {
         title: '3. Ship static Lottie JSON',
-        body: 'Pass the generated JSON straight to lottie-web or lottie-react-native. Mobile builds bundle plain JSON with zero WebAssembly at runtime.',
+        body: 'Pass the generated JSON straight to lottie-web, lottie-react-native, lottie-android, or lottie-ios. Mobile builds bundle plain JSON with zero WebAssembly at runtime.',
       },
     ],
     skillLabel: 'Optional agent skill',
@@ -98,15 +98,23 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         q: 'Is there a command-line interface (CLI)?',
-        a: 'Yes. svg2lottie@0.3.0 ships a zero-dependency Node.js 22+ CLI alongside the Node.js and Vite ESM API. Run npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict] to compile files or stdin to Lottie JSON, with skipped-element warnings printed to stderr.',
+        a: 'Yes. svg2lottie (0.3.0 and newer) ships a zero-dependency Node.js 22+ CLI alongside the Node.js and Vite ESM API. Run npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict] to compile files or stdin to Lottie JSON, with skipped-element warnings printed to stderr.',
       },
       {
         q: 'What SVG and CSS features are supported or skipped?',
-        a: 'Paths, basic shapes (rect, circle, ellipse, line, polyline, polygon), solid fills and strokes, transforms, opacity, and stroke-dashoffset keyframes are supported. Text, <use> references, gradients, filters, SMIL, and path morphing are not converted. Use compileWithDiagnostics(svg, fps) to list skipped scene elements with 1-based line and column numbers.',
+        a: 'Paths, basic shapes (rect, circle, ellipse, line, polyline, polygon), solid fills and strokes, transforms, opacity, and stroke-dashoffset keyframes are supported. Text, <use> references, gradients, filters, masks, SMIL, and path morphing are not converted. Use compileWithDiagnostics(svg, fps) to list up to 32 skipped scene elements with 1-based line and column numbers.',
+      },
+      {
+        q: 'Why does a CSS infinite animation produce a finite frame count?',
+        a: 'Lottie JSON compositions require finite start and end frames (ip and op), so svg2lottie projects infinite CSS animations onto one bounded preview cycle (capped at 120,000 frames and 20,000 projected keys per track). Enable loop in lottie-web, lottie-react-native, lottie-android, or lottie-ios to repeat playback.',
+      },
+      {
+        q: 'Does svg2lottie export .lottie (DotLottie) archives?',
+        a: 'No. svg2lottie emits compact Lottie v5 JSON strings only. There is no .lottie/DotLottie archive packager or browser DOM renderer in this repository; wrap the emitted JSON separately if a workflow requires DotLottie packaging.',
       },
       {
         q: 'Are my SVG files uploaded to a server?',
-        a: 'No. The online converter runs the Rust + WebAssembly compiler locally inside a browser Web Worker under a strict same-origin Content Security Policy. Your SVG source and generated Lottie JSON stay on your device.',
+        a: 'No. The online converter runs the Rust + WebAssembly compiler locally inside a browser Web Worker under a strict same-origin Content Security Policy (1 MiB input, 8 MiB preview, 15 s timeout). Your SVG source and generated Lottie JSON stay on your device.',
       },
     ],
   },
@@ -135,7 +143,7 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         topic: '目标播放器',
-        svg2lottie: '输出标准 Lottie v5 JSON，适用于 lottie-web、lottie-react-native 与 Expo（移动端不打包 WASM）。',
+        svg2lottie: '输出标准 Lottie v5 JSON，适用于 lottie-web、lottie-react-native、Expo、lottie-android 与 lottie-ios（移动端不打包 WASM）。',
         rawJson: '手写合法时同样是标准 Lottie JSON，但需自行保证各端兼容。',
         afterEffects: '覆盖更完整的 Lottie 特性集，包括超出 CSS 动画子集的复杂特效。',
       },
@@ -155,11 +163,11 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         title: '2. 本地确定性编译',
-        body: '通过本页浏览器转换器、命令行 npx svg2lottie（svg2lottie@0.3.0）或 Node.js 22+ / Vite ESM API 在本地编译为 Lottie JSON。',
+        body: '通过本页浏览器转换器、命令行 npx svg2lottie（0.3.0 及以上）或 Node.js 22+ / Vite ESM API 在本地编译为 Lottie JSON。',
       },
       {
         title: '3. 直接交付静态 JSON',
-        body: '将生成的 JSON 交给 lottie-web 或 lottie-react-native。移动端只打包静态 JSON，运行时无需 WebAssembly。',
+        body: '将生成的 JSON 交给 lottie-web、lottie-react-native、lottie-android 或 lottie-ios。移动端只打包静态 JSON，运行时无需 WebAssembly。',
       },
     ],
     skillLabel: '可选 Agent 技能',
@@ -179,15 +187,23 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         q: '是否提供命令行工具（CLI）？',
-        a: '提供。svg2lottie@0.3.0 内置零额外依赖的 Node.js 22+ CLI，并与 Node.js / Vite ESM API 同包发布。直接运行 npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict] 即可从文件或标准输入编译 Lottie JSON，跳过元素警告会输出至 stderr。',
+        a: '提供。svg2lottie（0.3.0 及以上）内置零额外依赖的 Node.js 22+ CLI，并与 Node.js / Vite ESM API 同包发布。直接运行 npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict] 即可从文件或标准输入编译 Lottie JSON，跳过元素警告会输出至 stderr。',
       },
       {
         q: '支持哪些 SVG 和 CSS 特性？被跳过的元素如何排查？',
-        a: '支持路径、基础形状（rect、circle、ellipse、line、polyline、polygon）、纯色填充与描边、变换、透明度以及 stroke-dashoffset 关键帧动画。文字（<text>）、<use> 引用、渐变、滤镜、SMIL 和路径变形暂不支持。调用 compileWithDiagnostics(svg, fps) 可列出前 32 个被跳过元素及从 1 开始的行列位置。',
+        a: '支持路径、基础形状（rect、circle、ellipse、line、polyline、polygon）、纯色填充与描边、变换、透明度以及 stroke-dashoffset 关键帧动画。文字（<text>）、<use> 引用、渐变、滤镜、遮罩、SMIL 和路径变形暂不支持。调用 compileWithDiagnostics(svg, fps) 可列出前 32 个被跳过元素及从 1 开始的行列位置。',
+      },
+      {
+        q: '为什么 CSS 的 infinite 无限循环动画会输出有限帧数？',
+        a: 'Lottie JSON 合成必须声明有限的起止帧（ip 与 op），因此 svg2lottie 会将 infinite 动画投影为一个有限周期（上限 120,000 帧、单轨 20,000 个投影关键帧）。在 lottie-web、lottie-react-native、lottie-android 或 lottie-ios 中开启 loop 即可无缝循环播放。',
+      },
+      {
+        q: 'svg2lottie 支持导出 .lottie（DotLottie）压缩包吗？',
+        a: '不支持。svg2lottie 只输出紧凑的 Lottie v5 JSON 字符串，仓库内不包含 .lottie / DotLottie 打包器或浏览器 DOM 渲染器；如需 DotLottie 格式请在编译后单独打包。',
       },
       {
         q: '在线转换器会上传我的 SVG 文件吗？',
-        a: '不会。在线转换器在严格的同源内容安全策略（CSP）下，通过本地浏览器 Web Worker 运行 Rust + WebAssembly 编译器，SVG 源码和生成的 Lottie JSON 均留在你的设备上。',
+        a: '不会。在线转换器在严格的同源内容安全策略（CSP）下，通过本地浏览器 Web Worker 运行 Rust + WebAssembly 编译器（单文件上限 1 MiB、预览上限 8 MiB、超时 15 秒），SVG 源码和生成的 Lottie JSON 均留在你的设备上。',
       },
     ],
   },

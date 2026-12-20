@@ -105,16 +105,19 @@ try {
         reducedMotion: zh ? 'reduce' : 'no-preference', permissions: ['clipboard-read', 'clipboard-write'],
       });
       const problems: string[] = [];
+      let wasmRequests = 0;
       page.setDefaultTimeout(origin ? 30000 : 12000);
       page.on('pageerror', error => problems.push(error.message));
       page.on('console', line => { if (line.type() === 'error') problems.push(line.text().slice(0, 300)); });
       page.on('request', req => {
+        if (req.url().endsWith('.wasm')) wasmRequests++;
         if (req.method() !== 'GET' || !req.url().startsWith(url + '/')) problems.push(req.url().slice(0, 100));
       });
       const response = await page.goto(url + (zh ? '/zh/' : '/'));
       assert.equal(response?.status(), 200);
       assert.match(response.headers()['content-security-policy'] ?? '', /object-src 'none'/);
       await page.locator('.good').waitFor();
+      assert.equal(wasmRequests, 0, 'cold load should use precompiled example JSON without fetching WASM');
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       if (zh) {
         assert.equal(await page.locator('html').getAttribute('lang'), 'zh-CN');
@@ -135,6 +138,7 @@ try {
       await input.fill('<svg viewBox="0 0 20 20"><circle r="2"/></svg>');
       await page.locator('.good').waitFor();
       assert.equal(await omitted.count(), 0);
+      assert.ok(wasmRequests > 0, 'custom SVG edits or non-60fps compiles should load WASM');
       await page.locator('main a[href$="react-native/"]').click();
       await page.locator('article a[href$="#pulse"]').click();
       await page.locator('.good').waitFor();

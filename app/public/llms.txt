@@ -2,37 +2,47 @@
 
 > Compile animated SVG and embedded CSS @keyframes into deterministic Lottie v5 JSON with Rust and WebAssembly. Built for AI coding agents, web, React Native and Expo — without hand-editing or hallucinating raw Lottie JSON. MIT-licensed with TypeScript declarations for Node.js 22+ and Vite.
 
-Keep animation source in readable SVG + CSS. Let developers or coding agents edit timing, transforms, opacity or stroke offsets and regenerate exact Lottie JSON locally. For React Native and Expo, compile before Metro runs and pass the static JSON to lottie-react-native (no WebAssembly ships in the mobile app).
+Keep animation source in readable SVG + CSS. Let developers or coding agents edit timing, transforms, opacity or stroke offsets and regenerate exact Lottie JSON locally. For React Native and Expo, compile before Metro runs and pass the static JSON to `lottie-react-native` (no WebAssembly ships in the mobile app).
 
-Use compileWithDiagnostics(svg, fps) to locate skipped elements (1-based line and column). Check the preview for unsupported CSS and save only the json field. Rebuild 0.1.x assets with 0.2.0 or newer and preserve key order for Android playback. svg2lottie@0.3.0 ships the zero-dependency CLI (`npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict]`) alongside the Node.js 22+ and Vite ESM API.
+Use `compileWithDiagnostics(svg, fps)` (Rust: `compile_svg_with_diagnostics`) to locate up to 32 skipped scene elements (1-based line and column) plus `omittedWarnings`. Check the preview for unsupported CSS and save only the `json` field. Rebuild 0.1.x assets with 0.2.0 or newer and preserve JSON key order for Android playback. `svg2lottie` (0.3.0 and newer) ships the zero-dependency CLI (`npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict]`) alongside the Node.js 22+ and Vite ESM API.
+
+Non-goals and hard limits: outputs compact Lottie v5 JSON only (no `.lottie`/DotLottie archive packager and no browser DOM renderer). Gradients, filters, masks, images, `<text>`, `<use>`, nested `<svg>`, SMIL (`<animate>`), animated path morphing (`d`), `steps()`, `reverse`/`alternate-reverse`, and `paused` animations are not supported. Compiler bounds: 500 SVG nesting levels, 32 CSS selector combinators, 120,000 composition frames, 20,000 projected keys/track; web editor caps input at 1 MiB, preview at 8 MiB, and worker time at 15 s.
 
 ## Start here
 
-- [API, comparison, FAQ, runnable example and limitations](https://svg2lottie.pages.dev/llms-full.txt)
-- [Agent skill](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/skills/svg-to-lottie/SKILL.md)
-- [SVG and CSS support matrix](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/supported-matrix.md)
-- [Why SVG + CSS keyframes instead of raw Lottie JSON](https://svg2lottie.pages.dev/#why-svg-css)
-- [Frequently asked questions](https://svg2lottie.pages.dev/#faq)
-- [npm package](https://www.npmjs.com/package/svg2lottie)
-- [Repository](https://github.com/XueHua-s/svg2lottie)
+- [API, support matrix, comparison, FAQ, examples and limitations](https://svg2lottie.pages.dev/llms-full.txt): Self-contained plain-text reference with Node.js/Vite ESM API, TS types, Rust API, CLI usage, full support matrix, and runnable React Native code.
+- [Online browser converter](https://svg2lottie.pages.dev/): Local Rust + WebAssembly editor with live Lottie preview, timeline scrubber, omission warnings, and zero server uploads.
+- [Agent skill (SKILL.md)](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/skills/svg-to-lottie/SKILL.md): Installable workflow (`npx skills add XueHua-s/svg2lottie --skill svg-to-lottie`) for AI coding agents authoring SVG + CSS Lottie assets.
+- [SVG and CSS support matrix](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/supported-matrix.md): Authoritative table of supported geometry, CSS properties, animations, outputs, diagnostics, and resource boundaries.
+- [Compiler architecture](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/architecture.md): Five-stage Rust core (`svg2lottie-core`), WASM boundary, boundary validation, and consumer layout.
+- [Why SVG + CSS keyframes instead of raw Lottie JSON](https://svg2lottie.pages.dev/#why-svg-css): Comparison against hand-edited Lottie JSON and After Effects + Bodymovin.
+- [Frequently asked questions](https://svg2lottie.pages.dev/#faq): Concise answers on privacy, AI workflows, React Native, CLI usage, skipped elements, infinite loops, and DotLottie scope.
+- [npm package](https://www.npmjs.com/package/svg2lottie): Published ESM package with bundled WASM and TypeScript declarations for Node.js 22+ and Vite.
+- [Repository](https://github.com/XueHua-s/svg2lottie): MIT-licensed Rust core, WebAssembly binding, npm package, examples, and Playwright/Expo tests.
 
 ## Animation examples
 
-- [Machine-readable catalog](https://svg2lottie.pages.dev/examples/catalog.json)
-- [Connection restored, editable one-shot animation](https://svg2lottie.pages.dev/#reconnect)
-- [Editable SVG, matching Lottie JSON and AI prompts](https://svg2lottie.pages.dev/examples/)
-- [中文动画示例与提示词](https://svg2lottie.pages.dev/zh/examples/)
+- [Machine-readable catalog](https://svg2lottie.pages.dev/examples/catalog.json): JSON index of all 10 examples with provenance, `.svg`/`.json`/editor URLs, dimensions, frame counts, duration, features, and EN/ZH editing prompts.
+- [Editable SVG, matching Lottie JSON and AI prompts](https://svg2lottie.pages.dev/examples/): Interactive gallery of 10 MIT-licensed app animations with downloadable SVG + 60 fps Lottie JSON.
+- [Connection restored, editable one-shot animation](https://svg2lottie.pages.dev/#reconnect): Opens `reconnect.svg` directly in the live browser converter.
+- [Editable pulse SVG with CSS](https://svg2lottie.pages.dev/examples/pulse.svg): Raw source fixture for the 64×64 pulsing indicator.
+- [Compiled 60 fps Lottie JSON](https://svg2lottie.pages.dev/examples/pulse.json): Matching 78-frame compiled Lottie v5 JSON output.
 
 ## React Native and Expo
 
-- [Animated SVG to Lottie walkthrough](https://svg2lottie.pages.dev/react-native/)
-- [Native playback matrix and Android migration](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/mobile-playback.md)
-- [Build script and React Native component](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native)
-- [Editable pulse SVG with CSS](https://svg2lottie.pages.dev/examples/pulse.svg)
-- [Compiled 60 fps Lottie JSON](https://svg2lottie.pages.dev/examples/pulse.json)
+- [Animated SVG to Lottie walkthrough](https://svg2lottie.pages.dev/react-native/): Step-by-step guide for prompting an agent, compiling in Node.js before Metro, and playing in `lottie-react-native`.
+- [Native playback matrix and Android migration](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/mobile-playback.md): Expo Go Android 15 and iOS 26.2 simulator checks plus 0.1.x-to-0.2.0 `ty`-first key-order migration.
+- [Build script and React Native component](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native): Runnable `build-pulse.mts` and `Pulse.tsx` reference implementation.
+
+## 中文文档与在线工具
+
+- [中文在线转换器](https://svg2lottie.pages.dev/zh/): 本地浏览器 Rust + WebAssembly 转换器，支持 CSS 关键帧预览、跳过元素诊断与零上传导出。
+- [中文动画示例与提示词](https://svg2lottie.pages.dev/zh/examples/): 10 款 MIT 许可应用动画的 SVG 源码、60 FPS Lottie JSON 与中文 AI 修改提示词。
+- [React Native 与 Expo 动画教程](https://svg2lottie.pages.dev/zh/react-native/): 面向 React Native / Expo 的构建期编译指南与 Android 0.2.0 升级说明。
+- [中文项目说明 (README.zh-CN.md)](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/README.zh-CN.md): Rust、WebAssembly、npm 包与移动端播放的完整中文文档。
 
 ## Optional
 
-- [Local browser converter](https://svg2lottie.pages.dev/)
-- [中文在线转换器](https://svg2lottie.pages.dev/zh/)
-- [React Native 与 Expo 动画教程](https://svg2lottie.pages.dev/zh/react-native/)
+- [Project README](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/README.md): Full repository overview, Rust API examples, and measured WASM smoke results.
+- [Changelog](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/CHANGELOG.md): Release history and versioned changes.
+- [Third-party open-source notices](https://svg2lottie.pages.dev/notices.txt): Bundled web and WebAssembly dependency licenses.

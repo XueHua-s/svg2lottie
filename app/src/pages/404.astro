@@ -1,19 +1,53 @@
 ---
-import '../styles/site.css';
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8"/>
-    <meta name="robots" content="noindex"/>
+    <meta name="robots" content="noindex, follow"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <meta name="theme-color" content="#faf9ff"/>
     <title>Page not found · svg2lottie</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="icon" href="/favicon.ico" sizes="48x48"/>
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: system-ui, -apple-system, sans-serif;
+        color: #19192b;
+        background: linear-gradient(#f5f3ff, #fafafe 400px);
+        display: grid;
+        place-items: center;
+        padding: 32px 16px;
+      }
+      main { width: min(560px, 100%); text-align: center; }
+      h1 { margin: 0; font-size: clamp(44px, 8vw, 64px); line-height: 1.1; letter-spacing: -.04em; }
+      p { margin: 14px 0 0; color: #67677c; font-size: 16px; line-height: 1.6; }
+      nav { margin-top: 28px; display: grid; gap: 14px; }
+      .links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px 18px; font-size: 14px; font-weight: 600; }
+      a { color: #643ee3; text-decoration: none; }
+      a:hover { text-decoration: underline; }
+      a:focus-visible { outline: 3px solid #967afa; outline-offset: 3px; border-radius: 4px; }
+    </style>
   </head>
   <body>
-    <main class="intro">
+    <main>
       <h1>404</h1>
       <p>Page not found · <span lang="zh-CN">页面不存在</span></p>
-      <p><a href="/">SVG to Lottie converter</a> · <a href="/zh/" lang="zh-CN">返回在线转换器</a></p>
+      <nav aria-label="Recovery links">
+        <div class="links">
+          <a href="/">SVG to Lottie converter</a>
+          <a href="/examples/">Animation gallery</a>
+          <a href="/react-native/">React Native &amp; Expo guide</a>
+        </div>
+        <div class="links" lang="zh-CN">
+          <a href="/zh/">返回在线转换器</a>
+          <a href="/zh/examples/">动画示例库</a>
+          <a href="/zh/react-native/">React Native 与 Expo 教程</a>
+        </div>
+      </nav>
     </main>
   </body>
 </html>

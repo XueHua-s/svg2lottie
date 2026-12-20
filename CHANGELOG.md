@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+## [0.3.1] - 2026-12-21
+
+### Added
+- Static favicons, web app manifest, per-route 1200×630 bilingual OG cards, route-scoped CSS/Schema.org entity graphs, cold-load precompiled JSON fast-path, explicit AI crawler directives, and richer `llms-full.txt` / `catalog.json` metadata on the public converter website.
+
+### Changed
+- Update `scripts/example-table.ts` so `examples/README.md` links to both English and Chinese live editor URLs.
+- Improve SEO/GEO/BEO metadata, cross-linking, EN/ZH README parity, troubleshooting docs, agent skill gotchas, `playground/index.html` `noindex` guard, npm package keywords/README, and Cargo crate metadata (`homepage`, `keywords`, `categories`, rustdoc).
+
 ## [0.3.0] - 2026-12-20
 
 ### Added

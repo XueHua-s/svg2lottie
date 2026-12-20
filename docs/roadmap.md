@@ -1,5 +1,7 @@
 # svg2lottie roadmap · 发展计划
 
+[Online converter](https://svg2lottie.pages.dev/) · [中文在线转换](https://svg2lottie.pages.dev/zh/) · [README](../README.md) · [简体中文 README](../README.zh-CN.md) · [Support matrix](supported-matrix.md) · [Mobile playback](mobile-playback.md)
+
 Make SVG and embedded CSS a practical source format for Lottie assets that a
 developer or a coding agent can revise. The shortest proof is an editable
 source, a reproducible build and a preview in the intended player.

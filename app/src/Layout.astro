@@ -1,0 +1,123 @@
+---
+import fontUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import { buildPageSchemas, type SchemaInput } from './schema';
+import {
+  features, getPage, npm, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, pages, repo,
+  type Lang, type PageKind,
+} from './site';
+import './styles/site.css';
+
+interface Props {
+  kind: PageKind;
+  lang: Lang;
+  galleryItems?: SchemaInput['galleryItems'];
+}
+
+const { kind, lang, galleryItems } = Astro.props;
+const zh = lang === 'zh';
+const page = getPage(kind);
+const { title, description, path, image, ogImageAlt } = page[lang];
+const [converter, mobile, collection] = pages;
+const home = Astro.site!;
+const url = new URL(path, home);
+const enUrl = new URL(page.en.path, home);
+const zhUrl = new URL(page.zh.path, home);
+const preview = new URL(image, home);
+const schemas = buildPageSchemas({
+  kind,
+  lang,
+  url: url.href,
+  title,
+  description,
+  imageUrl: preview.href,
+  imageAlt: ogImageAlt,
+  galleryItems,
+});
+const articleTags = zh
+  ? ['SVG 动画', 'CSS 关键帧', 'Lottie JSON', 'React Native', 'Expo']
+  : ['SVG animation', 'CSS keyframes', 'Lottie JSON', 'React Native', 'Expo'];
+---
+<!doctype html>
+<html lang={zh ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>{title}</title>
+    <meta name="description" content={description}/>
+    <meta name="theme-color" content="#faf9ff"/>
+    <meta property="og:type" content={kind === 'guide' ? 'article' : 'website'}/>
+    <meta property="og:site_name" content="svg2lottie"/>
+    <meta property="og:locale" content={zh ? 'zh_CN' : 'en_US'}/>
+    <meta property="og:locale:alternate" content={zh ? 'en_US' : 'zh_CN'}/>
+    <meta property="og:title" content={title}/>
+    <meta property="og:description" content={description}/>
+    <meta property="og:url" content={url}/>
+    <meta property="og:image" content={preview}/>
+    <meta property="og:image:type" content="image/png"/>
+    <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)}/>
+    <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)}/>
+    <meta property="og:image:alt" content={ogImageAlt}/>
+    {kind === 'guide' && articleTags.map(tag => <meta property="article:tag" content={tag}/>)}
+    <meta name="twitter:card" content="summary_large_image"/>
+    <meta name="twitter:title" content={title}/>
+    <meta name="twitter:description" content={description}/>
+    <meta name="twitter:image" content={preview}/>
+    <meta name="twitter:image:alt" content={ogImageAlt}/>
+    <link rel="canonical" href={url}/>
+    <link rel="alternate" hreflang="en" href={enUrl}/>
+    <link rel="alternate" hreflang="zh-CN" href={zhUrl}/>
+    <link rel="alternate" hreflang="zh-Hans" href={zhUrl}/>
+    <link rel="alternate" hreflang="x-default" href={enUrl}/>
+    <link rel="describedby" href="/llms.txt" type="text/plain"/>
+    <link rel="alternate" type="text/plain" href="/llms-full.txt" title={zh ? '完整纯文本文档' : 'Full plain-text documentation'}/>
+    <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin/>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
+    <link rel="icon" href="/favicon.ico" sizes="48x48"/>
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"/>
+    <link rel="manifest" href="/site.webmanifest"/>
+    {schemas.map(schema => <script type="application/ld+json" set:html={JSON.stringify(schema)}></script>)}
+  </head>
+  <body>
+    <header>
+      <nav aria-label={zh ? '主导航' : 'Primary'}>
+        <a class="brand" href={converter[lang].path}>
+          <img src="/favicon.svg" alt="" width="34" height="34"/>svg2lottie
+        </a>
+        <div class="nav-links">
+          <a href={converter[lang].path} aria-current={kind === 'converter' ? 'page' : undefined}>
+            {zh ? '在线转换' : 'Converter'}
+          </a>
+          <a href={collection[lang].path} aria-current={kind === 'gallery' ? 'page' : undefined}>
+            {zh ? '动画库' : 'Gallery'}
+          </a>
+          <a href={mobile[lang].path} aria-current={kind === 'guide' ? 'page' : undefined}>
+            React Native
+          </a>
+        </div>
+        <a href={features} class="docs">{zh ? '支持范围' : 'Supported SVG'}</a>
+        <a href={npm} class="docs">npm</a>
+        <a href={page[zh ? 'en' : 'zh'].path} lang={zh ? 'en' : 'zh-CN'} hreflang={zh ? 'en' : 'zh-CN'}>
+          {zh ? 'English' : '简体中文'}
+        </a>
+        <a class="github" href={repo}>
+          <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true">
+            <path d="m12 2 3.1 6.5 7.3 1-5.2 5.1 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5.1 7.3-1z"/>
+          </svg>
+          GitHub
+        </a>
+      </nav>
+    </header>
+    <main>
+      <slot/>
+    </main>
+    <footer>
+      <span>svg2lottie · MIT</span>
+      <a href={converter[lang].path}>{zh ? '在线转换' : 'Converter'}</a>
+      <a href={collection[lang].path}>{zh ? '动画库' : 'Gallery'}</a>
+      <a href={mobile[lang].path}>React Native</a>
+      <a href="/llms.txt">llms.txt</a>
+      <a href={repo + '/issues'}>{zh ? '反馈问题' : 'Report an issue'} ↗</a>
+      <a href="/notices.txt">{zh ? '开源许可' : 'Licenses'}</a>
+    </footer>
+  </body>
+</html>

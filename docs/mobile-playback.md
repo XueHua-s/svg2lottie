@@ -1,4 +1,6 @@
-# Native playback checks · 移动端播放验证
+# svg2lottie native Lottie playback checks · 移动端播放验证
+
+[React Native & Expo guide](https://svg2lottie.pages.dev/react-native/) · [中文教程](https://svg2lottie.pages.dev/zh/react-native/) · [Example project](../examples/react-native/README.md) · [Support matrix](supported-matrix.md) · [README](../README.md)
 
 ## Regenerate older Android assets · 重新生成旧版资源
 

@@ -1,6 +1,6 @@
 ---
 import { landingContent } from './landing-content';
-import { skill } from './site';
+import { features, skill } from './site';
 import './styles/landing.css';
 
 interface Props {
@@ -50,7 +50,9 @@ const copy = landingContent[zh ? 'zh' : 'en'];
       <strong>{copy.skillLabel}</strong>
       <code>npx skills add XueHua-s/svg2lottie --skill svg-to-lottie</code>
       <a href={skill}>{zh ? '查看 SKILL.md' : 'Read SKILL.md'} ↗</a>
+      <a href="/llms.txt">llms.txt →</a>
       <a href="/llms-full.txt">llms-full.txt →</a>
+      <a href={features}>{zh ? '完整支持矩阵' : 'Support matrix'} ↗</a>
     </div>
   </section>
 

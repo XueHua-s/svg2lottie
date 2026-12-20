@@ -1,6 +1,6 @@
-# Online SVG to Lottie converter
+# svg2lottie online SVG to Lottie converter
 
-[English](https://svg2lottie.pages.dev/) · [简体中文](https://svg2lottie.pages.dev/zh/)
+[English](https://svg2lottie.pages.dev/) · [简体中文](https://svg2lottie.pages.dev/zh/) · [Gallery](https://svg2lottie.pages.dev/examples/) · [React Native guide](https://svg2lottie.pages.dev/react-native/) · [Root README](../README.md)
 
 Astro generates the localized converter and [React Native guide](https://svg2lottie.pages.dev/react-native/) at build time. React hydrates the editor,
 preview, timeline and export controls. The browser runs the public `svg2lottie`

@@ -1,4 +1,6 @@
-# Support matrix
+# svg2lottie SVG and CSS to Lottie support matrix
+
+[Online converter](https://svg2lottie.pages.dev/) · [中文在线转换](https://svg2lottie.pages.dev/zh/) · [README](../README.md) · [简体中文 README](../README.zh-CN.md) · [Mobile playback](mobile-playback.md) · [Architecture](architecture.md)
 
 This matrix describes what the current compiler actually accepts. ✅ means covered by the implementation and fixture/native tests. ⚠ means partial, constrained, or planned. ❌ means rejected or not implemented. A successful compile is not a promise that browser SVG semantics outside this table are preserved.
 
@@ -14,7 +16,6 @@ This matrix describes what the current compiler actually accepts. ✅ means cove
 | `<line>`, `<polyline>`, `<polygon>` | ✅ | Open/closed paths from numeric point lists. |
 | Multiple contours in one path | ✅ | Preserved as separate Lottie shape paths. |
 | `<defs>`, `<title>`, `<desc>`, metadata | ⚠ | Ignored. `<use>`, symbol references and clip paths are not resolved. |
-| Gradients (`linearGradient`, `radialGradient`) | ⚠ | Not lowered to Lottie gradient fills/strokes; paint values outside supported colors fail. |
 | `<text>`, `<tspan>` | ⚠ | Not converted to outlines or text layers. |
 | Filters, masks, markers, patterns, images | ⚠ | Not implemented. |
 | Nested `<svg>` viewports | ❌ | Explicitly rejected as an unsupported feature. |
@@ -33,7 +34,7 @@ This matrix describes what the current compiler actually accepts. ✅ means cove
 | CSS lengths and numbers | ⚠ | Unitless values and `px` are supported where applicable. Relative units (`em`, `rem`, viewport units), `calc()`, and CSS custom properties are not generally resolved. Percentages are supported for opacity and `transform-origin`, not for general geometry/stroke lengths. |
 | `transform` | ✅/⚠ | `translate`, `scale`, `rotate`/`rotateZ`, `skewX`, `skewY`, and `matrix`, including supported angle units. Other transform functions and unsupported transform-list semantics fail. |
 | `transform-origin` / `transform-box` | ✅/⚠ | Supported origins using unitless/`px` offsets, percentages and keywords; selected `view-box`/`fill-box`/`content-box` behavior. Unsupported boxes/values fail. |
-| Gradients and advanced color syntax | ⚠ | Not emitted as Lottie gradients; unsupported paint syntax returns a diagnostic. |
+| Gradients (`linearGradient`, `radialGradient`) and advanced color syntax | ⚠ | Not lowered to Lottie gradient fills/strokes; paint values outside supported solid colors fail with a diagnostic. |
 
 ## Animation and timing
 
@@ -63,7 +64,7 @@ This matrix describes what the current compiler actually accepts. ✅ means cove
 | React Native and Expo | ⚠ | The [example](../examples/react-native/) builds JSON in Node.js and imports the asset into `lottie-react-native`. Mobile bundling is separate from device playback. Running the WASM compiler in Hermes is unverified. |
 | Native Rust API | ✅ | `compile_svg_to_lottie(svg, fps)` returns `Result<String, CompileError>`. |
 | `.lottie`/DotLottie archive | ❌ | No packager is present in this repository. |
-| CLI | ✅ | Zero-dependency Node.js 22+ ESM `svg2lottie` binary (`npx svg2lottie`, shipped in `svg2lottie@0.3.0`). Compiles a file or `-` (`stdin`) to `-o`/`stdout` Lottie JSON with `--fps`, `--diagnostics`, `--strict`, `--help`, and `--version`; diagnostics always go to `stderr` and errors or `--strict` warnings exit non-zero. |
+| CLI | ✅ | Zero-dependency Node.js 22+ ESM `svg2lottie` binary (`npx svg2lottie`, shipped in `svg2lottie@0.3.0+`). Compiles a file or `-` (`stdin`) to `-o`/`stdout` Lottie JSON with `--fps`, `--diagnostics`, `--strict`, `--help`, and `--version`; diagnostics always go to `stderr` and errors or `--strict` warnings exit non-zero. |
 | Browser DOM execution | ❌ | The compiler is headless. The playground uses Vite and `lottie-web`. |
 
 Skipped elements can leave an empty composition. The library preserves this behavior, including when all input elements are ignored. The playground checks the result for shape paths in both the main composition and its assets. Without any paths it displays a diagnostic and disables export. This check cannot detect missing content in a mixed scene or guarantee visibility.
@@ -84,6 +85,15 @@ that envelope, leaving the `json` field as a string.
 - The parser excludes `style`, `title`, `desc`, `metadata` and `defs` subtrees.
   This check cannot detect ignored CSS, unsupported attributes, visual
   differences or off-canvas content. Review the result in the target player.
+
+## Preparing SVGs from design tools
+
+Before compiling SVGs exported from Figma, Illustrator, or icon libraries:
+
+- Convert `<text>` and `<tspan>` layers to vector outlines (`<path>`).
+- Expand `<use>` symbol instances and avoid nested `<svg>` viewports.
+- Replace gradients, filters, masks, and embedded raster images with solid `fill`/`stroke` colors and `opacity`.
+- Author motion with embedded `<style>` CSS `@keyframes` (`transform`, `opacity`, `stroke-dashoffset`) instead of SMIL, then inspect skipped tags with `compileWithDiagnostics` (or `npx svg2lottie --diagnostics` / `--strict`).
 
 ## Input/Resource Boundaries
 

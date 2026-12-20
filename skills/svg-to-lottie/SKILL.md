@@ -32,6 +32,10 @@ Use the prompt only if it matches the requested edit.
 - Choose a one-shot or loop intentionally. Use forwards for a finished state.
   For a repeating pulse, alternate two keyframes and enable looping in the player.
   Keep existing source and generated output separate. Revise the SVG for each edit.
+- Avoid rejected or unsupported CSS/SVG syntax: `steps()`, `reverse` /
+  `alternate-reverse`, `animation-fill-mode: backwards` / `both`,
+  `animation-play-state: paused`, CSS custom properties (`var()`), `%` lengths
+  outside `opacity` and `transform-origin`, and nested `<svg>` viewports.
 
 ## Compile and verify
 
@@ -77,3 +81,6 @@ const animation = JSON.parse(json);
 [Pulse example and build script](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native)
 · [Local browser preview](https://svg2lottie.pages.dev/#pulse)
 · [React Native guide](https://svg2lottie.pages.dev/react-native/)
+· [中文转换器](https://svg2lottie.pages.dev/zh/)
+· [中文动画库](https://svg2lottie.pages.dev/zh/examples/)
+· [中文 React Native 教程](https://svg2lottie.pages.dev/zh/react-native/)

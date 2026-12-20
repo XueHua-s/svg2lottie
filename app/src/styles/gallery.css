@@ -1,5 +1,6 @@
 .collection { padding: 36px 0 42px; }
 .collection [hidden] { display: none; }
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 .collection a, .copy-prompt { color: #5938cd; font-size: 14px; font-weight: 700; }
 .collection a:hover, .copy-prompt:hover { text-decoration: underline; }
 .gallery-intro h1 { display: block; font-size: clamp(31px, 4.2vw, 46px); margin: 21px 0 12px; }
@@ -14,6 +15,7 @@
 .tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px; align-items: start; }
 .tile { background: white; border-radius: 18px; border: 1px solid var(--line); box-shadow: 0 3px 8px #1e184105; overflow: hidden; }
 .canvas { height: 192px; display: grid; place-items: center; position: relative; background: #f2efff; }
+.canvas noscript img { max-width: 155px; max-height: 132px; width: auto; height: auto; display: block; }
 .tile:nth-child(3n+2) .canvas { background: #e3f8f1; }
 .tile:nth-child(3n+3) .canvas { background: #fff0ea; }
 .tile:nth-child(4) .canvas, .tile:nth-child(7) .canvas { background: #ebf2ff; }
@@ -41,6 +43,7 @@
 .tile-info { padding: 18px 20px 17px; }
 .tile-title h2 { font-size: 18px; }
 .tile-info p { font-size: 13px; color: var(--dim); margin-top: 7px; line-height: 1.55; }
+.tile-info p.card-summary { color: #444358; margin-top: 8px; line-height: 1.6; }
 .formats { display: flex; gap: 10px; margin: 15px 0; }
 .formats a { font-size: 13px; padding: 9px; border: 1px solid var(--line); border-radius: 9px; color: #353444; flex: 1; justify-content: center; white-space: nowrap; }
 .formats a:hover { background: #f6f4ff; text-decoration: none; color: var(--violet); }

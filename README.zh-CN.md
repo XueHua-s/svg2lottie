@@ -27,7 +27,7 @@
 
 ---
 
-## 为什么用 SVG + CSS 关键帧，而不是手写原始 Lottie JSON？
+## SVG 转 Lottie：为什么用 SVG + CSS 关键帧，而不是手写原始 Lottie JSON？
 
 `svg2lottie` 通过本地运行的 Rust + WebAssembly 编译器，将 SVG 图形与内嵌 CSS `@keyframes` 编译成紧凑的 Lottie v5 JSON。让开发者和 AI 编程助手直接维护可读、可在 Git 中清晰审查的源码，每次修改都能确定性重新生成。
 
@@ -42,17 +42,16 @@
 | --- | --- |
 | 在线把 SVG + CSS 动画转成 Lottie | [在线转换器](https://svg2lottie.pages.dev/zh/)，支持时间轴拖动、遗漏诊断与 JSON 下载 |
 | 从应用交互或动态图标开始创作 | [十套可编辑动画](https://svg2lottie.pages.dev/zh/examples/)，附带可复制的中英文 AI 提示词 |
-| 给 React Native 或 Expo 项目生成动画资源 | [Node.js 构建脚本与 LottieView 组件](examples/react-native/) |
+| 给 React Native 或 Expo 项目生成动画资源 | [Node.js 构建脚本与 LottieView 组件](examples/react-native/)（`lottie-react-native`） |
+| 核对 Android / iOS 播放与 0.2.0 迁移 | [原生播放验证矩阵](docs/mobile-playback.md)（`lottie-android`、`lottie-ios`） |
 | 让 Claude、Codex、Cursor 复用这套流程 | [Agent 技能](skills/svg-to-lottie/SKILL.md)与[纯文本 API、对比和 FAQ](https://svg2lottie.pages.dev/llms-full.txt) |
-| 在 Node.js 构建、CLI 或 Vite 网页中集成 | [npm 包 ESM API](#npm-包) 与 [`npx svg2lottie` CLI](#cli)（`0.3.0`） |
+| 在 Node.js 构建、CLI 或 Vite 网页中集成 | [npm 包 ESM API](#npm-包)（兼容 `lottie-web`）与 [`npx svg2lottie` CLI](#cli)（`0.3+`） |
 
 支持路径、基础形状、纯色、变换、透明度和描边偏移动画。不支持的元素（如 `<text>`、`<use>`）可能被跳过，可使用 [`compileWithDiagnostics`](#定位被跳过的元素) 结合预览和[支持矩阵](docs/supported-matrix.md)检查。播放器与 DotLottie（`.lottie`）打包不在编译器范围内。
 
 ## 动画库
 
 从[支付成功](https://svg2lottie.pages.dev/zh/#payment)、[正在输入](https://svg2lottie.pages.dev/zh/#typing)、[连接已恢复](https://svg2lottie.pages.dev/zh/#reconnect)或[音频波形](https://svg2lottie.pages.dev/zh/#equalizer)开始。每套示例都提供可编辑的 SVG 和 CSS 源码，以及 60 FPS 的 Lottie JSON 下载。可以[查看全部源文件](examples/)，也可以让工具读取 [JSON 目录](https://svg2lottie.pages.dev/examples/catalog.json)，获取播放方式、帧数、尺寸和中英文修改提示词。
-
-[发展计划](docs/roadmap.md)记录移动端播放验证、诊断接口与示例扩充标准。
 
 ## 用 AI 为 React Native 和 Expo 制作动画
 
@@ -80,7 +79,7 @@ npx skills add XueHua-s/svg2lottie --skill svg-to-lottie
 
 ## 快速开始
 
-可直接运行 `npx svg2lottie pulse.svg -o pulse.json` 使用 [CLI](#cli)，或执行 `npm install svg2lottie` 安装[已发布的 npm 包（`0.3.0`）](https://www.npmjs.com/package/svg2lottie)并运行 [ESM 示例](#npm-包)。包内已包含 WebAssembly、CLI 可执行程序和 TypeScript 类型声明，零额外运行时 npm 依赖。
+可直接运行 `npx svg2lottie pulse.svg -o pulse.json` 使用 [CLI](#cli)，或执行 `npm install svg2lottie` 安装[已发布的 npm 包](https://www.npmjs.com/package/svg2lottie)并运行 [ESM 示例](#npm-包)。包内已包含 WebAssembly、CLI 可执行程序和 TypeScript 类型声明，零额外运行时 npm 依赖。
 
 开发环境建议使用 Node.js 24。单独运行 [Astro + React 网站](app/README.md) 时，执行 `npm ci --ignore-scripts` 和 `npm run dev:app`。运行本地编译器 Playground 还需要 `rustup` 和 `wasm-pack 0.13.1`。完成[开发环境配置](CONTRIBUTING.md#development-setup)后，在仓库根目录执行以下命令：
 
@@ -95,7 +94,7 @@ npm run dev
 
 ### npm 包
 
-在 Node.js 22+ 或 Vite ESM 项目中安装最新正式版（`0.3.0`）：
+在 Node.js 22+ 或 Vite ESM 项目中安装最新正式版：
 
 ```sh
 npm install svg2lottie
@@ -130,7 +129,7 @@ npm 接口的 `json` 与 `compile` 的返回值相同。`warnings` 按文档顺�
 
 ### CLI
 
-`svg2lottie@0.3.0` 内置零额外依赖的 Node.js 22+ 命令行工具（`svg2lottie` / `npx svg2lottie`）：
+`svg2lottie`（`0.3.0+`）内置零额外依赖的 Node.js 22+ 命令行工具（`svg2lottie` / `npx svg2lottie`）：
 
 ```sh
 svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnostics] [--strict] [-h|--help] [-v|--version]
@@ -207,6 +206,14 @@ Lottie 预览会循环播放。如果原始动画只播放一次，点击 **Repl
 测试使用 Apple M5 arm64、macOS 27.3、Node v24.18.1、`wasm-pack` 0.13.1 和工作区发布配置。该构建的 WASM 二进制文件为 **1,865,903 字节原始大小**、**479,946 字节 gzip 大小**。
 
 CPU、运行时、SVG 大小与复杂度、分配器/运行时版本、浏览器和优化工具链都会改变结果；测量不包含 Vite 启动、模块加载、渲染和 JSON 解析。
+
+## 常见问题
+
+- **支持哪些 Lottie 播放器？** `svg2lottie` 输出标准 Lottie v5 JSON，可用于 `lottie-web`、`lottie-react-native`（Expo / React Native）、`lottie-android` 与 `lottie-ios`。移动端请在构建阶段于 Node.js 中编译，不要把 WASM 打包进应用；详见[移动端播放验证](docs/mobile-playback.md)。
+- **为什么 `infinite` CSS 动画导出的帧数是有限的？** Lottie 合成具有有限的 `[ip, op]` 帧范围。编译器会投影出一个完整循环周期，重复播放由目标播放器的 `loop` 参数控制。
+- **为什么 `<text>`、`<use>`、渐变或 SMIL 没有出现在导出结果中？** 不支持的元素会被跳过而非猜测。请先将文字转为路径（`<path>`）、展开 `<use>` 引用，并调用 [`compileWithDiagnostics`](#定位被跳过的元素)（或 [CLI](#cli) 的 `npx svg2lottie --diagnostics` / `--strict`）按行列定位跳过标签。
+- **是否包含 CLI 或 `.lottie`（DotLottie）打包？** 支持。`svg2lottie`（`0.3.0+`）同时内置 Node.js 22+ / Vite ESM API 与零额外依赖的 `npx svg2lottie` [CLI](#cli)。DotLottie（`.lottie`）打包不在编译器范围内。
+- **在线转换器会上传 SVG 文件吗？** 不会。在线工具在严格同源 CSP 下的浏览器 Web Worker 中运行 Rust/WebAssembly 编译器，SVG 与 JSON 均留在本地设备。
 
 ## 已知限制
 

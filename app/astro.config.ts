@@ -5,6 +5,7 @@ import { writeFile } from 'node:fs/promises';
 export default defineConfig({
   site: 'https://svg2lottie.pages.dev',
   output: 'static',
+  trailingSlash: 'always',
   integrations: [react(), {
     name: 'indexnow-verification',
     hooks: {

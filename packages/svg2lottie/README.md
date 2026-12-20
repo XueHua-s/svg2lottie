@@ -3,7 +3,7 @@
 Convert SVG and supported CSS animations into Lottie v5 JSON with Rust and WebAssembly.
 Use the CLI or the same ESM API in Node.js and Vite. No runtime npm dependencies or CDN are required.
 
-[Online converter](https://svg2lottie.pages.dev/) · [React Native and Expo](https://svg2lottie.pages.dev/react-native/) · [Supported SVG and CSS](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) · [Source](https://github.com/XueHua-s/svg2lottie)
+[Online converter](https://svg2lottie.pages.dev/) · [中文在线转换](https://svg2lottie.pages.dev/zh/) · [Animation gallery](https://svg2lottie.pages.dev/examples/) · [React Native and Expo](https://svg2lottie.pages.dev/react-native/) · [Supported SVG and CSS](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md) · [llms.txt](https://svg2lottie.pages.dev/llms.txt) · [Source](https://github.com/XueHua-s/svg2lottie)
 
 ## Install
 
@@ -105,6 +105,21 @@ Lottie player's loop setting to repeat the result. Convert text to paths and
 expand symbol references before compiling. SMIL and animated path morphing
 are outside the supported subset.
 
+### Play in the browser with `lottie-web`
+
+```js
+import lottie from 'lottie-web';
+import init, { compile } from 'svg2lottie';
+
+await init();
+lottie.loadAnimation({
+  container: document.getElementById('stage'),
+  animationData: JSON.parse(compile(svg, 60)),
+  renderer: 'svg',
+  loop: true,
+});
+```
+
 ## SVG to Lottie examples
 
 The [animation gallery](https://svg2lottie.pages.dev/examples/) includes ten
@@ -130,6 +145,25 @@ repeating animations. The app only needs the asset and player.
 See the [build script and React Native component](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native)
 and [optional SVG to Lottie agent skill](https://github.com/XueHua-s/svg2lottie/blob/main/skills/svg-to-lottie/SKILL.md).
 Check playback on each target device. Running the compiler inside Hermes is unverified.
+
+## Troubleshooting and supported subset
+
+- **Empty or partial output:** unsupported elements such as `<text>`, `<use>`,
+  filters, masks, images and SMIL are skipped instead of failing the build.
+  Run `compileWithDiagnostics(svg, fps)` (or `npx svg2lottie --diagnostics` /
+  `--strict`) to see 1-based line and column locations for skipped tags.
+- **Unsupported CSS features:** gradients, `steps()`, `reverse` /
+  `alternate-reverse`, `animation-fill-mode: backwards` / `both`,
+  `animation-play-state: paused`, `var()` custom properties and animated path
+  morphing (`d`) are outside the supported subset.
+- **Looping animations:** `infinite` CSS animations compile to one finite cycle.
+  Enable `loop` in `lottie-web`, `lottie-react-native`, `lottie-android` or
+  `lottie-ios`.
+- **Android 0.1.x compatibility:** regenerate JSON from the SVG with `0.2.0`
+  or newer and preserve key order (`ty` before path data).
+- **Output format:** `svg2lottie` emits standard Lottie v5 JSON, not a
+  `.lottie` (DotLottie) archive. See the full
+  [support matrix](https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md).
 
 ## License
 

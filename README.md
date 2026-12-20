@@ -27,7 +27,7 @@
 
 ---
 
-## Why SVG + CSS keyframes instead of raw Lottie JSON?
+## SVG to Lottie: why SVG + CSS keyframes instead of raw Lottie JSON?
 
 `svg2lottie` compiles SVG shapes and embedded CSS `@keyframes` into compact Lottie v5 JSON using a local Rust + WebAssembly compiler. Keep your motion in editable source files that both developers and AI coding agents can read, review in Git, and regenerate deterministically.
 
@@ -42,9 +42,10 @@
 | --- | --- |
 | Convert SVG + CSS animation to Lottie online | [Live browser converter](https://svg2lottie.pages.dev/) with timeline scrubbing, diagnostics, and JSON download |
 | Start from an animated icon or app interaction | [Ten editable SVG and Lottie examples](https://svg2lottie.pages.dev/examples/) with copyable AI prompts |
-| Build an asset for React Native or Expo | [Node.js build script and LottieView component](examples/react-native/) |
+| Build an asset for React Native or Expo | [Node.js build script and LottieView component](examples/react-native/) (`lottie-react-native`) |
+| Check Android & iOS playback and 0.2.0 migration | [Native playback matrix](docs/mobile-playback.md) (`lottie-android`, `lottie-ios`) |
 | Give Claude, Codex, or Cursor this workflow | [Agent skill](skills/svg-to-lottie/SKILL.md) and [plain-text API, comparison & FAQ](https://svg2lottie.pages.dev/llms-full.txt) |
-| Integrate into a Node.js build, CLI, or Vite web app | [npm package ESM API](#npm-package) and [`npx svg2lottie` CLI](#cli) (`0.3.0`) |
+| Integrate into a Node.js build, CLI, or Vite web app | [npm package ESM API](#npm-package) (`lottie-web` compatible) and [`npx svg2lottie` CLI](#cli) (`0.3+`) |
 
 Supported inputs include `<path>`, basic shapes, solid colors, transforms, opacity, and `stroke-dashoffset` keyframes. Unsupported elements such as `<text>` and `<use>` are skipped (inspect them with [`compileWithDiagnostics`](#detect-skipped-elements) and the [support matrix](docs/supported-matrix.md)). Playback and DotLottie (`.lottie`) packaging are outside the compiler.
 
@@ -76,7 +77,7 @@ Open **[https://svg2lottie.pages.dev/](https://svg2lottie.pages.dev/)** to try t
 
 ## Quick start
 
-To use the [published npm package (`0.3.0`)](https://www.npmjs.com/package/svg2lottie) right now, run `npx svg2lottie pulse.svg -o pulse.json` via the [CLI](#cli) or `npm install svg2lottie` for the [ESM API](#npm-package). The package includes its WebAssembly binary, CLI binary, and TypeScript declarations with zero runtime npm dependencies.
+To use the [published npm package](https://www.npmjs.com/package/svg2lottie) right now, run `npx svg2lottie pulse.svg -o pulse.json` via the [CLI](#cli) or `npm install svg2lottie` for the [ESM API](#npm-package). The package includes its WebAssembly binary, CLI binary, and TypeScript declarations with zero runtime npm dependencies.
 
 Use Node.js 24 for local repository development. To run just the [Astro + React website](app/README.md), use `npm ci --ignore-scripts` and `npm run dev:app`. The local compiler playground additionally requires `rustup` and `wasm-pack 0.13.1`. After [development setup](CONTRIBUTING.md#development-setup), run from the repository root:
 
@@ -91,7 +92,7 @@ Open the printed local URL, select **Project icon**, and click **Download JSON**
 
 ### npm package
 
-Install the latest release (`0.3.0`) in a Node.js 22+ or Vite ESM project:
+Install the latest release in a Node.js 22+ or Vite ESM project:
 
 ```sh
 npm install svg2lottie
@@ -126,7 +127,7 @@ The npm API returns the same JSON string as `compile` plus the first 32 skipped 
 
 ### CLI
 
-`svg2lottie@0.3.0` ships a zero-dependency Node.js 22+ CLI (`svg2lottie` / `npx svg2lottie`):
+`svg2lottie` (`0.3.0+`) ships a zero-dependency Node.js 22+ CLI (`svg2lottie` / `npx svg2lottie`):
 
 ```sh
 svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnostics] [--strict] [-h|--help] [-v|--version]
@@ -203,6 +204,14 @@ The integrated Node smoke script (`scripts/smoke-wasm.ts`) warms each fixture wi
 This run used an Apple M5 arm64, macOS 27.3, Node v24.18.1, `wasm-pack` 0.13.1, and the workspace release settings. The WASM binary was **1,865,903 bytes raw** and **479,946 bytes gzip-compressed** for that build.
 
 Results vary with CPU, runtime, SVG size/complexity, allocator/runtime versions, browser, and optimization toolchain. They exclude Vite startup, module loading, rendering, and JSON parsing.
+
+## FAQ
+
+- **Which Lottie players work with the output?** `svg2lottie` emits standard Lottie v5 JSON for `lottie-web`, `lottie-react-native` (Expo / React Native), `lottie-android`, and `lottie-ios`. On mobile, compile in Node.js before bundling so WASM stays out of the app binary; see [mobile playback checks](docs/mobile-playback.md).
+- **Why does an `infinite` CSS animation export a finite frame count?** Lottie compositions have a finite `[ip, op]` range. `svg2lottie` projects one clean cycle and relies on your player's `loop` setting to repeat it.
+- **Why did `<text>`, `<use>`, gradients, or SMIL disappear?** Unsupported elements are skipped rather than guessed. Outline text to `<path>`, expand `<use>` references, and use [`compileWithDiagnostics`](#detect-skipped-elements) (or `npx svg2lottie --diagnostics` / `--strict` in the [CLI](#cli)) to locate skipped tags by line and column.
+- **Does `svg2lottie` include a CLI or `.lottie` (DotLottie) packager?** Yes — `svg2lottie` (`0.3.0+`) includes both the Node.js 22+ / Vite ESM API and the zero-dependency `npx svg2lottie` [CLI](#cli). DotLottie (`.lottie`) packaging is outside the compiler.
+- **Are SVGs sent to a server in the online converter?** No. The converter runs the Rust/WebAssembly compiler locally inside a browser Web Worker under a strict same-origin CSP.
 
 ## Known limitations
 

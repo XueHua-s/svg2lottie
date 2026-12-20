@@ -57,7 +57,7 @@ export function Editor({ zh, source, edit, revision }: Props) {
       }}/>
       <button className="outlined" onClick={() => input.current?.click()}><Upload/>{zh ? '导入 SVG' : 'Import SVG'}</button>
     </div>
-    <div className="code">
+    <div className="code" data-nosnippet>
       {!tooLong && <pre className="numbers" aria-hidden="true" ref={numbers}>
         {Array.from({ length: lines }, (_, i) => i + 1).join('\n')}
       </pre>}

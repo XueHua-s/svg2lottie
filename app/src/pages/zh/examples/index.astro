@@ -1,0 +1,10 @@
+---
+import Layout from '../../../Layout.astro';
+import Gallery from '../../../gallery/Gallery.astro';
+import { gallery } from '../../../gallery/build';
+
+const items = (await gallery).map(({ info }) => info);
+---
+<Layout kind="gallery" lang="zh" galleryItems={items}>
+  <Gallery zh={true} home="/zh/" mobile="/zh/react-native/"/>
+</Layout>

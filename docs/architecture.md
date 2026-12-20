@@ -1,6 +1,8 @@
-# Architecture
+# svg2lottie compiler architecture
 
-This guide describes the implementation present in the repository, not a proposed roadmap. The public native entry point is `svg2lottie_core::compile_svg_to_lottie(svg: &str, fps: f64) -> Result<String, CompileError>` in `crates/core/src/lib.rs`; `crates/wasm/src/lib.rs` exposes it to JavaScript as `compile(svg, fps)`, and `packages/svg2lottie/` packages both the ESM library and the Node.js `svg2lottie` CLI. There is no browser DOM, SMIL implementation, or DotLottie packager in this version.
+[README](../README.md) · [Support matrix](supported-matrix.md) · [Mobile playback](mobile-playback.md) · [Release guide](releasing.md) · [Online converter](https://svg2lottie.pages.dev/)
+
+This guide describes the implementation present in the repository, not a proposed roadmap. The public native entry points are `svg2lottie_core::compile_svg_to_lottie(svg: &str, fps: f64) -> Result<String, CompileError>` and `svg2lottie_core::compile_svg_with_diagnostics(svg: &str, fps: f64) -> Result<Compilation, CompileError>` in `crates/core/src/lib.rs`; `crates/wasm/src/lib.rs` exposes them to JavaScript as `compile(svg, fps)` and `compileWithDiagnostics(svg, fps)`, and `packages/svg2lottie/` packages both the ESM library and the Node.js `svg2lottie` CLI. There is no browser DOM, SMIL implementation, or DotLottie packager in this version.
 
 ## Compiler flow
 

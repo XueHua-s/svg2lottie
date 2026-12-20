@@ -1,4 +1,28 @@
-//! Pure Rust SVG and CSS animation compiler for Lottie.
+//! Pure Rust SVG and embedded CSS `@keyframes` compiler for Lottie v5 JSON.
+//!
+//! Compiles a documented subset of SVG geometry (`<path>`, basic shapes, solid
+//! colors, groups) and embedded CSS animations (`transform`, `opacity`,
+//! `stroke-dashoffset`) into compact Lottie JSON suitable for `lottie-web`,
+//! `lottie-react-native`, `lottie-android`, and `lottie-ios`.
+//!
+//! - Online converter: <https://svg2lottie.pages.dev/>
+//! - Support matrix: <https://github.com/XueHua-s/svg2lottie/blob/main/docs/supported-matrix.md>
+//!
+//! Use [`compile_svg_to_lottie`] when you only need the JSON string, or
+//! [`compile_svg_with_diagnostics`] to inspect skipped scene elements:
+//!
+//! ```
+//! use svg2lottie_core::{compile_svg_with_diagnostics, Warning};
+//!
+//! let svg = r#"<svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="8"/><text>Hi</text></svg>"#;
+//! let output = compile_svg_with_diagnostics(svg, 60.0)?;
+//! assert_eq!(output.omitted_warnings, 0);
+//! assert!(matches!(
+//!     output.warnings.as_slice(),
+//!     [Warning::SkippedElement { element, .. }] if element == "text"
+//! ));
+//! # Ok::<(), svg2lottie_core::CompileError>(())
+//! ```
 
 mod error;
 mod geometry;

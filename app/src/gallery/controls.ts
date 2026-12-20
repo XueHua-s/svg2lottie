@@ -1,21 +1,20 @@
-import lottie from 'lottie-web/build/player/lottie_light';
+import lottie, { type AnimationItem } from 'lottie-web/build/player/lottie_light';
 
-function attachMotion(tile: HTMLElement, reduced: MediaQueryList) {
+function attachMotion(tile: HTMLElement, reduced: MediaQueryList, queueIdle: (start: () => void) => void) {
   const container = tile.querySelector<HTMLElement>('.motion')!;
   const button = tile.querySelector<HTMLButtonElement>('.motion-control')!;
-  const label = tile.querySelector('h2')!.textContent;
+  const label = tile.querySelector('h2')!.textContent ?? '';
   const loop = tile.dataset.mode === 'loop';
-  const player = lottie.loadAnimation({
-    container, path: container.dataset.json!, renderer: 'svg', loop, autoplay: false,
-  });
 
+  let player: AnimationItem | null = null;
   let visible = false;
   let ready = false;
   let requested = loop && !reduced.matches;
   let ended = false;
+  let started = false;
 
   function update() {
-    if (!ready) return;
+    if (!ready || !player) return;
     const playing = requested && visible;
     const state = playing ? 'pause' : ended ? 'replay' : 'play';
     if (playing) player.play();
@@ -24,37 +23,53 @@ function attachMotion(tile: HTMLElement, reduced: MediaQueryList) {
     button.setAttribute('aria-label', button.dataset[state] + ' ' + label);
   }
 
-  const observer = new IntersectionObserver(([entry]) => {
-    visible = !!entry?.isIntersecting;
-    update();
-  });
-  observer.observe(tile);
-
   function fail() {
     ready = false;
     observer.disconnect();
     button.hidden = true;
-    tile.querySelector<HTMLElement>('.preview-failure')!.hidden = false;
-    player.destroy();
+    const failure = tile.querySelector<HTMLElement>('.preview-failure')!;
+    failure.textContent = failure.dataset.failure ?? '';
+    failure.hidden = false;
+    player?.destroy();
+    player = null;
   }
-  player.addEventListener('data_failed', fail);
-  player.addEventListener('error', fail);
-  player.addEventListener('DOMLoaded', () => {
-    ready = true;
-    button.hidden = false;
-    // Display the finished shape for one-shot drawings with a blank first frame.
-    if (!loop) {
+
+  function initPlayer() {
+    if (started) return;
+    started = true;
+    const instance = lottie.loadAnimation({
+      container, path: container.dataset.json!, renderer: 'svg', loop, autoplay: false,
+    });
+    player = instance;
+    instance.addEventListener('data_failed', fail);
+    instance.addEventListener('error', fail);
+    instance.addEventListener('DOMLoaded', () => {
+      ready = true;
+      button.hidden = false;
+      // Display the finished shape for one-shot drawings with a blank first frame.
+      if (!loop) {
+        ended = true;
+        instance.goToAndStop(instance.totalFrames - 1, true);
+      }
+      update();
+    });
+    instance.addEventListener('complete', () => {
+      requested = false;
       ended = true;
-      player.goToAndStop(player.totalFrames - 1, true);
-    }
+      update();
+    });
+  }
+
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = !!entry?.isIntersecting;
+    if (visible) initPlayer();
     update();
-  });
-  player.addEventListener('complete', () => {
-    requested = false;
-    ended = true;
-    update();
-  });
+  }, { rootMargin: '200px' });
+  observer.observe(tile);
+  queueIdle(initPlayer);
+
   button.addEventListener('click', () => {
+    if (!player) return;
     if (ended) player.goToAndStop(0, true);
     ended = false;
     requested = !requested;
@@ -90,7 +105,17 @@ export function activateGallery(root: HTMLElement) {
   const tiles = root.querySelectorAll<HTMLElement>('.tile');
   const filters = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  root.querySelector<HTMLElement>('[role=group]')!.hidden = false;
+  const idleQueue: Array<() => void> = [];
+  const schedule = (fn: () => void) => {
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 600 });
+    else setTimeout(fn, 150);
+  };
+  const drain = () => {
+    const next = idleQueue.shift();
+    if (!next) return;
+    next();
+    if (idleQueue.length > 0) schedule(drain);
+  };
   filters.forEach(filter => filter.addEventListener('click', () => {
     const selected = filter.dataset.filter;
     filters.forEach(item => item.setAttribute('aria-pressed', String(item === filter)));
@@ -98,6 +123,7 @@ export function activateGallery(root: HTMLElement) {
   }));
   tiles.forEach(tile => {
     attachClipboard(tile);
-    attachMotion(tile, reduced);
+    attachMotion(tile, reduced, start => idleQueue.push(start));
   });
+  if (idleQueue.length > 0) schedule(drain);
 }
