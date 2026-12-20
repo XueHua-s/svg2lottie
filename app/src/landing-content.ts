@@ -74,7 +74,7 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         title: '2. Compile deterministically',
-        body: 'Run svg2lottie locally in this browser converter, via the Node.js 22+ ESM API (npm 0.2.0), or with the CLI on main (upcoming in the next npm release).',
+        body: 'Run svg2lottie@0.3.0 locally in this browser converter, via npx svg2lottie in the terminal, or through the Node.js 22+ and Vite ESM API.',
       },
       {
         title: '3. Ship static Lottie JSON',
@@ -98,7 +98,7 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         q: 'Is there a command-line interface (CLI)?',
-        a: 'The published npm 0.2.0 release provides the Node.js 22+ and Vite ESM API (compile and compileWithDiagnostics). A zero-dependency CLI supporting svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict] is implemented on main for the next npm release.',
+        a: 'Yes. svg2lottie@0.3.0 ships a zero-dependency Node.js 22+ CLI alongside the Node.js and Vite ESM API. Run npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict] to compile files or stdin to Lottie JSON, with skipped-element warnings printed to stderr.',
       },
       {
         q: 'What SVG and CSS features are supported or skipped?',
@@ -155,7 +155,7 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         title: '2. 本地确定性编译',
-        body: '通过本页浏览器转换器、Node.js 22+ ESM API（npm 0.2.0）或 main 分支上的 CLI（将在下一个 npm 版本发布）编译为 Lottie JSON。',
+        body: '通过本页浏览器转换器、命令行 npx svg2lottie（svg2lottie@0.3.0）或 Node.js 22+ / Vite ESM API 在本地编译为 Lottie JSON。',
       },
       {
         title: '3. 直接交付静态 JSON',
@@ -179,7 +179,7 @@ export const landingContent: Record<'en' | 'zh', LandingCopy> = {
       },
       {
         q: '是否提供命令行工具（CLI）？',
-        a: '当前已发布的 npm 0.2.0 提供 Node.js 22+ 与 Vite ESM API（compile 和 compileWithDiagnostics）。零额外依赖的 CLI（svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict]）已在 main 分支实现，将随下一个 npm 版本发布。',
+        a: '提供。svg2lottie@0.3.0 内置零额外依赖的 Node.js 22+ CLI，并与 Node.js / Vite ESM API 同包发布。直接运行 npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict] 即可从文件或标准输入编译 Lottie JSON，跳过元素警告会输出至 stderr。',
       },
       {
         q: '支持哪些 SVG 和 CSS 特性？被跳过的元素如何排查？',

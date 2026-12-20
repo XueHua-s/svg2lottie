@@ -63,7 +63,7 @@ This matrix describes what the current compiler actually accepts. ✅ means cove
 | React Native and Expo | ⚠ | The [example](../examples/react-native/) builds JSON in Node.js and imports the asset into `lottie-react-native`. Mobile bundling is separate from device playback. Running the WASM compiler in Hermes is unverified. |
 | Native Rust API | ✅ | `compile_svg_to_lottie(svg, fps)` returns `Result<String, CompileError>`. |
 | `.lottie`/DotLottie archive | ❌ | No packager is present in this repository. |
-| CLI | ✅ | Node.js 22+ ESM `svg2lottie` binary in `packages/svg2lottie/` (available on `main`; ships in the next npm release after `0.2.0`). Compiles a file or `-` (`stdin`) to `-o`/`stdout` Lottie JSON with `--fps`, `--diagnostics`, `--strict`, `--help`, and `--version`; diagnostics always go to `stderr` and errors or `--strict` warnings exit non-zero. |
+| CLI | ✅ | Zero-dependency Node.js 22+ ESM `svg2lottie` binary (`npx svg2lottie`, shipped in `svg2lottie@0.3.0`). Compiles a file or `-` (`stdin`) to `-o`/`stdout` Lottie JSON with `--fps`, `--diagnostics`, `--strict`, `--help`, and `--version`; diagnostics always go to `stderr` and errors or `--strict` warnings exit non-zero. |
 | Browser DOM execution | ❌ | The compiler is headless. The playground uses Vite and `lottie-web`. |
 
 Skipped elements can leave an empty composition. The library preserves this behavior, including when all input elements are ignored. The playground checks the result for shape paths in both the main composition and its assets. Without any paths it displays a diagnostic and disables export. This check cannot detect missing content in a mixed scene or guarantee visibility.

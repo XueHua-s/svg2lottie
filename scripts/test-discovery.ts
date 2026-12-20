@@ -118,6 +118,8 @@ export async function testDiscovery(browser: Browser, url: string) {
     assert.ok(full.includes('## Frequently asked questions'));
     for (const doc of [index, full]) {
       assert.ok(doc.includes('compileWithDiagnostics'));
+      assert.ok(doc.includes('npx svg2lottie'));
+      assert.ok(!/upcoming|next npm release/i.test(doc));
       assert.ok(doc.includes('main/docs/mobile-playback.md'));
     }
     assert.match(index, /^# svg2lottie\n/);

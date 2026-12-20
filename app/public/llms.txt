@@ -4,7 +4,7 @@
 
 Keep animation source in readable SVG + CSS. Let developers or coding agents edit timing, transforms, opacity or stroke offsets and regenerate exact Lottie JSON locally. For React Native and Expo, compile before Metro runs and pass the static JSON to lottie-react-native (no WebAssembly ships in the mobile app).
 
-Use compileWithDiagnostics(svg, fps) to locate skipped elements (1-based line and column). Check the preview for unsupported CSS and save only the json field. Rebuild 0.1.x assets with 0.2.0 or newer and preserve key order for Android playback. Published npm 0.2.0 ships the Node.js & Vite ESM API; a zero-dependency CLI (`svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict]`) is on `main` for the next npm release.
+Use compileWithDiagnostics(svg, fps) to locate skipped elements (1-based line and column). Check the preview for unsupported CSS and save only the json field. Rebuild 0.1.x assets with 0.2.0 or newer and preserve key order for Android playback. svg2lottie@0.3.0 ships the zero-dependency CLI (`npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict]`) alongside the Node.js 22+ and Vite ESM API.
 
 ## Start here
 

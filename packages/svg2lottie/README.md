@@ -11,15 +11,12 @@ Use the CLI or the same ESM API in Node.js and Vite. No runtime npm dependencies
 npm install svg2lottie
 ```
 
-Use an ESM project with Node.js 22+ or a browser application built with Vite.
-The package includes its WebAssembly binary and TypeScript declarations. The CLI
-binary is available on `main` and ships in the next npm release after `0.2.0`
-(on `0.2.0`, use the JavaScript API below).
+Use the `svg2lottie` CLI directly via `npx svg2lottie`, or import the ESM API
+in a Node.js 22+ project or a browser application built with Vite.
+The package includes its WebAssembly binary, CLI executable, and TypeScript
+declarations with zero runtime npm dependencies.
 
 ## CLI
-
-> The `svg2lottie` CLI is available on `main` and ships in the next npm release
-> after `0.2.0`. On `svg2lottie@0.2.0`, use the [JavaScript API](#javascript-api) below.
 
 ```sh
 svg2lottie <input.svg|-> [-o|--output <output.json>] [--fps <number>] [--diagnostics] [--strict] [-h|--help] [-v|--version]
