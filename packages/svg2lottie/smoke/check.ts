@@ -6,6 +6,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { build, preview } from 'vite';
+import { smokeCli } from './cli.ts';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const require = createRequire(import.meta.url);
@@ -58,7 +59,7 @@ function buildProbe(consumer: string) {
 }
 
 export async function smoke({ work, tarball, manifest, expected, repo }: {
-  work: string; tarball: string; manifest: {name: string}; expected: string[]; repo: string;
+  work: string; tarball: string; manifest: {name: string; version: string}; expected: string[]; repo: string;
 }) {
   const consumer = join(work, 'consumer');
   await mkdir(consumer);
@@ -81,6 +82,12 @@ export async function smoke({ work, tarball, manifest, expected, repo }: {
     cwd: consumer, encoding: 'utf8',
   }));
   verify(nodeResult);
+  await smokeCli({
+    consumer,
+    fixtures,
+    expectedAnimations: nodeResult.animations,
+    version: manifest.version,
+  });
 
   // A non-root URL tests packaged WASM asset resolution, including the file bytes.
   const options = { root: consumer, configFile: false as const, base: '/smoke/' };
@@ -129,5 +136,5 @@ export async function smoke({ work, tarball, manifest, expected, repo }: {
   } finally {
     try { await browser.close(); } finally { await server.close(); }
   }
-  console.log('Installed tarball passed Node ESM, TypeScript and Vite/Chromium smoke tests');
+  console.log('Installed tarball passed Node ESM, CLI, TypeScript and Vite/Chromium smoke tests');
 }

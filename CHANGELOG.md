@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Zero-dependency Node.js 22+ `svg2lottie` CLI in `packages/svg2lottie/` supporting file or `stdin` (`-`) input, `-o`/`--output` or `stdout` Lottie JSON output, `--fps`, `--diagnostics` (to `stderr`), `--strict`, `-h`/`--help`, and `-v`/`--version`.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

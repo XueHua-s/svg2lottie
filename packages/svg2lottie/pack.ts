@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
+import { chmod, copyFile, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,10 +12,13 @@ import { workspaceVersion } from './version.ts';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const repo = fileURLToPath(new URL('../../', import.meta.url));
 const output = join(here, 'dist');
-const template: { name: string; publishConfig: unknown; scripts?: unknown } = JSON.parse(await readFile(join(here, 'package.template.json'), 'utf8'));
+const template: { name: string; bin?: unknown; publishConfig: unknown; scripts?: unknown } = JSON.parse(
+  await readFile(join(here, 'package.template.json'), 'utf8'),
+);
 const version = workspaceVersion();
 const manifest = { ...template, version };
 assert.equal(manifest.name, 'svg2lottie');
+assert.deepEqual(manifest.bin, { svg2lottie: 'cli.js' });
 assert.deepEqual(manifest.publishConfig, {
   registry: 'https://registry.npmjs.org/', access: 'public',
 });
@@ -33,9 +36,13 @@ try {
   assert.deepEqual(nodeTypes, await readFile(join(generated, 'browser.d.ts')), 'entry point type mismatch');
   await writeFile(join(staging, 'index.d.ts'), nodeTypes);
   await copyFile(join(here, 'README.md'), join(staging, 'README.md'));
-  for (const path of ['browser.js', 'node.js', 'compiler.js', 'report.d.ts', 'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm']) {
+  for (const path of [
+    'browser.js', 'node.js', 'cli.js', 'cli-core.js', 'compiler.js',
+    'report.d.ts', 'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm',
+  ]) {
     await copyFile(join(generated, path), join(staging, path));
   }
+  await chmod(join(staging, 'cli.js'), 0o755);
   await writeFile(join(staging, 'THIRD_PARTY_NOTICES.txt'), thirdPartyNotices());
   await copyFile(join(repo, 'LICENSE'), join(staging, 'LICENSE'));
   await writeFile(join(staging, 'package.json'), `${JSON.stringify(manifest, null, 2)}\n`);
@@ -52,8 +59,8 @@ try {
   assert.equal(record.version, manifest.version);
   assert.equal(record.filename, `${manifest.name}-${manifest.version}.tgz`);
   const expected = [
-    'LICENSE', 'THIRD_PARTY_NOTICES.txt', 'README.md', 'package.json', 'browser.js', 'node.js', 'compiler.js', 'index.d.ts', 'report.d.ts',
-    'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm',
+    'LICENSE', 'THIRD_PARTY_NOTICES.txt', 'README.md', 'package.json', 'browser.js', 'node.js', 'cli.js', 'cli-core.js',
+    'compiler.js', 'index.d.ts', 'report.d.ts', 'svg2lottie_wasm.js', 'svg2lottie_wasm_bg.wasm',
   ].sort();
   assert.deepEqual(record.files.map(({ path }) => path).sort(), expected);
   const tarball = join(work, record.filename);

@@ -1,12 +1,12 @@
 {
   "name": "svg2lottie",
-  "description": "Convert SVG and CSS keyframes to Lottie JSON in Node.js or the browser. Build animation assets for web, React Native and Expo.",
+  "description": "Convert SVG and CSS keyframes to Lottie JSON via CLI, Node.js or the browser. Build animation assets for web, React Native and Expo.",
   "homepage": "https://svg2lottie.pages.dev/",
   "bugs": "https://github.com/XueHua-s/svg2lottie/issues",
   "keywords": [
     "svg-to-lottie", "svg", "svg-animation", "css-animation", "css-keyframes",
     "lottie", "lottie-json", "lottie-web", "lottie-react-native", "react-native",
-    "expo", "animation", "vector-graphics", "nodejs", "typescript", "wasm", "webassembly", "rust"
+    "expo", "animation", "vector-graphics", "cli", "nodejs", "typescript", "wasm", "webassembly", "rust"
   ],
   "license": "MIT",
   "repository": {
@@ -16,6 +16,9 @@
   },
   "type": "module",
   "engines": { "node": ">=22" },
+  "bin": {
+    "svg2lottie": "cli.js"
+  },
   "types": "./index.d.ts",
   "exports": {
     ".": {
@@ -29,6 +32,8 @@
   "files": [
     "browser.js",
     "node.js",
+    "cli.js",
+    "cli-core.js",
     "index.d.ts",
     "report.d.ts",
     "compiler.js",
