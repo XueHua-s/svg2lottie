@@ -15,7 +15,7 @@
     "svg2lottie-local": "*"
   },
   "devDependencies": {
-    "vite": "8.4.2"
+    "vite": "8.4.4"
   },
   "engines": {
     "node": "^20.19.0 || ^22.13.0 || >=24"
