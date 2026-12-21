@@ -25,6 +25,7 @@ This matrix describes what the current compiler actually accepts. ✅ means cove
 | Feature | Status | Current behavior |
 | --- | :---: | --- |
 | `fill`, `stroke`, `currentColor` | ✅/⚠ | Supported solid CSS colors, `none`, alpha, and inherited `currentColor`; gradients, context paints and URL paints are not emitted. |
+| `fill-rule` | ✅ | `nonzero` (default) and `evenodd` are inherited and cascaded, and map to Lottie fill rule `r` values `1` and `2`. |
 | `fill-opacity`, `stroke-opacity`, `opacity` | ✅ | Clamped to `[0, 1]` and mapped to Lottie opacity. Group opacity with children uses an isolated precomposition. |
 | Stroke width and line cap | ✅ | Nonnegative numeric/`px` widths; `butt`, `round`, and `square` caps. |
 | Stroke line join | ⚠ | Lottie output uses the emitter's fixed join mapping; SVG `stroke-linejoin` is not independently resolved. |

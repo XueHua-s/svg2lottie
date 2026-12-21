@@ -5,7 +5,7 @@ use super::{
     unqualified_attribute,
 };
 use crate::error::CompileError;
-use crate::ir::{FillStyle, LineCap, StrokeStyle};
+use crate::ir::{FillRule, FillStyle, LineCap, StrokeStyle};
 use lightningcss::{
     declaration::DeclarationBlock,
     properties::{Property, PropertyId},
@@ -19,6 +19,7 @@ use std::collections::{BTreeMap, HashSet};
 pub(super) struct Props {
     pub(super) color: Option<String>,
     pub(super) fill: Option<String>,
+    pub(super) fill_rule: Option<FillRule>,
     pub(super) stroke: Option<String>,
     pub(super) fill_opacity: Option<f64>,
     pub(super) stroke_opacity: Option<f64>,
@@ -44,6 +45,7 @@ pub(super) fn resolve_props(
     let mut props = Props {
         color: inherited.color.clone(),
         fill: inherited.fill.clone(),
+        fill_rule: inherited.fill_rule,
         stroke: inherited.stroke.clone(),
         fill_opacity: inherited.fill_opacity,
         stroke_opacity: inherited.stroke_opacity,
@@ -152,6 +154,14 @@ fn assign_prop(
     match name {
         "color" => assign!(color, text.to_string()),
         "fill" => assign!(fill, text.to_string()),
+        "fill-rule" => assign!(
+            fill_rule,
+            match text {
+                "nonzero" => FillRule::NonZero,
+                "evenodd" => FillRule::EvenOdd,
+                _ => return Err(invalid()),
+            }
+        ),
         "stroke" => assign!(stroke, text.to_string()),
         "fill-opacity" => assign!(fill_opacity, opacity()?),
         "stroke-opacity" => assign!(stroke_opacity, opacity()?),
@@ -199,6 +209,7 @@ pub(super) fn paint(p: &Props) -> Result<Paint, CompileError> {
         paint_color(p.fill.as_deref().unwrap_or("black"), current_color)?.map(|(c, a)| FillStyle {
             color: c,
             opacity: a * p.fill_opacity.unwrap_or(1.0),
+            rule: p.fill_rule.unwrap_or_default(),
         });
     let stroke =
         paint_color(p.stroke.as_deref().unwrap_or("none"), current_color)?.map(|(c, a)| {

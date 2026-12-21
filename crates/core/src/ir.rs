@@ -69,12 +69,21 @@ impl Default for Transform {
     }
 }
 
+/// Fill rule for paint. Maps to Lottie's fill `r` field (1 nonzero, 2 even-odd).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum FillRule {
+    #[default]
+    NonZero,
+    EvenOdd,
+}
+
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FillStyle {
     /// RGB components in `[0, 1]`.
     pub color: [f64; 3],
     /// Resolved paint alpha in `[0, 1]`, including fill opacity and color alpha.
     pub opacity: f64,
+    pub rule: FillRule,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
