@@ -1,7 +1,7 @@
 use super::*;
 use crate::{
     ir::{
-        AnimTracks, Animation, AnimationDirection, AnimationTiming, Easing, FillMode,
+        AnimTracks, Animation, AnimationDirection, AnimationTiming, Easing, FillMode, FillRule,
         IterationCount, Keyframe,
     },
     timeline::resolve_timeline,
@@ -16,6 +16,7 @@ fn layer(name: &str, parent: Option<usize>, path: Option<&str>) -> LayerIr {
         fill: Some(FillStyle {
             color: [0.25, 0.5, 0.75],
             opacity: 0.8,
+            rule: FillRule::NonZero,
         }),
         stroke: None,
         opacity: 1.0,

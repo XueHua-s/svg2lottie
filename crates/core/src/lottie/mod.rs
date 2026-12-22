@@ -5,7 +5,10 @@ mod properties;
 
 use crate::{
     geometry::bezpath_to_lottie,
-    ir::{FillStyle, LayerIr, LayerTimeline, LineCap, SceneIr, StrokeStyle, Timeline, Transform},
+    ir::{
+        FillRule, FillStyle, LayerIr, LayerTimeline, LineCap, SceneIr, StrokeStyle, Timeline,
+        Transform,
+    },
     CompileError,
 };
 use properties::{animated, scalar, transform};
@@ -225,7 +228,11 @@ fn color(rgb: [f64; 3]) -> Value {
 }
 
 fn fill_item(fill: &FillStyle) -> Value {
-    json!({"ty": "fl", "c": color(fill.color), "o": scalar(fill.opacity * 100.0), "r": 1, "bm": 0, "nm": "Fill"})
+    let rule = match fill.rule {
+        FillRule::NonZero => 1,
+        FillRule::EvenOdd => 2,
+    };
+    json!({"ty": "fl", "c": color(fill.color), "o": scalar(fill.opacity * 100.0), "r": rule, "bm": 0, "nm": "Fill"})
 }
 
 fn stroke_item(stroke: &StrokeStyle) -> Value {

@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Fixed
+- Preserve SVG `fill-rule` (`nonzero` and `evenodd`) in Lottie fills, including CSS cascade and group inheritance, instead of always emitting non-zero.
+
 ## [0.3.1] - 2026-12-21
 
 ### Added

@@ -55,6 +55,7 @@ pub(super) fn presentation_property(name: &str) -> Option<&'static str> {
     [
         "color",
         "fill",
+        "fill-rule",
         "stroke",
         "fill-opacity",
         "stroke-opacity",

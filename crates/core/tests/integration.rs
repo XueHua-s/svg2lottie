@@ -270,3 +270,42 @@ fn android_can_read_shape_type_before_its_payload() {
         assert!(json.contains(r#""ty":"sh""#));
     }
 }
+
+#[test]
+fn fill_rule_defaults_to_nonzero_and_preserves_inherited_evenodd() {
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+      <style>.css-even { fill-rule: evenodd; }</style>
+      <g id="even-group" fill-rule="evenodd">
+        <path id="inherited" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+      </g>
+      <path id="attribute" fill-rule="evenodd" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+      <path id="css" class="css-even" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+      <path id="default" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+    </svg>"#;
+    let animation = fixture(svg, FPS);
+    let layers = array(&animation["layers"]);
+    let rule = |name: &str| {
+        let layer = layers
+            .iter()
+            .find(|layer| layer["ty"] == 4 && layer["nm"] == name)
+            .unwrap_or_else(|| panic!("missing {name} shape layer"));
+        let fills = shapes(array(&layer["shapes"]), "fl");
+        let [fill] = fills.as_slice() else {
+            panic!("expected one fill on {name}");
+        };
+        number(&fill["r"])
+    };
+    near(rule("inherited"), 2.0);
+    near(rule("attribute"), 2.0);
+    near(rule("css"), 2.0);
+    near(rule("default"), 1.0);
+}
+
+#[test]
+fn rejects_invalid_fill_rule_with_typed_error() {
+    let svg = r#"<svg width="16" height="16"><path fill-rule="bogus" d="M0 0 H4 V4 Z"/></svg>"#;
+    assert!(matches!(
+        compile_svg_to_lottie(svg, FPS),
+        Err(CompileError::InvalidSvg(message)) if message.contains("fill-rule")
+    ));
+}
