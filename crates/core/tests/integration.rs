@@ -201,6 +201,24 @@ fn prefixed_attributes_do_not_shadow_svg_width_or_class() {
 }
 
 #[test]
+fn prefixed_presentation_attributes_are_ignored() {
+    let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" xmlns:ext="urn:ext"
+    ext:fill-rule="bogus" width="64" height="64" viewBox="0 0 64 64">
+  <rect fill="red" ext:fill="blue" ext:fill-rule="evenodd" width="44" height="44"/>
+</svg>"#;
+    let animation = fixture(svg, FPS);
+    let [rect] = array(&animation["layers"]) else {
+        panic!("expected one rectangle layer");
+    };
+    let fills = shapes(array(&rect["shapes"]), "fl");
+    let [fill] = fills.as_slice() else {
+        panic!("expected one fill");
+    };
+    assert_eq!(fill["c"]["k"], serde_json::json!([1.0, 0.0, 0.0, 1.0]));
+    near(number(&fill["r"]), 1.0);
+}
+
+#[test]
 fn rejects_invalid_fps_and_malformed_svg_with_typed_errors() {
     for fps in [0.0, -1.0, f64::INFINITY, f64::NEG_INFINITY, f64::NAN] {
         assert!(matches!(
@@ -274,12 +292,17 @@ fn android_can_read_shape_type_before_its_payload() {
 #[test]
 fn fill_rule_defaults_to_nonzero_and_preserves_inherited_evenodd() {
     let svg = r#"<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
-      <style>.css-even { fill-rule: evenodd; }</style>
+      <style>.css-even { fill-rule: evenodd; } .css-upper { fill-rule: EVENODD; }</style>
       <g id="even-group" fill-rule="evenodd">
         <path id="inherited" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+        <path id="override-nonzero" fill-rule="nonzero" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+        <path id="style-initial" style="fill-rule: initial" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+        <path id="style-unset" style="fill-rule: unset" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
       </g>
       <path id="attribute" fill-rule="evenodd" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+      <path id="inline-style" style="fill-rule: evenodd" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
       <path id="css" class="css-even" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
+      <path id="css-upper" class="css-upper" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
       <path id="default" d="M0 0 H64 V64 H0 Z M16 16 H48 V48 H16 Z"/>
     </svg>"#;
     let animation = fixture(svg, FPS);
@@ -296,8 +319,13 @@ fn fill_rule_defaults_to_nonzero_and_preserves_inherited_evenodd() {
         number(&fill["r"])
     };
     near(rule("inherited"), 2.0);
+    near(rule("override-nonzero"), 1.0);
+    near(rule("style-initial"), 1.0);
+    near(rule("style-unset"), 2.0);
     near(rule("attribute"), 2.0);
+    near(rule("inline-style"), 2.0);
     near(rule("css"), 2.0);
+    near(rule("css-upper"), 2.0);
     near(rule("default"), 1.0);
 }
 

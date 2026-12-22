@@ -36,6 +36,12 @@ async function testEditor(page: Page, browser: Browser) {
     await status('Ready');
     await compareFrames(browser, axis, svg, await exported(page), [0]);
   }
+  const cutout = box(
+    '<path fill="#1f6f54" fill-rule="evenodd" d="M8 8 H56 V56 H8 Z M20 20 H44 V44 H20 Z"/>',
+  );
+  await source.fill(cutout);
+  await status('Ready');
+  await compareFrames(browser, 'evenodd', cutout, await exported(page), [0]);
   for (const input of [
     box('<text x="2" y="36">Hi</text>'),
     box('<defs><circle id="a" r="4"/></defs><use href="#a"/>'),

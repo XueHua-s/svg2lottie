@@ -57,7 +57,7 @@ pub(super) fn resolve_props(
     };
     let inherited_paint = props.clone();
     let mut values = BTreeMap::new();
-    for attr in node.attributes() {
+    for attr in node.attributes().filter(|attr| attr.namespace().is_none()) {
         if let Some(name) = presentation_property(attr.name()) {
             values.insert(
                 name,

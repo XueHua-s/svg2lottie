@@ -69,7 +69,7 @@ impl Default for Transform {
     }
 }
 
-/// Fill rule for paint. Maps to Lottie's fill `r` field (1 nonzero, 2 even-odd).
+/// Winding rule used to determine the interior of filled contours.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum FillRule {
     #[default]
