@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Moon and stars">
+  <style>
+    .moon { transform-origin: 54px 66px; animation: rock 1s ease-in-out infinite alternate }
+    .star { animation: twinkle 1s ease-in-out infinite }
+    .s1 { transform-origin: 90px 34px }
+    .s2 { transform-origin: 102px 66px; animation-delay: -500ms }
+    @keyframes rock {
+      from { transform: rotate(-6deg) }
+      to { transform: rotate(6deg) }
+    }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(.55); opacity: .35 }
+      50% { transform: scale(1.12); opacity: 1 }
+    }
+  </style>
+  <g class="moon">
+    <path d="M56 30 A36 36 0 1 0 88.2 82.1 A31 31 0 0 1 56 30 Z" fill="#f59e0b"/>
+    <path d="M54 34 A32 32 0 1 0 83 79.5 A30 30 0 0 1 54 34 Z" fill="#fcd34d"/>
+  </g>
+  <g class="star s1">
+    <path d="M90 18 Q90 34 106 34 Q90 34 90 50 Q90 34 74 34 Q90 34 90 18 Z" fill="#6366f1"/>
+    <path d="M90 25 Q90 34 99 34 Q90 34 90 43 Q90 34 81 34 Q90 34 90 25 Z" fill="#c7d2fe"/>
+  </g>
+  <g class="star s2">
+    <path d="M102 54 Q102 66 114 66 Q102 66 102 78 Q102 66 90 66 Q102 66 102 54 Z" fill="#0ea5e9"/>
+    <path d="M102 59 Q102 66 109 66 Q102 66 102 73 Q102 66 95 66 Q102 66 102 59 Z" fill="#bae6fd"/>
+  </g>
+  <circle cx="80" cy="100" r="3.5" fill="#818cf8"/>
+</svg>

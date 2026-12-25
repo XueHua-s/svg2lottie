@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Error cross">
+  <style>
+    .badge { animation: shake 800ms ease-in-out forwards }
+    .x1 { animation: draw 300ms ease-out 150ms forwards }
+    .x2 { animation: draw 300ms ease-out 400ms forwards }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0px) }
+      15% { transform: translateX(-9px) }
+      32% { transform: translateX(8px) }
+      50% { transform: translateX(-6px) }
+      68% { transform: translateX(4px) }
+      84% { transform: translateX(-2px) }
+    }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+  </style>
+  <g class="badge">
+    <circle cx="64" cy="66" r="45" fill="#b91c1c"/>
+    <circle cx="64" cy="62" r="45" fill="#dc2626"/>
+    <circle cx="64" cy="62" r="39" fill="#ef4444"/>
+    <path class="x1" d="M47 45 L81 79" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"
+      stroke-dasharray="52 52" stroke-dashoffset="52"/>
+    <path class="x2" d="M81 45 L47 79" fill="none" stroke="#ffffff" stroke-width="9" stroke-linecap="round"
+      stroke-dasharray="52 52" stroke-dashoffset="52"/>
+  </g>
+</svg>

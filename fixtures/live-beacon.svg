@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Live beacon">
+  <style>
+    .wave-l { animation: pulse-l 1.2s ease-in-out infinite }
+    .wave-r { animation: pulse-r 1.2s ease-in-out infinite }
+    .lo { animation-delay: -900ms }
+    .ri { animation-delay: -600ms }
+    .ro { animation-delay: -300ms }
+    .halo { transform-origin: 64px 48px; animation: halo 600ms ease-in-out infinite }
+    @keyframes pulse-l {
+      0%, 100% { transform: translateX(2px); opacity: .18 }
+      25% { transform: translateX(-3px); opacity: 1 }
+      60% { transform: translateX(0px); opacity: .3 }
+    }
+    @keyframes pulse-r {
+      0%, 100% { transform: translateX(-2px); opacity: .18 }
+      25% { transform: translateX(3px); opacity: 1 }
+      60% { transform: translateX(0px); opacity: .3 }
+    }
+    @keyframes halo {
+      0%, 100% { transform: scale(.86); opacity: .3 }
+      50% { transform: scale(1.25); opacity: .75 }
+    }
+  </style>
+  <line x1="62" y1="68" x2="50" y2="102" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+  <line x1="66" y1="68" x2="78" y2="102" stroke="#475569" stroke-width="5" stroke-linecap="round"/>
+  <rect x="60" y="54" width="8" height="48" rx="4" fill="#334155"/>
+  <rect x="44" y="100" width="40" height="10" rx="5" fill="#1e293b"/>
+  <g fill="none" stroke-width="6.5" stroke-linecap="round">
+    <path class="wave-l" d="M44 33 Q33 48 44 63" stroke="#f43f5e"/>
+    <path class="wave-l lo" d="M31 23 Q14 48 31 73" stroke="#fb7185"/>
+    <path class="wave-r ri" d="M84 33 Q95 48 84 63" stroke="#f43f5e"/>
+    <path class="wave-r ro" d="M97 23 Q114 48 97 73" stroke="#fb7185"/>
+  </g>
+  <circle class="halo" cx="64" cy="48" r="14" fill="#fda4af"/>
+  <circle cx="64" cy="48" r="10" fill="#e11d48"/>
+  <circle cx="61" cy="45" r="3" fill="#ffe4e6"/>
+</svg>

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Chain links interlocking">
+  <style>
+    .left { animation: slide-l 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .right { animation: slide-r 520ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .bridge { transform-origin: 64px 64px; animation: lock 720ms ease-out forwards }
+    .spark { transform-origin: 64px 64px; animation: pulse 850ms ease-out forwards }
+    @keyframes slide-l {
+      0% { transform: translateX(-10px) }
+      72% { transform: translateX(2px) }
+      100% { transform: translateX(0px) }
+    }
+    @keyframes slide-r {
+      0% { transform: translateX(10px) }
+      72% { transform: translateX(-2px) }
+      100% { transform: translateX(0px) }
+    }
+    @keyframes lock {
+      0%, 40% { transform: scaleX(0.25); opacity: 0 }
+      80% { transform: scaleX(1.08); opacity: 1 }
+      100% { transform: scaleX(1); opacity: 1 }
+    }
+    @keyframes pulse {
+      0%, 52% { transform: scale(0.65); opacity: 0 }
+      82% { transform: scale(1.1); opacity: 1 }
+      100% { transform: scale(1); opacity: 0.9 }
+    }
+  </style>
+  <g class="left">
+    <rect x="18" y="47" width="50" height="34" rx="17" fill="none" stroke="#2563eb" stroke-width="9"/>
+  </g>
+  <g class="right">
+    <rect x="60" y="47" width="50" height="34" rx="17" fill="none" stroke="#0284c7" stroke-width="9"/>
+  </g>
+  <path class="bridge" d="M46 64 H82" fill="none" stroke="#38bdf8" stroke-width="8" stroke-linecap="round"/>
+  <g class="spark" fill="none" stroke="#10b981" stroke-width="4" stroke-linecap="round">
+    <line x1="64" y1="26" x2="64" y2="35"/>
+    <line x1="50" y1="31" x2="55" y2="38"/>
+    <line x1="78" y1="31" x2="73" y2="38"/>
+    <line x1="64" y1="93" x2="64" y2="102"/>
+    <line x1="50" y1="97" x2="55" y2="90"/>
+    <line x1="78" y1="97" x2="73" y2="90"/>
+  </g>
+</svg>

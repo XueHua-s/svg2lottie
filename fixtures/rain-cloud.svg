@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Rain cloud">
+  <style>
+    .cloud { animation: float 1.2s ease-in-out infinite }
+    .drop { animation: fall 1.2s linear infinite }
+    .d2 { animation-delay: -400ms }
+    .d3 { animation-delay: -800ms }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) }
+      50% { transform: translateY(-3px) }
+    }
+    @keyframes fall {
+      0% { transform: translate(2px, -4px); opacity: 0 }
+      20% { opacity: 1 }
+      75% { opacity: 1 }
+      100% { transform: translate(-8px, 22px); opacity: 0 }
+    }
+  </style>
+  <g fill="none" stroke-width="6.5" stroke-linecap="round">
+    <line class="drop" x1="44" y1="78" x2="38" y2="92" stroke="#0284c7"/>
+    <line class="drop d2" x1="66" y1="78" x2="60" y2="92" stroke="#0ea5e9"/>
+    <line class="drop d3" x1="88" y1="78" x2="82" y2="92" stroke="#38bdf8"/>
+  </g>
+  <g class="cloud">
+    <rect x="22" y="48" width="84" height="28" rx="14" fill="#3b82f6"/>
+    <circle cx="42" cy="48" r="18" fill="#3b82f6"/>
+    <circle cx="67" cy="39" r="23" fill="#3b82f6"/>
+    <circle cx="90" cy="50" r="16" fill="#3b82f6"/>
+    <rect x="26" y="48" width="76" height="23" rx="11.5" fill="#93c5fd"/>
+    <circle cx="43" cy="48" r="15" fill="#93c5fd"/>
+    <circle cx="67" cy="40" r="19" fill="#93c5fd"/>
+    <circle cx="89" cy="50" r="13" fill="#93c5fd"/>
+    <circle cx="63" cy="37" r="10" fill="#dbeafe"/>
+  </g>
+</svg>

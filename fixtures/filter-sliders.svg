@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Filter sliders tuning">
+  <style>
+    .knob-1 { animation: slide-1 480ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .knob-2 { animation: slide-2 480ms cubic-bezier(0.22, 1, 0.36, 1) 100ms forwards }
+    .knob-3 { animation: slide-3 480ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards }
+    @keyframes slide-1 {
+      from { transform: translateX(0px) }
+      to { transform: translateX(46px) }
+    }
+    @keyframes slide-2 {
+      from { transform: translateX(0px) }
+      to { transform: translateX(-46px) }
+    }
+    @keyframes slide-3 {
+      from { transform: translateX(0px) }
+      to { transform: translateX(30px) }
+    }
+  </style>
+  <g fill="none" stroke="#94a3b8" stroke-opacity="0.55" stroke-width="7.5" stroke-linecap="round">
+    <path d="M22 34 H106"/>
+    <path d="M22 64 H106"/>
+    <path d="M22 94 H106"/>
+  </g>
+  <g class="knob-1">
+    <circle cx="38" cy="34" r="12" fill="#6366f1"/>
+    <circle cx="38" cy="34" r="5.5" fill="#ffffff"/>
+  </g>
+  <g class="knob-2">
+    <circle cx="90" cy="64" r="12" fill="#06b6d4"/>
+    <circle cx="90" cy="64" r="5.5" fill="#ffffff"/>
+  </g>
+  <g class="knob-3">
+    <circle cx="46" cy="94" r="12" fill="#10b981"/>
+    <circle cx="46" cy="94" r="5.5" fill="#ffffff"/>
+  </g>
+</svg>

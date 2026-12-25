@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="DNA double helix loader">
+  <style>
+    .rung { animation: rung 1.6s ease-in-out infinite }
+    .bob { animation: bob 1.6s ease-in-out infinite }
+    .orb { animation: depth 1.6s ease-in-out infinite }
+    .c1 { transform-origin: 28px 64px }
+    .c2 { transform-origin: 52px 64px }
+    .c3 { transform-origin: 76px 64px }
+    .c4 { transform-origin: 100px 64px }
+    .a2 { animation-delay: -200ms }
+    .a3 { animation-delay: -400ms }
+    .a4 { animation-delay: -600ms }
+    .b1 { animation-delay: -800ms }
+    .b2 { animation-delay: -1000ms }
+    .b3 { animation-delay: -1200ms }
+    .b4 { animation-delay: -1400ms }
+    @keyframes rung {
+      0%, 50%, 100% { transform: scale(1, 1); opacity: .45 }
+      25%, 75% { transform: scale(1, .06); opacity: .12 }
+    }
+    @keyframes bob {
+      0%, 100% { transform: translateY(-26px) }
+      50% { transform: translateY(26px) }
+    }
+    @keyframes depth {
+      0%, 50%, 100% { transform: scale(.92); opacity: .78 }
+      25% { transform: scale(1.22); opacity: 1 }
+      75% { transform: scale(.62); opacity: .38 }
+    }
+  </style>
+  <rect class="rung c1" x="26.5" y="38" width="3" height="52" rx="1.5" fill="#94a3b8"/>
+  <rect class="rung c2 a2" x="50.5" y="38" width="3" height="52" rx="1.5" fill="#94a3b8"/>
+  <rect class="rung c3 a3" x="74.5" y="38" width="3" height="52" rx="1.5" fill="#94a3b8"/>
+  <rect class="rung c4 a4" x="98.5" y="38" width="3" height="52" rx="1.5" fill="#94a3b8"/>
+  <g class="bob b1"><circle class="orb c1 b1" cx="28" cy="64" r="8.5" fill="#06b6d4"/></g>
+  <g class="bob b2"><circle class="orb c2 b2" cx="52" cy="64" r="8.5" fill="#0ea5e9"/></g>
+  <g class="bob b3"><circle class="orb c3 b3" cx="76" cy="64" r="8.5" fill="#14b8a6"/></g>
+  <g class="bob b4"><circle class="orb c4 b4" cx="100" cy="64" r="8.5" fill="#06b6d4"/></g>
+  <g class="bob"><circle class="orb c1" cx="28" cy="64" r="8.5" fill="#4f46e5"/></g>
+  <g class="bob a2"><circle class="orb c2 a2" cx="52" cy="64" r="8.5" fill="#6366f1"/></g>
+  <g class="bob a3"><circle class="orb c3 a3" cx="76" cy="64" r="8.5" fill="#7c3aed"/></g>
+  <g class="bob a4"><circle class="orb c4 a4" cx="100" cy="64" r="8.5" fill="#4f46e5"/></g>
+</svg>

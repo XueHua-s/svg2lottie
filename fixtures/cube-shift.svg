@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Shifting 2x2 cube tiles loader">
+  <style>
+    .tl { transform-origin: 42px 42px; animation: shift-tl 1.6s ease-in-out -1200ms infinite }
+    .tr { transform-origin: 86px 42px; animation: shift-tr 1.6s ease-in-out -800ms infinite }
+    .br { transform-origin: 86px 86px; animation: shift-br 1.6s ease-in-out -400ms infinite }
+    .bl { transform-origin: 42px 86px; animation: shift-bl 1.6s ease-in-out infinite }
+    @keyframes shift-tl {
+      0%, 50%, 100% { transform: translate(0px, 0px) scale(1); opacity: .74 }
+      25% { transform: translate(-6px, -6px) scale(1.12); opacity: 1 }
+    }
+    @keyframes shift-tr {
+      0%, 50%, 100% { transform: translate(0px, 0px) scale(1); opacity: .74 }
+      25% { transform: translate(6px, -6px) scale(1.12); opacity: 1 }
+    }
+    @keyframes shift-br {
+      0%, 50%, 100% { transform: translate(0px, 0px) scale(1); opacity: .74 }
+      25% { transform: translate(6px, 6px) scale(1.12); opacity: 1 }
+    }
+    @keyframes shift-bl {
+      0%, 50%, 100% { transform: translate(0px, 0px) scale(1); opacity: .74 }
+      25% { transform: translate(-6px, 6px) scale(1.12); opacity: 1 }
+    }
+  </style>
+  <rect class="tl" x="25" y="25" width="34" height="34" rx="9" fill="#4f46e5"/>
+  <rect class="tr" x="69" y="25" width="34" height="34" rx="9" fill="#7c3aed"/>
+  <rect class="br" x="69" y="69" width="34" height="34" rx="9" fill="#06b6d4"/>
+  <rect class="bl" x="25" y="69" width="34" height="34" rx="9" fill="#10b981"/>
+</svg>

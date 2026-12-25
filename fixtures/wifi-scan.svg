@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Wi-Fi signal scanning">
+  <style>
+    .w0 { animation: wave0 1.6s ease-in-out infinite }
+    .w1 { animation: wave1 1.6s ease-in-out infinite }
+    .w2 { animation: wave2 1.6s ease-in-out infinite }
+    .w3 { animation: wave3 1.6s ease-in-out infinite }
+    @keyframes wave0 {
+      0%, 100% { opacity: .25 }
+      12%, 72% { opacity: 1 }
+      92% { opacity: .25 }
+    }
+    @keyframes wave1 {
+      0%, 14%, 92%, 100% { opacity: 0 }
+      28%, 74% { opacity: 1 }
+    }
+    @keyframes wave2 {
+      0%, 30%, 92%, 100% { opacity: 0 }
+      44%, 76% { opacity: 1 }
+    }
+    @keyframes wave3 {
+      0%, 46%, 92%, 100% { opacity: 0 }
+      60%, 78% { opacity: 1 }
+    }
+  </style>
+  <g fill="none" stroke="#cbd5e1" stroke-width="8.5" stroke-linecap="round">
+    <path d="M45.6 79.6 A26 26 0 0 1 82.4 79.6"/>
+    <path d="M31.5 65.5 A46 46 0 0 1 96.5 65.5"/>
+    <path d="M17.3 51.3 A66 66 0 0 1 110.7 51.3"/>
+  </g>
+  <circle cx="64" cy="98" r="8" fill="#cbd5e1"/>
+  <circle class="w0" cx="64" cy="98" r="8" fill="#0284c7"/>
+  <path class="w1" d="M45.6 79.6 A26 26 0 0 1 82.4 79.6" fill="none" stroke="#0284c7" stroke-width="8.5" stroke-linecap="round"/>
+  <path class="w2" d="M31.5 65.5 A46 46 0 0 1 96.5 65.5" fill="none" stroke="#0ea5e9" stroke-width="8.5" stroke-linecap="round"/>
+  <path class="w3" d="M17.3 51.3 A66 66 0 0 1 110.7 51.3" fill="none" stroke="#38bdf8" stroke-width="8.5" stroke-linecap="round"/>
+</svg>

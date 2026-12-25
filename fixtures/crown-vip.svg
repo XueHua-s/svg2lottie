@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="VIP crown unlocked">
+  <style>
+    .crown { transform-origin: 64px 86px; animation: drop 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .j1 { opacity: 0; transform-origin: 23px 34px; animation: jewel 320ms ease-out 380ms forwards }
+    .j2 { opacity: 0; transform-origin: 64px 24px; animation: jewel 320ms ease-out 480ms forwards }
+    .j3 { opacity: 0; transform-origin: 105px 34px; animation: jewel 320ms ease-out 580ms forwards }
+    @keyframes drop {
+      0% { transform: translateY(-16px) }
+      72% { transform: translateY(2px) }
+      100% { transform: translateY(0px) }
+    }
+    @keyframes jewel {
+      0% { transform: scale(.2); opacity: 0 }
+      66% { transform: scale(1.2); opacity: 1 }
+      100% { transform: scale(1); opacity: 1 }
+    }
+  </style>
+  <ellipse cx="64" cy="111" rx="36" ry="4.5" fill="#94a3b8" fill-opacity="0.35"/>
+  <rect x="24" y="92" width="80" height="13" rx="6.5" fill="#b45309"/>
+  <rect x="28" y="94" width="72" height="5" rx="2.5" fill="#f59e0b"/>
+  <g class="crown">
+    <path d="M27 84 L22 46 Q21 41 26 44 L47 60 L61 36 Q64 31 67 36 L81 60 L102 44 Q107 41 106 46 L101 84 Q100 88 95 88 H33 Q28 88 27 84 Z" fill="#f59e0b"/>
+    <path d="M64 34 Q66 34 67 36 L81 60 L102 44 Q107 41 106 46 L101 84 Q100 88 95 88 H64 Z" fill="#fbbf24"/>
+    <rect x="36" y="76" width="56" height="5" rx="2.5" fill="#fef08a"/>
+  </g>
+  <g class="j1">
+    <circle cx="23" cy="34" r="7.5" fill="#f43f5e"/>
+    <circle cx="21" cy="32" r="2.4" fill="#ffe4e6"/>
+  </g>
+  <g class="j2">
+    <circle cx="64" cy="24" r="8.5" fill="#38bdf8"/>
+    <circle cx="61.5" cy="21.5" r="2.8" fill="#e0f2fe"/>
+  </g>
+  <g class="j3">
+    <circle cx="105" cy="34" r="7.5" fill="#10b981"/>
+    <circle cx="103" cy="32" r="2.4" fill="#d1fae5"/>
+  </g>
+</svg>

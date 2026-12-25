@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Cloud sync complete">
+  <style>
+    .cloud { animation: settle 480ms ease-out forwards }
+    .badge { opacity: 0; transform-origin: 94px 86px; animation: pop 380ms ease-out 260ms forwards }
+    .tick { animation: draw 300ms cubic-bezier(0.22, 1, 0.36, 1) 500ms forwards }
+    @keyframes settle {
+      0% { transform: translateY(-8px) }
+      65% { transform: translateY(2px) }
+      100% { transform: translateY(0px) }
+    }
+    @keyframes pop {
+      0% { transform: scale(.2); opacity: 0 }
+      65% { transform: scale(1.12); opacity: 1 }
+      100% { transform: scale(1); opacity: 1 }
+    }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+  </style>
+  <g class="cloud">
+    <path d="M36 90 H86 C99 90 108 81 108 69 C108 58 100 49 89 48 C86 33 73 23 58 23 C43 23 31 33 28 47 C17 49 10 58 10 69 C10 81 20 90 36 90 Z"
+      fill="#e0f2fe" stroke="#0284c7" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M39 44 Q46 33 58 33" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <g class="badge">
+    <circle cx="94" cy="86" r="23" fill="#ffffff"/>
+    <circle cx="94" cy="86" r="19" fill="#10b981"/>
+  </g>
+  <path class="tick" d="M84 86 L90 92 Q91.5 93.5 93 92 L105 79" fill="none" stroke="#ffffff" stroke-width="4.8" stroke-linecap="round"
+    stroke-dasharray="36 36" stroke-dashoffset="36"/>
+</svg>

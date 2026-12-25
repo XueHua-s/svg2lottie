@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Concentric expanding ripple loader">
+  <style>
+    .ring { transform-origin: 64px 64px; animation: ripple 1.5s ease-out infinite }
+    .r2 { animation-delay: -0.75s }
+    .core { transform-origin: 64px 64px; animation: beat 1.5s ease-in-out infinite }
+    @keyframes ripple {
+      0% { transform: scale(.68); opacity: .95 }
+      100% { transform: scale(2.65); opacity: 0 }
+    }
+    @keyframes beat {
+      0%, 100% { transform: scale(.92) }
+      50% { transform: scale(1.08) }
+    }
+  </style>
+  <circle class="ring" cx="64" cy="64" r="18" fill="none" stroke="#0ea5e9" stroke-width="4"/>
+  <circle class="ring r2" cx="64" cy="64" r="18" fill="none" stroke="#38bdf8" stroke-width="4"/>
+  <g class="core">
+    <circle cx="64" cy="64" r="18" fill="#0ea5e9" fill-opacity="0.22"/>
+    <circle cx="64" cy="64" r="12" fill="#0284c7"/>
+    <circle cx="60" cy="60" r="4" fill="#bae6fd"/>
+  </g>
+</svg>

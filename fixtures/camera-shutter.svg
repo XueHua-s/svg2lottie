@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Camera shutter snap">
+  <style>
+    .button { animation: press 320ms ease-in-out forwards }
+    .lens { transform-origin: 64px 72px; animation: snap 500ms cubic-bezier(0.22, 1, 0.36, 1) 80ms forwards }
+    .flash { opacity: 0; transform-origin: 96px 25px; animation: spark 420ms cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards }
+    @keyframes press {
+      0%, 100% { transform: translateY(0px) }
+      45% { transform: translateY(3.5px) }
+    }
+    @keyframes snap {
+      0% { transform: scale(1) }
+      38% { transform: scale(0.32) }
+      74% { transform: scale(1.08) }
+      100% { transform: scale(1) }
+    }
+    @keyframes spark {
+      0% { opacity: 0; transform: scale(0.25) }
+      58% { opacity: 1; transform: scale(1.18) }
+      100% { opacity: 1; transform: scale(1) }
+    }
+  </style>
+  <rect class="button" x="28" y="33" width="16" height="9" rx="4" fill="#f97316"/>
+  <path d="M46 42 Q49 28 57 28 H71 Q79 28 82 42 Z" fill="#334155"/>
+  <rect x="16" y="40" width="96" height="64" rx="14" fill="#1e293b"/>
+  <path d="M16 54 Q16 40 30 40 H98 Q112 40 112 54 V58 H16 Z" fill="#334155"/>
+  <circle cx="96" cy="50" r="4" fill="#ef4444"/>
+  <circle cx="64" cy="72" r="24" fill="#0f172a" stroke="#94a3b8" stroke-width="4.5"/>
+  <g class="lens">
+    <circle cx="64" cy="72" r="16" fill="#0284c7" stroke="#38bdf8" stroke-width="3"/>
+    <circle cx="64" cy="72" r="8.5" fill="#0c4a6e"/>
+    <circle cx="58" cy="66" r="3.2" fill="#e0f2fe"/>
+  </g>
+  <g class="flash">
+    <path d="M96 12 Q96 25 109 25 Q96 25 96 38 Q96 25 83 25 Q96 25 96 12 Z" fill="#fbbf24"/>
+    <path d="M107 14 L112 9" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M85 14 L80 9" fill="none" stroke="#f59e0b" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

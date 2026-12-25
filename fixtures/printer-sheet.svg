@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Printer feeding sheet">
+  <style>
+    .sheet { animation: feed 1.8s ease-in-out infinite }
+    .led { animation: pulse-led 1.8s ease-in-out infinite }
+    @keyframes feed {
+      0% { transform: translateY(-6px); opacity: 1 }
+      55% { transform: translateY(12px); opacity: 1 }
+      74% { transform: translateY(20px); opacity: 0 }
+      80% { transform: translateY(-20px); opacity: 0 }
+      100% { transform: translateY(-6px); opacity: 1 }
+    }
+    @keyframes pulse-led {
+      0%, 100% { opacity: 1 }
+      50% { opacity: 0.35 }
+    }
+  </style>
+  <rect x="38" y="16" width="52" height="28" rx="4" fill="#f1f5f9" stroke="#64748b" stroke-width="3.5"/>
+  <rect x="28" y="68" width="72" height="14" rx="5" fill="#0f172a"/>
+  <g class="sheet">
+    <rect x="38" y="64" width="52" height="42" rx="4" fill="#ffffff" stroke="#475569" stroke-width="3.5"/>
+    <rect x="47" y="75" width="34" height="4.5" rx="2.2" fill="#3b82f6"/>
+    <rect x="47" y="84" width="26" height="4" rx="2" fill="#94a3b8"/>
+    <rect x="47" y="92" width="30" height="4" rx="2" fill="#cbd5e1"/>
+  </g>
+  <rect x="16" y="38" width="96" height="36" rx="10" fill="#334155"/>
+  <path d="M16 48 Q16 38 26 38 H102 Q112 38 112 48 V53 H16 Z" fill="#475569"/>
+  <rect x="32" y="66" width="64" height="6" rx="3" fill="#1e293b"/>
+  <circle class="led" cx="96" cy="52" r="4.5" fill="#10b981"/>
+  <circle cx="82" cy="52" r="3.5" fill="#94a3b8"/>
+</svg>

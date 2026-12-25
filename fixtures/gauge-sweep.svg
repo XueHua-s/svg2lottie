@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Gauge sweep loader">
+  <style>
+    .arc { animation: fill 820ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .needle { transform-origin: 64px 86px; animation: sweep 1000ms ease-in-out forwards }
+    @keyframes fill {
+      to { stroke-dashoffset: 0 }
+    }
+    @keyframes sweep {
+      0% { transform: rotate(-75deg) }
+      68% { transform: rotate(62deg) }
+      85% { transform: rotate(52deg) }
+      100% { transform: rotate(55deg) }
+    }
+  </style>
+  <path d="M20 86 A44 44 0 0 1 108 86" fill="none" stroke="#cbd5e1" stroke-width="12" stroke-linecap="round"/>
+  <path class="arc" d="M21.5 74.6 A44 44 0 0 1 100 60.8" fill="none" stroke="#0ea5e9" stroke-width="12"
+    stroke-linecap="round" stroke-dasharray="106 106" stroke-dashoffset="106"/>
+  <g stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round">
+    <line x1="33.1" y1="77.7" x2="29.2" y2="76.7"/>
+    <line x1="41.4" y1="63.4" x2="38.5" y2="60.5"/>
+    <line x1="64" y1="54" x2="64" y2="50"/>
+    <line x1="86.6" y1="63.4" x2="89.5" y2="60.5"/>
+    <line x1="94.9" y1="77.7" x2="98.8" y2="76.7"/>
+  </g>
+  <rect x="44" y="97" width="40" height="7" rx="3.5" fill="#94a3b8"/>
+  <g class="needle">
+    <path d="M61 86 L62.8 49 Q64 46 65.2 49 L67 86 Z" fill="#ef4444"/>
+  </g>
+  <circle cx="64" cy="86" r="9.5" fill="#475569"/>
+  <circle cx="64" cy="86" r="4.2" fill="#f8fafc"/>
+</svg>

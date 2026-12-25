@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Download complete">
+  <style>
+    .arrow { animation: drop 560ms ease-in-out forwards }
+    .progress { animation: draw 420ms ease-out 260ms forwards }
+    .check { animation: draw 320ms cubic-bezier(0.22, 1, 0.36, 1) 580ms forwards }
+    @keyframes drop {
+      0% { transform: translateY(-12px); opacity: 0 }
+      28% { transform: translateY(4px); opacity: 1 }
+      58% { transform: translateY(0px); opacity: 1 }
+      88%, 100% { transform: translateY(12px); opacity: 0 }
+    }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+  </style>
+  <path d="M26 76 V92 Q26 102 36 102 H92 Q102 102 102 92 V76" fill="none" stroke="#cbd5e1" stroke-width="8" stroke-linecap="round"/>
+  <path class="progress" d="M26 76 V92 Q26 102 36 102 H92 Q102 102 102 92 V76" fill="none" stroke="#10b981" stroke-width="8"
+    stroke-linecap="round" stroke-dasharray="124 124" stroke-dashoffset="124"/>
+  <g class="arrow" fill="none" stroke="#2563eb" stroke-width="8" stroke-linecap="round">
+    <path d="M64 24 V70"/>
+    <path d="M46 54 L64 72"/>
+    <path d="M82 54 L64 72"/>
+  </g>
+  <path class="check" d="M44 54 L58 68 L86 38" fill="none" stroke="#10b981" stroke-width="8" stroke-linecap="round"
+    stroke-dasharray="64 64" stroke-dashoffset="64"/>
+</svg>

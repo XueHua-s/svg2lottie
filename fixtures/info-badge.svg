@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Info badge">
+  <style>
+    .badge { transform-origin: 64px 64px; animation: scale-in 550ms ease-out forwards }
+    .stem { animation: draw 350ms ease-out 250ms forwards }
+    .dot { opacity: 0; transform-origin: 64px 41px; animation: dot-pop 350ms ease-out 500ms forwards }
+    @keyframes scale-in {
+      0% { transform: scale(.72) }
+      65% { transform: scale(1.06) }
+      100% { transform: scale(1) }
+    }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+    @keyframes dot-pop {
+      0% { opacity: 0; transform: scale(.25) }
+      68% { opacity: 1; transform: scale(1.22) }
+      100% { opacity: 1; transform: scale(1) }
+    }
+  </style>
+  <g class="badge">
+    <circle cx="64" cy="66" r="45" fill="#1d4ed8"/>
+    <circle cx="64" cy="62" r="45" fill="#2563eb"/>
+    <circle cx="64" cy="62" r="39" fill="#3b82f6"/>
+    <path class="stem" d="M64 58 V87" fill="none" stroke="#ffffff" stroke-width="10" stroke-linecap="round"
+      stroke-dasharray="32 32" stroke-dashoffset="32"/>
+    <circle class="dot" cx="64" cy="41" r="6" fill="#ffffff"/>
+  </g>
+</svg>

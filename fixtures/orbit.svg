@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Orbital loader">
+  <style>
+    .outer { transform-origin: 64px 64px; animation: spin-cw 2.4s linear infinite }
+    .inner { transform-origin: 64px 64px; animation: spin-ccw 1.2s linear infinite }
+    @keyframes spin-cw {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(360deg) }
+    }
+    @keyframes spin-ccw {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(-360deg) }
+    }
+  </style>
+  <circle cx="64" cy="64" r="46" fill="none" stroke="#94a3b8" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="64" cy="64" r="30" fill="none" stroke="#94a3b8" stroke-opacity="0.32" stroke-width="2"/>
+  <circle cx="64" cy="64" r="14" fill="#4f46e5"/>
+  <circle cx="59" cy="59" r="5" fill="#818cf8"/>
+  <g class="inner">
+    <path d="M94 64 A30 30 0 0 1 49 90" fill="none" stroke="#06b6d4" stroke-width="5" stroke-linecap="round"/>
+    <path d="M34 64 A30 30 0 0 1 53.7 35.8" fill="none" stroke="#22d3ee" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="94" cy="64" r="6" fill="#06b6d4"/>
+    <circle cx="94" cy="64" r="2.2" fill="#ecfeff"/>
+  </g>
+  <g class="outer">
+    <path d="M64 18 A46 46 0 0 1 107.2 79.7" fill="none" stroke="#6366f1" stroke-width="5" stroke-linecap="round"/>
+    <path d="M64 110 A46 46 0 0 1 20.8 48.3" fill="none" stroke="#a855f7" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="64" cy="18" r="7.5" fill="#7c3aed"/>
+    <circle cx="64" cy="18" r="3" fill="#f5f3ff"/>
+    <circle cx="64" cy="110" r="5" fill="#ec4899"/>
+  </g>
+</svg>

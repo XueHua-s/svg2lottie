@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Horizontal flipping card loader">
+  <style>
+    .card { transform-origin: 64px 64px; animation: flip 1.6s ease-in-out infinite }
+    .badge { transform-origin: 64px 56px; animation: pulse 1.6s ease-in-out infinite }
+    .shadow { transform-origin: 64px 114px; animation: shadow 1.6s ease-in-out infinite }
+    @keyframes flip {
+      0%, 100% { transform: scaleX(1) }
+      45%, 55% { transform: scaleX(-1) }
+    }
+    @keyframes pulse {
+      0%, 50%, 100% { transform: scale(1) }
+      25%, 75% { transform: scale(.86) }
+    }
+    @keyframes shadow {
+      0%, 45%, 55%, 100% { transform: scaleX(1); opacity: .28 }
+      22.5%, 77.5% { transform: scaleX(.24); opacity: .12 }
+    }
+  </style>
+  <ellipse class="shadow" cx="64" cy="114" rx="34" ry="4.5" fill="#64748b"/>
+  <g class="card">
+    <rect x="24" y="18" width="80" height="86" rx="16" fill="#4f46e5"/>
+    <rect x="30" y="24" width="68" height="74" rx="11" fill="#6366f1"/>
+    <rect x="37" y="31" width="14" height="9" rx="3" fill="#c7d2fe"/>
+    <rect x="40" y="80" width="48" height="5.5" rx="2.75" fill="#c7d2fe"/>
+    <rect x="48" y="89" width="32" height="4.5" rx="2.25" fill="#a5b4fc"/>
+    <g class="badge">
+      <circle cx="64" cy="56" r="16" fill="#f8fafc"/>
+      <path d="M64 45 L73 56 L64 67 L55 56 Z" fill="#06b6d4"/>
+    </g>
+  </g>
+</svg>

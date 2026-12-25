@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Clipboard checklist completed">
+  <style>
+    .c1 { animation: draw 280ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards }
+    .b1 { opacity: 0; animation: fade 240ms ease-out 240ms forwards }
+    .c2 { animation: draw 280ms cubic-bezier(0.22, 1, 0.36, 1) 460ms forwards }
+    .b2 { opacity: 0; animation: fade 240ms ease-out 600ms forwards }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+    @keyframes fade {
+      from { opacity: 0 }
+      to { opacity: 1 }
+    }
+  </style>
+  <rect x="24" y="24" width="80" height="90" rx="12" fill="#475569"/>
+  <rect x="32" y="32" width="64" height="74" rx="6" fill="#f8fafc"/>
+  <rect x="46" y="14" width="36" height="18" rx="6" fill="#64748b"/>
+  <circle cx="64" cy="21" r="3" fill="#e2e8f0"/>
+  <rect x="52" y="26" width="24" height="4" rx="2" fill="#94a3b8"/>
+  <rect x="39" y="45" width="16" height="16" rx="4" fill="#e2e8f0"/>
+  <rect x="61" y="50" width="27" height="6" rx="3" fill="#cbd5e1"/>
+  <rect class="b1" x="61" y="50" width="27" height="6" rx="3" fill="#10b981"/>
+  <rect x="39" y="71" width="16" height="16" rx="4" fill="#e2e8f0"/>
+  <rect x="61" y="76" width="22" height="6" rx="3" fill="#cbd5e1"/>
+  <rect class="b2" x="61" y="76" width="22" height="6" rx="3" fill="#10b981"/>
+  <path class="c1" d="M42 53 L45.5 56.5 Q46.5 57.5 47.5 56.5 L53.5 49.5" fill="none" stroke="#10b981" stroke-width="3.6"
+    stroke-linecap="round" stroke-dasharray="22 22" stroke-dashoffset="22"/>
+  <path class="c2" d="M42 79 L45.5 82.5 Q46.5 83.5 47.5 82.5 L53.5 75.5" fill="none" stroke="#10b981" stroke-width="3.6"
+    stroke-linecap="round" stroke-dasharray="22 22" stroke-dashoffset="22"/>
+</svg>

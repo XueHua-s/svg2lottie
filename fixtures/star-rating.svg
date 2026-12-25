@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Star rating pop">
+  <style>
+    .star { transform-origin: 64px 64px; animation: spring 560ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .spark { opacity: 0; animation: draw 340ms ease-out 260ms forwards }
+    @keyframes spring {
+      0% { transform: scale(0.4) }
+      62% { transform: scale(1.15) }
+      100% { transform: scale(1) }
+    }
+    @keyframes draw {
+      0% { opacity: 0; stroke-dashoffset: 16 }
+      20% { opacity: 1 }
+      100% { opacity: 1; stroke-dashoffset: 0 }
+    }
+  </style>
+  <circle cx="64" cy="64" r="44" fill="#fbbf24" fill-opacity="0.14" stroke="#f59e0b" stroke-opacity="0.3" stroke-width="3"/>
+  <g fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round">
+    <path class="spark" d="M89.3 29.2 L96.3 19.5" stroke-dasharray="16 16" stroke-dashoffset="16"/>
+    <path class="spark" d="M104.9 77.3 L116.3 81.0" stroke-dasharray="16 16" stroke-dashoffset="16"/>
+    <path class="spark" d="M64 107 L64 119" stroke-dasharray="16 16" stroke-dashoffset="16"/>
+    <path class="spark" d="M23.1 77.3 L11.7 81.0" stroke-dasharray="16 16" stroke-dashoffset="16"/>
+    <path class="spark" d="M38.7 29.2 L31.7 19.5" stroke-dasharray="16 16" stroke-dashoffset="16"/>
+  </g>
+  <g class="star">
+    <polygon points="64,29 74,53.2 100.1,55.3 80.2,72.3 86.3,97.7 64,84 41.7,97.7 47.8,72.3 27.9,55.3 54,53.2" fill="#d97706"/>
+    <polygon points="64,26 74,50.2 100.1,52.3 80.2,69.3 86.3,94.7 64,81 41.7,94.7 47.8,69.3 27.9,52.3 54,50.2" fill="#f59e0b"/>
+    <polygon points="64,26 74,50.2 100.1,52.3 80.2,69.3 86.3,94.7 64,81" fill="#fbbf24"/>
+    <polygon points="64,37 69.5,51.2 84,52.4 73,62 76.4,76.3 64,68.8 51.6,76.3 55,62 44,52.4 58.5,51.2" fill="#fde047"/>
+  </g>
+</svg>
