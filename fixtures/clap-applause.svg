@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Applause reaction">
+  <style>
+    .badge { transform-origin: 64px 74px; animation: pulse2 800ms ease-in-out forwards }
+    .ray1 { animation: draw 280ms ease-out 140ms forwards }
+    .ray2 { animation: draw 280ms ease-out 220ms forwards }
+    .ray3 { animation: draw 280ms ease-out 300ms forwards }
+    @keyframes pulse2 {
+      0% { transform: scale(1) }
+      18% { transform: scale(1.1) }
+      36% { transform: scale(.96) }
+      56% { transform: scale(1.08) }
+      76% { transform: scale(.98) }
+      100% { transform: scale(1) }
+    }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+  </style>
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <path class="ray1" d="M38 28 L29 17" stroke="#f43f5e" stroke-dasharray="18 18" stroke-dashoffset="18"/>
+    <path class="ray2" d="M64 22 V10" stroke="#f59e0b" stroke-dasharray="16 16" stroke-dashoffset="16"/>
+    <path class="ray3" d="M90 28 L99 17" stroke="#38bdf8" stroke-dasharray="18 18" stroke-dashoffset="18"/>
+  </g>
+  <g class="badge">
+    <circle cx="64" cy="77" r="42" fill="#d97706" fill-opacity="0.18"/>
+    <circle cx="64" cy="74" r="42" fill="#fef3c7" stroke="#f59e0b" stroke-width="5"/>
+    <path d="M44 87 C36 80 35 70 40 64 L54 48 Q58 44 62 47 Q65 50 62 55 L56 62 L66 51 Q70 47 74 51 Q77 54 74 59 L63 72 L52 89 Z" fill="#c2410c"/>
+    <path d="M51 94 C44 88 43 79 49 72 L67 51 Q71 47 75 50 Q78 53 75 58 L69 65 L78 55 Q82 51 86 55 Q89 58 86 63 L79 71 L86 64 Q89 60 93 64 Q96 67 93 72 L78 90 C70 99 58 100 51 94 Z" fill="#f59e0b" stroke="#fef3c7" stroke-width="2.5"/>
+    <path d="M57 86 Q65 92 74 84" fill="none" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

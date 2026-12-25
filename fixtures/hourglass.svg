@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Hourglass timer">
+  <style>
+    .frame { transform-origin: 64px 64px; animation: flip 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite }
+    .sand-top { transform-origin: 64px 60px; animation: drain 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite }
+    .sand-bottom { transform-origin: 64px 90px; animation: fill-sand 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite }
+    .stream { transform-origin: 64px 61px; animation: stream 2.4s linear infinite }
+    @keyframes flip {
+      0%, 72% { transform: rotate(0deg) }
+      96%, 100% { transform: rotate(180deg) }
+    }
+    @keyframes drain {
+      0% { transform: scale(1, 1); opacity: 1 }
+      62% { transform: scale(.22, .14); opacity: 1 }
+      70%, 100% { transform: scale(.1, .05); opacity: 0 }
+    }
+    @keyframes fill-sand {
+      0%, 6% { transform: scale(.1, .05); opacity: 0 }
+      16% { transform: scale(.36, .24); opacity: 1 }
+      68%, 100% { transform: scale(1, 1); opacity: 1 }
+    }
+    @keyframes stream {
+      0% { transform: scale(1, .05); opacity: 0 }
+      6%, 64% { transform: scale(1, 1); opacity: 1 }
+      70%, 100% { transform: scale(1, .05); opacity: 0 }
+    }
+  </style>
+  <g class="frame">
+    <path d="M38 28 H90 V38 C90 54 70 59 70 64 C70 69 90 74 90 90 V100 H38 V90 C38 74 58 69 58 64 C58 59 38 54 38 38 Z"
+      fill="#e0f2fe" stroke="#3b82f6" stroke-width="4"/>
+    <path class="sand-top" d="M44 38 H84 C84 51 67 57 64 60 C61 57 44 51 44 38 Z" fill="#f59e0b"/>
+    <line class="stream" x1="64" y1="61" x2="64" y2="90" stroke="#f59e0b" stroke-width="3" stroke-linecap="round"/>
+    <path class="sand-bottom" d="M84 90 H44 C44 77 61 71 64 68 C67 71 84 77 84 90 Z" fill="#f59e0b"/>
+    <rect x="30" y="18" width="68" height="10" rx="5" fill="#334155"/>
+    <rect x="42" y="21" width="44" height="4" rx="2" fill="#64748b"/>
+    <rect x="30" y="100" width="68" height="10" rx="5" fill="#334155"/>
+    <rect x="42" y="103" width="44" height="4" rx="2" fill="#64748b"/>
+  </g>
+</svg>

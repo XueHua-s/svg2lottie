@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Padlock unlocked">
+  <style>
+    .shackle-lift { animation: lift 420ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .shackle-turn { transform-origin: 84px 60px; animation: swing 380ms cubic-bezier(0.22, 1, 0.36, 1) 140ms forwards }
+    .body { transform-origin: 64px 84px; animation: recoil 440ms ease-in-out 100ms forwards }
+    .keyhole-glow { opacity: 0; transform-origin: 64px 84px; animation: glow-pop 380ms cubic-bezier(0.22, 1, 0.36, 1) 340ms forwards }
+    .badge { opacity: 0; transform-origin: 96px 100px; animation: badge-pop 400ms cubic-bezier(0.22, 1, 0.36, 1) 360ms forwards }
+    @keyframes lift {
+      from { transform: translateY(0px) }
+      to { transform: translateY(-12px) }
+    }
+    @keyframes swing {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(15deg) }
+    }
+    @keyframes recoil {
+      0%, 100% { transform: scale(1, 1) }
+      35% { transform: scale(1.05, 0.95) }
+      70% { transform: scale(0.98, 1.03) }
+    }
+    @keyframes glow-pop {
+      0% { opacity: 0; transform: scale(0.45) }
+      65% { opacity: 1; transform: scale(1.15) }
+      100% { opacity: 1; transform: scale(1) }
+    }
+    @keyframes badge-pop {
+      0% { opacity: 0; transform: scale(0.3) }
+      65% { opacity: 1; transform: scale(1.16) }
+      100% { opacity: 1; transform: scale(1) }
+    }
+  </style>
+  <g class="shackle-lift">
+    <g class="shackle-turn" fill="none" stroke-linecap="round">
+      <path d="M44 62 V46 C44 33 53 25 64 25 C75 25 84 33 84 46 V72" stroke="#64748b" stroke-width="10"/>
+      <path d="M44 60 V46 C44 35 52 28 62 27" stroke="#94a3b8" stroke-width="3"/>
+    </g>
+  </g>
+  <g class="body">
+    <rect x="28" y="60" width="72" height="54" rx="14" fill="#1e293b"/>
+    <rect x="28" y="56" width="72" height="52" rx="14" fill="#334155"/>
+    <path d="M58 56 H86 Q100 56 100 70 V96 Q68 88 58 56 Z" fill="#475569"/>
+    <circle cx="64" cy="77" r="8" fill="#0f172a"/>
+    <rect x="60.5" y="80" width="7" height="14" rx="3.5" fill="#0f172a"/>
+    <g class="keyhole-glow">
+      <circle cx="64" cy="77" r="5.5" fill="#34d399"/>
+      <rect x="61.5" y="80" width="5" height="12" rx="2.5" fill="#34d399"/>
+    </g>
+  </g>
+  <g class="badge">
+    <circle cx="96" cy="100" r="17" fill="#ffffff"/>
+    <circle cx="96" cy="100" r="14" fill="#10b981"/>
+    <path d="M90 100 L93.5 103.5 Q94.5 104.5 95.5 103.5 L103 96" fill="none" stroke="#ffffff" stroke-width="3.5" stroke-linecap="round"/>
+  </g>
+</svg>

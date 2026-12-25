@@ -8,6 +8,22 @@ import type { Browser, Page } from 'playwright-core';
 
 const site = 'https://svg2lottie.pages.dev';
 const sample = 'examples/react-native/';
+const CATEGORIES = ['loaders', 'icons', 'interactions', 'status'] as const;
+const LOCALES = [
+  { code: 'en', prefix: '/', htmlLang: 'en', ogLocale: 'en_US', imgSuffix: '' },
+  { code: 'zh', prefix: '/zh/', htmlLang: 'zh-CN', ogLocale: 'zh_CN', imgSuffix: '-zh' },
+  { code: 'ja', prefix: '/ja/', htmlLang: 'ja', ogLocale: 'ja_JP', imgSuffix: '' },
+  { code: 'ko', prefix: '/ko/', htmlLang: 'ko', ogLocale: 'ko_KR', imgSuffix: '' },
+  { code: 'es', prefix: '/es/', htmlLang: 'es', ogLocale: 'es_ES', imgSuffix: '' },
+  { code: 'fr', prefix: '/fr/', htmlLang: 'fr', ogLocale: 'fr_FR', imgSuffix: '' },
+  { code: 'de', prefix: '/de/', htmlLang: 'de', ogLocale: 'de_DE', imgSuffix: '' },
+  { code: 'pt', prefix: '/pt/', htmlLang: 'pt', ogLocale: 'pt_BR', imgSuffix: '' },
+] as const;
+type Locale = (typeof LOCALES)[number];
+const HREFLANGS: readonly (readonly [string, string])[] = [
+  ['en', '/'], ['zh-CN', '/zh/'], ['zh-Hans', '/zh/'], ['ja', '/ja/'], ['ko', '/ko/'],
+  ['es', '/es/'], ['fr', '/fr/'], ['de', '/de/'], ['pt', '/pt/'], ['x-default', '/'],
+];
 
 async function verifyExample(svg: string, json: string) {
   const cwd = await mkdtemp(join(tmpdir(), 'pulse-example-'));
@@ -40,10 +56,7 @@ function headingCountOutsideFences(markdown: string) {
   let inFence = false;
   let count = 0;
   for (const line of markdown.split('\n')) {
-    if (/^```/.test(line)) {
-      inFence = !inFence;
-      continue;
-    }
+    if (/^```/.test(line)) { inFence = !inFence; continue; }
     if (!inFence && /^# /.test(line)) count++;
   }
   return count;
@@ -73,36 +86,41 @@ async function checkRepoDiscoveryConfig() {
   assert.match(playground, /<meta\s+name="robots"\s+content="noindex,\s*nofollow"\s*\/?>/i);
 }
 
-async function checkPage(page: Page, url: string, zh: boolean, suffix: string, converterTitle: string) {
+async function checkPage(page: Page, url: string, locale: Locale, suffix: string, converterTitle: string) {
   const guide = suffix === 'react-native/';
   const gallery = suffix === 'examples/';
-  const path = (zh ? '/zh/' : '/') + suffix;
+  const path = locale.prefix + suffix;
   const response = await page.goto(url + path);
   assert.equal(response?.status(), 200, path);
   assert.doesNotMatch(response.headers()['x-robots-tag'] ?? '', /noindex/i);
-  assert.equal(await page.locator('html').getAttribute('lang'), zh ? 'zh-CN' : 'en');
-  assert.equal(await page.locator('h1').count(), 1);
-  assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 0);
-  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), site + path);
-  assert.equal(await page.locator('link[rel=describedby]').getAttribute('href'), '/llms.txt');
+  assert.equal(await page.locator('html').getAttribute('lang'), locale.htmlLang, path);
+  assert.equal(await page.locator('h1').count(), 1, path);
+  assert.equal(await page.locator('meta[name=robots][content*=noindex]').count(), 0, path);
+  assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'), site + path, path);
+  assert.equal(await page.locator('link[rel=describedby]').getAttribute('href'), '/llms.txt', path);
   assert.equal(await page.locator('link[rel=alternate][type="text/plain"][href="/llms-full.txt"]').count(), 1, path);
   const icons = await page.locator('link[rel=icon]').evaluateAll(nodes => nodes.map(node => node.getAttribute('href') ?? ''));
   assert.ok(icons.length > 0 && icons.every(href => href.startsWith('/') && !href.startsWith('data:')), path);
-  assert.equal(await page.locator('meta[property="og:locale:alternate"]').getAttribute('content'), zh ? 'en_US' : 'zh_CN');
+  assert.equal(await page.locator('meta[property="og:locale"]').getAttribute('content'), locale.ogLocale, path);
+  const altOg = await page.locator('meta[property="og:locale:alternate"]').evaluateAll(
+    nodes => nodes.map(node => node.getAttribute('content') ?? '').sort(),
+  );
+  assert.deepEqual(altOg, LOCALES.filter(item => item.code !== locale.code).map(item => item.ogLocale).sort(), path);
   assert.equal(await page.locator('meta[property="og:image:width"]').getAttribute('content'), '1200');
   assert.equal(await page.locator('meta[property="og:image:height"]').getAttribute('content'), '630');
   assert.equal(await page.locator('meta[property="og:image:type"]').getAttribute('content'), 'image/png');
-  const expectedImage = site + '/' + (guide ? 'react-native' : gallery ? 'examples' : 'converter') + (zh ? '-zh' : '') + '.png';
+  const expectedImage = site + '/' + (guide ? 'react-native' : gallery ? 'examples' : 'converter') + locale.imgSuffix + '.png';
   assert.equal(await page.locator('meta[property="og:image"]').getAttribute('content'), expectedImage, path);
   assert.equal(await page.locator('meta[name="twitter:image"]').getAttribute('content'), expectedImage, path);
   const ogAlt = await page.locator('meta[property="og:image:alt"]').getAttribute('content');
   const twAlt = await page.locator('meta[name="twitter:image:alt"]').getAttribute('content');
   assert.ok(ogAlt && ogAlt === twAlt, path);
   if (guide || gallery) assert.notEqual(ogAlt, converterTitle, path);
-  for (const lang of ['en', 'zh-CN', 'x-default']) {
-    const link = page.locator('link[hreflang="' + lang + '"]');
-    assert.equal(await link.getAttribute('href'), site + (lang === 'zh-CN' ? '/zh/' : '/') + suffix);
+  for (const [hreflang, prefix] of HREFLANGS) {
+    assert.equal(await page.locator(`link[hreflang="${hreflang}"]`).getAttribute('href'), site + prefix + suffix, path);
   }
+  assert.equal(await page.locator('.lang-menu .lang-list a').count(), LOCALES.length, path);
+  assert.equal(await page.locator('.lang-menu .lang-list a[aria-current="true"]').getAttribute('href'), path, path);
   const schemas = await page.locator('script[type="application/ld+json"]').evaluateAll(
     nodes => nodes.map(node => JSON.parse(node.textContent ?? '')),
   );
@@ -111,7 +129,7 @@ async function checkPage(page: Page, url: string, zh: boolean, suffix: string, c
   assert.equal(data['@type'], guide ? 'TechArticle' : gallery ? 'CollectionPage' : 'WebApplication');
   assert.match(String(data['@id'] ?? ''), /^https:\/\//);
   assert.equal(data.isPartOf?.['@type'], 'WebSite');
-  assert.equal(data.isPartOf?.inLanguage, zh ? 'zh-CN' : 'en');
+  assert.equal(data.isPartOf?.inLanguage, locale.htmlLang, path);
   assert.match(String(data.publisher?.logo?.url ?? ''), /^https:\/\//);
   assert.deepEqual(data.image, { '@type': 'ImageObject', url: expectedImage, width: 1200, height: 630, caption: ogAlt });
   assert.equal(data.url, site + path);
@@ -119,7 +137,7 @@ async function checkPage(page: Page, url: string, zh: boolean, suffix: string, c
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), path);
   if (gallery) {
     const count = await page.locator('article').count();
-    assert.ok(count > 0);
+    assert.equal(count, 100, path);
     assert.equal(data.mainEntity.numberOfItems, count);
     assert.equal(data.mainEntity.itemListElement.length, count);
     assert.equal(data.hasPart?.distribution?.['@type'], 'DataDownload');
@@ -134,16 +152,16 @@ async function checkPage(page: Page, url: string, zh: boolean, suffix: string, c
     const parts = Array.isArray(data.hasPart) ? data.hasPart : [data.hasPart];
     const howTo = parts.find((part: { '@type'?: string }) => part?.['@type'] === 'HowTo');
     assert.ok(howTo && Array.isArray(howTo.step) && howTo.step.length >= 4, path);
-    if (zh) {
+    if (locale.code !== 'en') {
       const aboutNames = (data.about ?? []).map((item: { name?: string }) => item?.name);
-      assert.ok(!aboutNames.includes('SVG animation'), 'ZH TechArticle about should be localized');
+      assert.ok(!aboutNames.includes('SVG animation'), locale.code + ' TechArticle about should be localized');
     }
     assert.equal(await page.locator('a[download]').count(), 2);
   } else {
     assert.match(String(data.softwareVersion ?? ''), /^\d+\.\d+\.\d+/);
     assert.match(String(data.logo ?? ''), /^https:\/\//);
     assert.deepEqual(data.screenshot, { '@type': 'ImageObject', url: expectedImage, width: 1200, height: 630, caption: ogAlt });
-    if (zh) {
+    if (locale.code === 'zh') {
       assert.match(String(data.keywords ?? ''), /SVG 转 Lottie/);
       assert.ok(Array.isArray(data.featureList) && data.featureList.every((item: string) => /[\u4e00-\u9fff]/.test(item)));
     }
@@ -154,7 +172,7 @@ async function checkPage(page: Page, url: string, zh: boolean, suffix: string, c
     const faqCount = await page.locator('#faq .faq-item').count();
     assert.ok(faqCount >= 5);
     assert.equal(faqSchema['@type'], 'FAQPage');
-    assert.equal(faqSchema.inLanguage, zh ? 'zh-CN' : 'en');
+    assert.equal(faqSchema.inLanguage, locale.htmlLang);
     assert.equal(faqSchema.mainEntity.length, faqCount);
   }
   return await page.title();
@@ -186,21 +204,17 @@ export async function testDiscovery(browser: Browser, url: string) {
       };
     }, xml);
     assert.equal(parseErrors, 0);
-    assert.deepEqual(paths.sort(), ['/', '/zh/', '/react-native/', '/zh/react-native/', '/examples/', '/zh/examples/'].map(path => site + path).sort());
-    assert.equal(alternates, paths.length * 3);
+    const expectedPaths = LOCALES.flatMap(({ prefix }) => ['', 'react-native/', 'examples/'].map(route => site + prefix + route));
+    assert.equal(paths.length, 24);
+    assert.deepEqual(paths.sort(), expectedPaths.sort());
+    assert.equal(alternates, paths.length * HREFLANGS.length);
     for (const asset of [
-      ['/favicon.svg', /image\/svg\+xml/],
-      ['/favicon.ico', /icon|octet-stream/],
-      ['/apple-touch-icon.png', /image\/png/],
-      ['/icon-192.png', /image\/png/],
-      ['/icon-512.png', /image\/png/],
-      ['/site.webmanifest', /manifest\+json|json/],
-      ['/converter.png', /image\/png/],
-      ['/converter-zh.png', /image\/png/],
-      ['/examples.png', /image\/png/],
-      ['/examples-zh.png', /image\/png/],
-      ['/react-native.png', /image\/png/],
-      ['/react-native-zh.png', /image\/png/],
+      ['/favicon.svg', /image\/svg\+xml/], ['/favicon.ico', /icon|octet-stream/],
+      ['/apple-touch-icon.png', /image\/png/], ['/icon-192.png', /image\/png/],
+      ['/icon-512.png', /image\/png/], ['/site.webmanifest', /manifest\+json|json/],
+      ['/converter.png', /image\/png/], ['/converter-zh.png', /image\/png/],
+      ['/examples.png', /image\/png/], ['/examples-zh.png', /image\/png/],
+      ['/react-native.png', /image\/png/], ['/react-native-zh.png', /image\/png/],
     ] as const) {
       await get(asset[0], asset[1]);
     }
@@ -208,27 +222,35 @@ export async function testDiscovery(browser: Browser, url: string) {
     for (const key of ['name', 'version', 'license', 'homepage', 'repository', 'llmsTxt']) {
       assert.ok(catalog[key], 'catalog.json missing ' + key);
     }
-    assert.ok(Array.isArray(catalog.examples) && catalog.examples.length > 0);
+    assert.deepEqual(catalog.languages, LOCALES.map(item => item.code));
+    assert.equal(catalog.count, 100);
+    assert.ok(Array.isArray(catalog.examples) && catalog.examples.length === 100);
+    const categoryCounts = new Map<string, number>();
     for (const item of catalog.examples) {
-      assert.ok(item.summary?.en && item.summary?.zh, item.id + ' missing summary');
+      categoryCounts.set(item.category, (categoryCounts.get(item.category) ?? 0) + 1);
+      for (const locale of LOCALES) {
+        assert.ok(item.name?.[locale.code], `${item.id} missing name.${locale.code}`);
+        assert.ok(item.summary?.[locale.code], `${item.id} missing summary.${locale.code}`);
+        assert.ok(item.prompt?.[locale.code], `${item.id} missing prompt.${locale.code}`);
+        assert.equal(item.edits?.[locale.code], site + locale.prefix + '#' + item.id, `${item.id} edits.${locale.code}`);
+      }
       assert.ok(Array.isArray(item.features) && item.features.length > 0, item.id + ' missing features');
-      assert.ok(String(item.editZh ?? '').startsWith(site + '/zh/#'), item.id + ' missing editZh');
-      assert.ok(String(item.galleryUrl ?? '').startsWith(site + '/examples/#'), item.id + ' missing galleryUrl');
+      assert.equal(item.editZh, site + '/zh/#' + item.id, item.id + ' editZh');
+      assert.equal(item.galleryUrl, site + '/examples/#' + item.id, item.id + ' galleryUrl');
     }
+    for (const category of CATEGORIES) assert.equal(categoryCounts.get(category), 25, 'category ' + category);
     const index = await get('/llms.txt', /^text\/plain/);
     const full = await get('/llms-full.txt', /^text\/plain/);
     assert.equal(headingCountOutsideFences(full), 1, 'llms-full.txt should have a single H1');
-    assert.ok(index.includes(site + '/examples/catalog.json'));
-    assert.ok(index.includes(site + '/#reconnect'));
-    assert.ok(index.includes(site + '/#faq'));
-    for (const term of ['## Frequently asked questions', '## 中文概览', '120,000', '1 MiB', 'CompileWarning', 'compile_svg_with_diagnostics']) {
+    for (const term of [site + '/examples/catalog.json', site + '/#reconnect', site + '/#faq', '100']) {
+      assert.ok(index.includes(term), 'llms.txt missing ' + term);
+    }
+    for (const term of ['## Frequently asked questions', '## 中文概览', '## Multilingual website editions', '120,000', '1 MiB', 'CompileWarning', 'compile_svg_with_diagnostics']) {
       assert.ok(full.includes(term), 'llms-full.txt missing ' + term);
     }
     for (const doc of [index, full]) {
-      assert.ok(doc.includes('compileWithDiagnostics'));
-      assert.ok(doc.includes('npx svg2lottie'));
+      assert.ok(doc.includes('compileWithDiagnostics') && doc.includes('npx svg2lottie') && doc.includes('main/docs/mobile-playback.md'));
       assert.ok(!/upcoming|next npm release/i.test(doc));
-      assert.ok(doc.includes('main/docs/mobile-playback.md'));
     }
     assert.match(index, /^# svg2lottie\n/);
     for (const path of [...paths, site + '/llms-full.txt', site + '/examples/pulse.json', site + '/examples/pulse.svg']) {
@@ -242,14 +264,13 @@ export async function testDiscovery(browser: Browser, url: string) {
     }
     assert.ok(full.includes(svg.trim()));
     await verifyExample(svg, json);
-    for (const zh of [false, true]) {
-      await page.setViewportSize({ width: zh ? 375 : 1366, height: 812 });
-      const converterTitle = await checkPage(page, url, zh, '', '');
-      for (const route of ['react-native/', 'examples/']) await checkPage(page, url, zh, route, converterTitle);
+    for (const [indexPos, locale] of LOCALES.entries()) {
+      await page.setViewportSize({ width: indexPos % 2 === 1 ? 375 : 1366, height: 812 });
+      const converterTitle = await checkPage(page, url, locale, '', '');
+      for (const route of ['react-native/', 'examples/']) await checkPage(page, url, locale, route, converterTitle);
     }
-    const missing = await page.request.get(url + '/unknown-discovery-page/');
-    assert.equal(missing.status(), 404);
-    console.log('Static bilingual pages, sitemap, agent docs, 404 and 78/108-frame asset builds verified');
+    assert.equal((await page.request.get(url + '/unknown-discovery-page/')).status(), 404);
+    console.log('Static 8-language pages (24 routes), sitemap, 100-item catalog, agent docs, 404 and pulse asset verified');
   } finally {
     await page.close();
   }

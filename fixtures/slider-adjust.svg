@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Slider adjustment">
+  <style>
+    .fill-rail { animation: rail 1s ease-in-out infinite alternate }
+    .thumb { animation: glide 1s ease-in-out infinite alternate }
+    @keyframes rail {
+      from { stroke-dashoffset: 76 }
+      to { stroke-dashoffset: 16 }
+    }
+    @keyframes glide {
+      from { transform: translateX(0px) }
+      to { transform: translateX(60px) }
+    }
+  </style>
+  <path d="M22 84 H106" fill="none" stroke="#cbd5e1" stroke-width="12" stroke-linecap="round"/>
+  <path class="fill-rail" d="M22 84 H106" fill="none" stroke="#4f46e5" stroke-width="12" stroke-linecap="round"
+    stroke-dasharray="88 88" stroke-dashoffset="76"/>
+  <g class="thumb">
+    <rect x="16" y="34" width="36" height="24" rx="8" fill="#1e293b"/>
+    <polygon points="29,57 39,57 34,63" fill="#1e293b"/>
+    <rect x="23" y="43.5" width="13" height="5" rx="2.5" fill="#38bdf8"/>
+    <circle cx="42" cy="46" r="2.6" fill="#a5b4fc"/>
+    <circle cx="34" cy="86" r="15" fill="#0f172a" fill-opacity="0.14"/>
+    <circle cx="34" cy="84" r="14" fill="#ffffff" stroke="#4f46e5" stroke-width="4.5"/>
+    <circle cx="34" cy="84" r="5" fill="#4f46e5"/>
+  </g>
+</svg>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Bullseye target loader">
+  <style>
+    .r1 { animation: draw 440ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .r2 { animation: draw 400ms cubic-bezier(0.22, 1, 0.36, 1) 200ms forwards }
+    .r3 { animation: draw 360ms cubic-bezier(0.22, 1, 0.36, 1) 400ms forwards }
+    .center { opacity: 0; transform-origin: 64px 64px; animation: pop 320ms ease-out 680ms forwards }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.2); opacity: 0 }
+      68% { transform: scale(1.22); opacity: 1 }
+      100% { transform: scale(1); opacity: 1 }
+    }
+  </style>
+  <g fill="none" stroke="#e2e8f0" stroke-width="2.5">
+    <circle cx="64" cy="64" r="44"/>
+    <circle cx="64" cy="64" r="30"/>
+    <circle cx="64" cy="64" r="17"/>
+  </g>
+  <g stroke="#cbd5e1" stroke-width="3" stroke-linecap="round">
+    <line x1="64" y1="10" x2="64" y2="16"/>
+    <line x1="64" y1="112" x2="64" y2="118"/>
+    <line x1="10" y1="64" x2="16" y2="64"/>
+    <line x1="112" y1="64" x2="118" y2="64"/>
+  </g>
+  <circle class="r1" cx="64" cy="64" r="44" fill="none" stroke="#ef4444" stroke-width="8" stroke-linecap="round"
+    stroke-dasharray="280 280" stroke-dashoffset="280"/>
+  <circle class="r2" cx="64" cy="64" r="30" fill="none" stroke="#f97316" stroke-width="8" stroke-linecap="round"
+    stroke-dasharray="192 192" stroke-dashoffset="192"/>
+  <circle class="r3" cx="64" cy="64" r="17" fill="none" stroke="#f59e0b" stroke-width="7" stroke-linecap="round"
+    stroke-dasharray="110 110" stroke-dashoffset="110"/>
+  <g class="center">
+    <circle cx="64" cy="64" r="8.5" fill="#ef4444"/>
+    <circle cx="61.5" cy="61.5" r="2.8" fill="#fecaca"/>
+  </g>
+</svg>

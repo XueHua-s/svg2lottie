@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Radar scanner">
+  <style>
+    .sweep { transform-origin: 64px 64px; animation: sweep 2s linear infinite }
+    .ping { animation: ping 2s ease-out infinite }
+    .blip { animation: blip 2s ease-out infinite }
+    .p1 { transform-origin: 88px 40px; animation-delay: -1750ms }
+    .p2 { transform-origin: 42px 86px; animation-delay: -750ms }
+    @keyframes sweep {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(360deg) }
+    }
+    @keyframes ping {
+      0% { transform: scale(.5); opacity: 0 }
+      8% { transform: scale(.85); opacity: 1 }
+      44%, 100% { transform: scale(2.1); opacity: 0 }
+    }
+    @keyframes blip {
+      0% { transform: scale(.8); opacity: .25 }
+      8% { transform: scale(1.25); opacity: 1 }
+      55% { transform: scale(1); opacity: .82 }
+      100% { transform: scale(.8); opacity: .25 }
+    }
+  </style>
+  <circle cx="64" cy="64" r="52" fill="#0d2b2e" stroke="#14b8a6" stroke-width="3.5"/>
+  <circle cx="64" cy="64" r="36" fill="none" stroke="#1b545a" stroke-width="1.8"/>
+  <circle cx="64" cy="64" r="20" fill="none" stroke="#1b545a" stroke-width="1.8"/>
+  <path d="M64 14 V114 M14 64 H114" fill="none" stroke="#1b545a" stroke-width="1.5"/>
+  <g class="sweep">
+    <path d="M64 64 L23.5 35.6 A49.5 49.5 0 0 1 64 14.5 Z" fill="#2dd4bf" fill-opacity="0.16"/>
+    <path d="M64 64 L43.1 19.1 A49.5 49.5 0 0 1 64 14.5 Z" fill="#2dd4bf" fill-opacity="0.28"/>
+    <line x1="64" y1="64" x2="64" y2="14.5" stroke="#5eead4" stroke-width="3" stroke-linecap="round"/>
+  </g>
+  <circle class="ping p1" cx="88" cy="40" r="5" fill="none" stroke="#34d399" stroke-width="2.5"/>
+  <circle class="blip p1" cx="88" cy="40" r="4.2" fill="#34d399"/>
+  <circle class="ping p2" cx="42" cy="86" r="5" fill="none" stroke="#34d399" stroke-width="2.5"/>
+  <circle class="blip p2" cx="42" cy="86" r="4.2" fill="#34d399"/>
+  <circle cx="64" cy="64" r="5" fill="#5eead4"/>
+  <circle cx="64" cy="64" r="2" fill="#0d2b2e"/>
+</svg>

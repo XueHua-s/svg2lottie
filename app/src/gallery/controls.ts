@@ -1,6 +1,6 @@
 import lottie, { type AnimationItem } from 'lottie-web/build/player/lottie_light';
 
-function attachMotion(tile: HTMLElement, reduced: MediaQueryList, queueIdle: (start: () => void) => void) {
+function attachMotion(tile: HTMLElement, reduced: MediaQueryList, queueIdle: (start: () => boolean) => void) {
   const container = tile.querySelector<HTMLElement>('.motion')!;
   const button = tile.querySelector<HTMLButtonElement>('.motion-control')!;
   const label = tile.querySelector('h2')!.textContent ?? '';
@@ -34,8 +34,8 @@ function attachMotion(tile: HTMLElement, reduced: MediaQueryList, queueIdle: (st
     player = null;
   }
 
-  function initPlayer() {
-    if (started) return;
+  function initPlayer(): boolean {
+    if (started) return false;
     started = true;
     const instance = lottie.loadAnimation({
       container, path: container.dataset.json!, renderer: 'svg', loop, autoplay: false,
@@ -58,6 +58,7 @@ function attachMotion(tile: HTMLElement, reduced: MediaQueryList, queueIdle: (st
       ended = true;
       update();
     });
+    return true;
   }
 
   const observer = new IntersectionObserver(([entry]) => {
@@ -100,27 +101,96 @@ function attachClipboard(tile: HTMLElement) {
   });
 }
 
+function bindToolbar(root: HTMLElement, tiles: NodeListOf<HTMLElement>) {
+  const modeButtons = root.querySelectorAll<HTMLButtonElement>('button[data-filter]');
+  const categoryButtons = root.querySelectorAll<HTMLButtonElement>('.category-bar button[data-category]');
+  const searchInput = root.querySelector<HTMLInputElement>('.gallery-search');
+  const clearButton = root.querySelector<HTMLButtonElement>('.search-clear');
+  const backdropToggle = root.querySelector<HTMLButtonElement>('[data-backdrop-toggle]');
+  const countLabel = root.querySelector<HTMLElement>('.gallery-count');
+  const emptyState = root.querySelector<HTMLElement>('.gallery-empty');
+  const resetButton = root.querySelector<HTMLButtonElement>('.gallery-reset');
+
+  let activeMode = 'all';
+  let activeCategory = 'all';
+
+  function applyFilters() {
+    const query = searchInput?.value.trim().toLowerCase() ?? '';
+    const tokens = query ? query.split(/\s+/) : [];
+    let visible = 0;
+    tiles.forEach(tile => {
+      const modeOk = activeMode === 'all' || tile.dataset.mode === activeMode;
+      const categoryOk = activeCategory === 'all' || tile.dataset.category === activeCategory;
+      const haystack = tile.dataset.search ?? '';
+      const searchOk = tokens.length === 0 || tokens.every(token => haystack.includes(token));
+      const match = modeOk && categoryOk && searchOk;
+      tile.hidden = !match;
+      if (match) visible++;
+    });
+    if (clearButton) clearButton.hidden = query.length === 0;
+    if (emptyState) emptyState.hidden = visible > 0;
+    if (countLabel?.dataset.template) {
+      countLabel.textContent = countLabel.dataset.template
+        .replace('{visible}', String(visible))
+        .replace('{total}', String(tiles.length));
+    }
+  }
+
+  modeButtons.forEach(button => button.addEventListener('click', () => {
+    activeMode = button.dataset.filter ?? 'all';
+    modeButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    applyFilters();
+  }));
+
+  categoryButtons.forEach(button => button.addEventListener('click', () => {
+    activeCategory = button.dataset.category ?? 'all';
+    categoryButtons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+    applyFilters();
+  }));
+
+  searchInput?.addEventListener('input', applyFilters);
+  clearButton?.addEventListener('click', () => {
+    if (!searchInput) return;
+    searchInput.value = '';
+    searchInput.focus();
+    applyFilters();
+  });
+
+  resetButton?.addEventListener('click', () => {
+    activeMode = 'all';
+    activeCategory = 'all';
+    if (searchInput) searchInput.value = '';
+    modeButtons.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.filter === 'all')));
+    categoryButtons.forEach(item => item.setAttribute('aria-pressed', String(item.dataset.category === 'all')));
+    applyFilters();
+  });
+
+  backdropToggle?.addEventListener('click', () => {
+    const dark = root.dataset.backdrop !== 'dark';
+    root.dataset.backdrop = dark ? 'dark' : 'light';
+    backdropToggle.setAttribute('aria-pressed', String(dark));
+    const label = backdropToggle.querySelector('span');
+    if (label) label.textContent = (dark ? backdropToggle.dataset.light : backdropToggle.dataset.dark) ?? '';
+  });
+}
+
 /** Keep source, downloads and prompts available even with scripting disabled. */
 export function activateGallery(root: HTMLElement) {
   const tiles = root.querySelectorAll<HTMLElement>('.tile');
-  const filters = root.querySelectorAll<HTMLButtonElement>('[data-filter]');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const idleQueue: Array<() => void> = [];
+  const idleQueue: Array<() => boolean> = [];
   const schedule = (fn: () => void) => {
-    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 600 });
-    else setTimeout(fn, 150);
+    if (typeof window.requestIdleCallback === 'function') window.requestIdleCallback(fn, { timeout: 60 });
+    else setTimeout(fn, 10);
   };
   const drain = () => {
-    const next = idleQueue.shift();
-    if (!next) return;
-    next();
+    let mounted = 0;
+    while (mounted < 10 && idleQueue.length > 0) {
+      if (idleQueue.shift()?.()) mounted++;
+    }
     if (idleQueue.length > 0) schedule(drain);
   };
-  filters.forEach(filter => filter.addEventListener('click', () => {
-    const selected = filter.dataset.filter;
-    filters.forEach(item => item.setAttribute('aria-pressed', String(item === filter)));
-    tiles.forEach(tile => { tile.hidden = selected !== 'all' && tile.dataset.mode !== selected; });
-  }));
+  bindToolbar(root, tiles);
   tiles.forEach(tile => {
     attachClipboard(tile);
     attachMotion(tile, reduced, start => idleQueue.push(start));

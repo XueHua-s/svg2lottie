@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Sun rays">
+  <style>
+    .rays { transform-origin: 64px 64px; animation: spin 2.4s linear infinite }
+    .core { transform-origin: 64px 64px; animation: breathe 1.2s ease-in-out infinite }
+    @keyframes spin {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(360deg) }
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(.96) }
+      50% { transform: scale(1.05) }
+    }
+  </style>
+  <g class="rays" fill="none" stroke-width="8" stroke-linecap="round">
+    <line x1="64" y1="24" x2="64" y2="12" stroke="#f59e0b"/>
+    <line x1="92.3" y1="35.7" x2="100.8" y2="27.2" stroke="#fbbf24"/>
+    <line x1="104" y1="64" x2="116" y2="64" stroke="#f59e0b"/>
+    <line x1="92.3" y1="92.3" x2="100.8" y2="100.8" stroke="#fbbf24"/>
+    <line x1="64" y1="104" x2="64" y2="116" stroke="#f59e0b"/>
+    <line x1="35.7" y1="92.3" x2="27.2" y2="100.8" stroke="#fbbf24"/>
+    <line x1="24" y1="64" x2="12" y2="64" stroke="#f59e0b"/>
+    <line x1="35.7" y1="35.7" x2="27.2" y2="27.2" stroke="#fbbf24"/>
+  </g>
+  <g class="core">
+    <circle cx="64" cy="64" r="29" fill="#f59e0b"/>
+    <circle cx="64" cy="64" r="24" fill="#fbbf24"/>
+    <circle cx="57" cy="56" r="9" fill="#fde68a"/>
+  </g>
+</svg>

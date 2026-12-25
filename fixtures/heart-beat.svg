@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Health heartbeat">
+  <style>
+    .aura { transform-origin: 64px 64px; animation: aura 1.2s ease-out infinite }
+    .heart { transform-origin: 64px 66px; animation: beat 1.2s ease-in-out infinite }
+    @keyframes aura {
+      0% { transform: scale(.92); opacity: .45 }
+      14% { transform: scale(1.12); opacity: .85 }
+      28% { transform: scale(.96); opacity: .5 }
+      40% { transform: scale(1.08); opacity: .75 }
+      60%, 100% { transform: scale(.92); opacity: .45 }
+    }
+    @keyframes beat {
+      0% { transform: scale(1) }
+      12% { transform: scale(1.14) }
+      24% { transform: scale(.97) }
+      36% { transform: scale(1.1) }
+      52%, 100% { transform: scale(1) }
+    }
+  </style>
+  <circle class="aura" cx="64" cy="64" r="42" fill="#ffe4e6"/>
+  <g class="heart">
+    <path d="M64 102 C58 97 22 74 22 50 C22 28 49 21 64 38 C79 21 106 28 106 50 C106 74 70 97 64 102 Z" fill="#be123c"/>
+    <path d="M64 96 C58 91 22 69 22 47 C22 25 49 18 64 35 C79 18 106 25 106 47 C106 69 70 91 64 96 Z" fill="#f43f5e"/>
+    <path d="M34 46 Q36 35 46 34" fill="none" stroke="#fda4af" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M64 51 V71" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+    <path d="M54 61 H74" fill="none" stroke="#ffffff" stroke-width="6.5" stroke-linecap="round"/>
+  </g>
+</svg>

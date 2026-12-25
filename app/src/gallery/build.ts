@@ -1,7 +1,8 @@
 import init, { compile } from 'svg2lottie';
 import { hasGeometry, type Composition } from '../../../shared/geometry';
-import { sources } from './sources';
+import { LANGS, pagePath, type Lang } from '../i18n';
 import { examples } from './catalog';
+import { sources } from './sources';
 
 // Only the trusted repository fixtures are compiled during static generation.
 async function buildGallery() {
@@ -17,12 +18,15 @@ async function buildGallery() {
       throw new Error('Invalid example output for ' + id);
     }
     const frames = animation.op - animation.ip;
+    const edits = Object.fromEntries(
+      LANGS.map(lang => [lang, pagePath('converter', lang) + '#' + id]),
+    ) as Record<Lang, string>;
     const info = {
       id, ...details, width: animation.w, height: animation.h,
       fps: animation.fr, frames,
       durationSeconds: Number((frames / animation.fr).toFixed(3)),
       svg: '/examples/' + id + '.svg', json: '/examples/' + id + '.json',
-      editZh: '/zh/#' + id, galleryUrl: '/examples/#' + id,
+      editZh: edits.zh, edits, galleryUrl: '/examples/#' + id,
     };
     return { info, source, json };
   });

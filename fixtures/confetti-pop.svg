@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Confetti celebration pop">
+  <style>
+    .medallion { transform-origin: 64px 64px; animation: pop 540ms ease-in-out forwards }
+    .bars { opacity: 0; transform-origin: 64px 64px; animation: burst-a 560ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards }
+    .dots { opacity: 0; transform-origin: 64px 64px; animation: burst-b 560ms cubic-bezier(0.22, 1, 0.36, 1) 240ms forwards }
+    @keyframes pop {
+      0% { transform: scale(.52) }
+      52% { transform: scale(1.12) }
+      78% { transform: scale(.96) }
+      100% { transform: scale(1) }
+    }
+    @keyframes burst-a {
+      0% { transform: scale(.38) rotate(-18deg); opacity: 0 }
+      68% { transform: scale(1.07) rotate(3deg); opacity: 1 }
+      100% { transform: scale(1) rotate(0deg); opacity: 1 }
+    }
+    @keyframes burst-b {
+      0% { transform: scale(.38) rotate(16deg); opacity: 0 }
+      68% { transform: scale(1.07) rotate(-3deg); opacity: 1 }
+      100% { transform: scale(1) rotate(0deg); opacity: 1 }
+    }
+  </style>
+  <g class="bars" fill="none" stroke-width="7" stroke-linecap="round">
+    <path d="M24 30 L32 22" stroke="#f43f5e"/>
+    <path d="M96 22 L104 30" stroke="#38bdf8"/>
+    <path d="M104 98 L96 106" stroke="#10b981"/>
+    <path d="M32 106 L24 98" stroke="#a855f7"/>
+  </g>
+  <g class="dots">
+    <circle cx="64" cy="16" r="5.5" fill="#fbbf24"/>
+    <circle cx="112" cy="64" r="5" fill="#fb7185"/>
+    <circle cx="64" cy="112" r="5.5" fill="#2dd4bf"/>
+    <circle cx="16" cy="64" r="5" fill="#818cf8"/>
+  </g>
+  <g class="medallion">
+    <circle cx="64" cy="67" r="32" fill="#312e81" fill-opacity="0.2"/>
+    <circle cx="64" cy="64" r="32" fill="#4f46e5"/>
+    <circle cx="64" cy="64" r="25" fill="#f59e0b"/>
+    <circle cx="64" cy="64" r="20" fill="#fbbf24"/>
+    <polygon points="64,48 68.4,57.8 79,58.8 70.9,65.8 73.3,76.2 64,70.7 54.7,76.2 57.1,65.8 49,58.8 59.6,57.8" fill="#fef9c3"/>
+  </g>
+</svg>

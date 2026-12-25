@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Breathing code brackets">
+  <style>
+    .left { animation: breathe-left 1.6s ease-in-out infinite }
+    .right { animation: breathe-right 1.6s ease-in-out infinite }
+    .slash { transform-origin: 64px 64px; animation: tilt 1.6s ease-in-out infinite }
+    @keyframes breathe-left {
+      0%, 100% { transform: translateX(0px) }
+      50% { transform: translateX(-8px) }
+    }
+    @keyframes breathe-right {
+      0%, 100% { transform: translateX(0px) }
+      50% { transform: translateX(8px) }
+    }
+    @keyframes tilt {
+      0%, 100% { transform: rotate(-6deg) }
+      50% { transform: rotate(6deg) }
+    }
+  </style>
+  <path class="left" d="M44 40 L24 60 Q20 64 24 68 L44 88" fill="none" stroke="#6366f1" stroke-width="10" stroke-linecap="round"/>
+  <path class="right" d="M84 40 L104 60 Q108 64 104 68 L84 88" fill="none" stroke="#6366f1" stroke-width="10" stroke-linecap="round"/>
+  <path class="slash" d="M72 30 L56 98" fill="none" stroke="#06b6d4" stroke-width="9" stroke-linecap="round"/>
+</svg>

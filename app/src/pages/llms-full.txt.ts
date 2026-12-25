@@ -7,7 +7,8 @@ import api from '../../../packages/svg2lottie/README.md?raw';
 import reportTypes from '../../../packages/svg2lottie/src/report.ts?raw';
 import appPkgRaw from '../../package.json?raw';
 import { gallery } from '../gallery/build';
-import { landingContent } from '../landing-content';
+import { LANGS, LOCALE_META, pagePath } from '../i18n';
+import { renderLandingMarkdown } from '../landing-content';
 import { npm, repo } from '../site';
 
 const ORIGIN = 'https://svg2lottie.pages.dev';
@@ -98,19 +99,16 @@ const rustApiSection = [
   'Use a local path dependency (`svg2lottie-core = { path = "crates/core" }`) from a repository checkout. `fps` must be finite and positive.',
 ].join('\n');
 
-const zhOverviewSection = [
-  '## 中文概览',
-  '`svg2lottie` 是一个基于 Rust + WebAssembly 的开源（MIT）编译器，将支持子集内的 SVG 图形与内嵌 CSS `@keyframes`（`transform`、`opacity`、`stroke-dashoffset`）在本地确定性编译为 Lottie v5 JSON。',
-  '- 命令行与 API：0.3.0 及以上版本内置零依赖 CLI（`npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict]`），并与 Node.js 22+ / Vite ESM API 同包发布。',
-  '- [中文在线转换器](' + ORIGIN + '/zh/)：浏览器 Web Worker 本地运行，零文件上传（输入上限 1 MiB、预览上限 8 MiB、超时 15 秒）。',
-  '- [中文动画示例与提示词](' + ORIGIN + '/zh/examples/)：10 款 MIT 许可动画，提供可编辑 SVG、60 FPS Lottie JSON 与中文 AI 修改提示词。',
-  '- [React Native 与 Expo 动画教程](' + ORIGIN + '/zh/react-native/)：在 Node.js 22+ 构建阶段生成静态 JSON，移动端由 `lottie-react-native` 播放，不打包 WASM；从 0.1.x 升级至 0.2.0+ 时请重新编译并保留字段顺序以兼容 Android。',
-  '- [中文项目文档](' + repo + '/blob/main/README.zh-CN.md) · [机器可读示例目录](' + ORIGIN + '/examples/catalog.json)',
+const multilingualSection = [
+  '## Multilingual website editions',
+  ...LANGS.map(lang => {
+    const { label, htmlLang } = LOCALE_META[lang];
+    return `- ${label} (\`${htmlLang}\`): [Converter](${ORIGIN}${pagePath('converter', lang)}) · [Gallery](${ORIGIN}${pagePath('gallery', lang)}) · [React Native](${ORIGIN}${pagePath('guide', lang)})`;
+  }),
 ].join('\n');
 
 export async function GET() {
   const items = await gallery;
-  const landing = landingContent.en;
   const pkgSection = prepareDoc(api, repo + '/blob/main/packages/svg2lottie/', [
     'SVG to Lottie examples',
     'Build animations for React Native and Expo',
@@ -119,16 +117,23 @@ export async function GET() {
   const matrixSection = prepareDoc(matrix, repo + '/blob/main/docs/');
   const rnSection = prepareDoc(guide, repo + '/blob/main/examples/react-native/');
 
-  const comparisonRows = landing.rows.map(
-    row => `| ${row.topic} | ${row.svg2lottie} | ${row.rawJson} | ${row.afterEffects} |`,
-  );
+  const zhOverviewSection = [
+    '## 中文概览',
+    '`svg2lottie` 是一个基于 Rust + WebAssembly 的开源（MIT）编译器，将支持子集内的 SVG 图形与内嵌 CSS `@keyframes`（`transform`、`opacity`、`stroke-dashoffset`）在本地确定性编译为 Lottie v5 JSON。',
+    '- 命令行与 API：0.3.0 及以上版本内置零依赖 CLI（`npx svg2lottie <input.svg|-> [-o output.json] [--fps 60] [--diagnostics] [--strict]`），并与 Node.js 22+ / Vite ESM API 同包发布。',
+    '- [中文在线转换器](' + ORIGIN + '/zh/)：浏览器 Web Worker 本地运行，零文件上传（输入上限 1 MiB、预览上限 8 MiB、超时 15 秒）。',
+    `- [中文动画示例与提示词](${ORIGIN}/zh/examples/)：${items.length} 款 MIT 许可动画，提供可编辑 SVG、60 FPS Lottie JSON 与多语言 AI 修改提示词。`,
+    '- [React Native 与 Expo 动画教程](' + ORIGIN + '/zh/react-native/)：在 Node.js 22+ 构建阶段生成静态 JSON，移动端由 `lottie-react-native` 播放，不打包 WASM；从 0.1.x 升级至 0.2.0+ 时请重新编译并保留字段顺序以兼容 Android。',
+    '- [中文项目文档](' + repo + '/blob/main/README.zh-CN.md) · [机器可读示例目录](' + ORIGIN + '/examples/catalog.json)',
+  ].join('\n');
+
   const exampleTable = [
-    '| Example | Mode | Size | Frames @ FPS | Duration | Features | SVG | Lottie JSON | Edit (EN / ZH) |',
-    '| --- | --- | --- | --- | --- | --- | --- | --- | --- |',
+    '| Example | Category | Mode | Size | Frames @ FPS | Duration | Features | SVG | Lottie JSON | Edit (EN / ZH) |',
+    '| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |',
     ...items.map(({ info }) => {
       const svgUrl = ORIGIN + info.svg;
       const jsonUrl = ORIGIN + info.json;
-      return `| ${info.name.en} | ${info.loop ? 'Loop' : 'Once'} | ${info.width}×${info.height} | ${info.frames} @ ${info.fps} | ${info.durationSeconds}s | ${info.features.join(', ')} | [svg](${svgUrl}) | [json](${jsonUrl}) | [EN](${ORIGIN}/#${info.id}) / [ZH](${ORIGIN}${info.editZh}) |`;
+      return `| ${info.name.en} | ${info.category} | ${info.loop ? 'Loop' : 'Once'} | ${info.width}×${info.height} | ${info.frames} @ ${info.fps} | ${info.durationSeconds}s | ${info.features.join(', ')} | [svg](${svgUrl}) | [json](${jsonUrl}) | [EN](${ORIGIN}/#${info.id}) / [ZH](${ORIGIN}${info.editZh}) |`;
     }),
   ].join('\n');
 
@@ -144,20 +149,13 @@ export async function GET() {
     '## Supported SVG, CSS, outputs and limits',
     matrixSection,
     'Website converter limits (in addition to compiler boundaries): 1 MiB SVG input, 8 MiB preview JSON, 15-second worker timeout.',
-    '## ' + landing.comparisonHeading,
-    landing.comparisonLead,
-    [`| ${landing.columns.join(' | ')} |`, '| --- | --- | --- | --- |', ...comparisonRows].join('\n'),
-    '## ' + landing.workflowHeading,
-    landing.workflowLead,
-    landing.steps.map(step => `- **${step.title}**: ${step.body}`).join('\n'),
-    '## ' + landing.faqHeading,
-    ...landing.faq.map(item => `### ${item.q}\n\n${item.a}`),
+    ...renderLandingMarkdown('en'),
     '## Editable SVG and Lottie examples',
-    `Use the [JSON catalog](${ORIGIN}/examples/catalog.json) for machine-readable URLs, dimensions, frame counts, features, and bilingual prompts.`,
+    `Use the [JSON catalog](${ORIGIN}/examples/catalog.json) for machine-readable URLs, categories, dimensions, frame counts, features, and 8-language AI prompts across all ${items.length} examples.`,
     exampleTable,
     ...items.map(({ info }) => [
       `### [${info.name.en}](${ORIGIN}${info.galleryUrl})`,
-      `${info.loop ? 'Loop playback' : 'Play once'} (${info.width}×${info.height}, ${info.frames} frames @ ${info.fps} fps, ${info.durationSeconds}s). ${info.summary.en}`,
+      `${info.category} · ${info.loop ? 'Loop playback' : 'Play once'} (${info.width}×${info.height}, ${info.frames} frames @ ${info.fps} fps, ${info.durationSeconds}s). ${info.summary.en}`,
       `Files: [SVG](${ORIGIN}${info.svg}) · [Lottie JSON](${ORIGIN}${info.json}) · [Edit EN](${ORIGIN}/#${info.id}) · [Edit ZH](${ORIGIN}${info.editZh})`,
       `Prompt: ${info.prompt.en}`,
     ].join('\n\n')),
@@ -169,6 +167,7 @@ export async function GET() {
     '```ts\n' + build.trim() + '\n```',
     '### Pulse.tsx',
     '```tsx\n' + component.trim() + '\n```',
+    multilingualSection,
     zhOverviewSection,
     `## License\n\nMIT. See [${repo}/blob/main/LICENSE](${repo}/blob/main/LICENSE) and [third-party web/WASM notices](${ORIGIN}/notices.txt).`,
   ].join('\n\n');

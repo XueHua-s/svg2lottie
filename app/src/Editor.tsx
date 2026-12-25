@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CodeXml, Upload, X } from 'lucide-react';
+import type { ConverterCopy } from './i18n';
 import { maxBytes } from './useConversion';
 
 interface Props {
-  zh: boolean;
+  copy: ConverterCopy['editor'];
   source: string;
   edit: (svg: string, name?: string) => void;
   revision: React.RefObject<number>;
@@ -19,7 +20,7 @@ function colorize(source: string) {
     });
 }
 
-export function Editor({ zh, source, edit, revision }: Props) {
+export function Editor({ copy, source, edit, revision }: Props) {
   const input = useRef<HTMLInputElement>(null);
   const numbers = useRef<HTMLPreElement>(null);
   const highlight = useRef<HTMLPreElement>(null);
@@ -33,7 +34,7 @@ export function Editor({ zh, source, edit, revision }: Props) {
     if (!file) return;
     const version = ++revision.current;
     if (!/\.svg$/i.test(file.name) || file.size > maxBytes) {
-      setNotice(zh ? '请选择不超过 1 MiB 的 SVG 文件。' : 'Choose an SVG file up to 1 MiB.');
+      setNotice(copy.invalidFile);
       return;
     }
     try {
@@ -42,7 +43,7 @@ export function Editor({ zh, source, edit, revision }: Props) {
       setNotice('');
       edit(text, file.name);
     } catch {
-      if (version === revision.current) setNotice(zh ? '无法读取文件。' : 'Could not read file.');
+      if (version === revision.current) setNotice(copy.readError);
     }
   }
   return <section className={'panel editor' + (drag ? ' dragging' : '')}
@@ -50,12 +51,12 @@ export function Editor({ zh, source, edit, revision }: Props) {
     onDragLeave={event => { if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDrag(false); }}
     onDrop={event => { event.preventDefault(); setDrag(false); void read(event.dataTransfer.files[0]); }}>
     <div className="toolbar">
-      <h2><CodeXml/> {zh ? 'SVG 源码' : 'SVG source'}</h2>
+      <h2><CodeXml/> {copy.heading}</h2>
       <input ref={input} type="file" hidden accept=".svg,image/svg+xml" onChange={event => {
         void read(event.target.files?.[0]);
         event.target.value = '';
       }}/>
-      <button className="outlined" onClick={() => input.current?.click()}><Upload/>{zh ? '导入 SVG' : 'Import SVG'}</button>
+      <button className="outlined" onClick={() => input.current?.click()}><Upload/>{copy.importSvg}</button>
     </div>
     <div className="code" data-nosnippet>
       {!tooLong && <pre className="numbers" aria-hidden="true" ref={numbers}>
@@ -64,20 +65,20 @@ export function Editor({ zh, source, edit, revision }: Props) {
       <div className="typing">
       {colored && <pre aria-hidden="true" ref={highlight} className="highlight">{colored}{'\n'}</pre>}
       <textarea className={colored && source ? 'overlay' : ''} spellCheck={false} autoCapitalize="off" autoCorrect="off" wrap="off"
-        aria-label={zh ? 'SVG 源码' : 'SVG source'} value={source}
-        placeholder={zh ? '粘贴 SVG 代码或拖入文件…' : 'Paste SVG markup or drop a file…'}
+        aria-label={copy.ariaLabel} value={source}
+        placeholder={copy.placeholder}
         onScroll={({ currentTarget }) => {
           if (numbers.current) numbers.current.scrollTop = currentTarget.scrollTop;
           highlight.current?.scrollTo(currentTarget.scrollLeft, currentTarget.scrollTop);
         }}
         onChange={event => { setNotice(''); edit(event.target.value); }}/>
       </div>
-      {drag && <div className="drop">{zh ? '拖入 SVG 文件' : 'Drop SVG here'}</div>}
+      {drag && <div className="drop">{copy.dropOverlay}</div>}
     </div>
     <div className="editorFoot">
-      {notice ? <span role="alert">{notice}</span> : <span>{zh ? '可拖入 SVG 文件 · 最大 1 MiB' : 'Drop an SVG here · 1 MiB max'}</span>}
+      {notice ? <span role="alert">{notice}</span> : <span>{copy.dropHint}</span>}
       <button className="textButton" disabled={!source && !notice} onClick={() => { setNotice(''); edit(''); }}>
-        <X/>{zh ? '清空' : 'Clear'}
+        <X/>{copy.clear}
       </button>
     </div>
   </section>;

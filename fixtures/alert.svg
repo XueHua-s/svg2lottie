@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Warning alert">
+  <style>
+    .triangle { transform-origin: 64px 28px; animation: shake 900ms ease-in-out forwards }
+    .stem { animation: draw 300ms ease-out 200ms forwards }
+    .dot { opacity: 0; transform-origin: 64px 83px; animation: dot-pop 280ms ease-out 460ms forwards }
+    @keyframes shake {
+      0%, 100% { transform: rotate(0deg) }
+      16% { transform: rotate(11deg) }
+      34% { transform: rotate(-9deg) }
+      52% { transform: rotate(6deg) }
+      70% { transform: rotate(-4deg) }
+      86% { transform: rotate(2deg) }
+    }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+    @keyframes dot-pop {
+      0% { opacity: 0; transform: scale(.3) }
+      70% { opacity: 1; transform: scale(1.15) }
+      100% { opacity: 1; transform: scale(1) }
+    }
+  </style>
+  <g class="triangle">
+    <path d="M57 34 Q64 22 71 34 L103 90 Q110 102 96 102 H32 Q18 102 25 90 Z" fill="#d97706"/>
+    <path d="M57 30 Q64 18 71 30 L103 86 Q110 98 96 98 H32 Q18 98 25 86 Z" fill="#f59e0b"/>
+    <path d="M59 35 Q64 26 69 35 L95 81 Q101 90 90 90 H38 Q27 90 33 81 Z" fill="#fbbf24"/>
+    <path class="stem" d="M64 46 V71" fill="none" stroke="#1e293b" stroke-width="8" stroke-linecap="round"
+      stroke-dasharray="28 28" stroke-dashoffset="28"/>
+    <circle class="dot" cx="64" cy="83" r="4.8" fill="#1e293b"/>
+  </g>
+</svg>

@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Achievement trophy unlocked">
+  <style>
+    .base-bottom { animation: draw 340ms ease-out forwards }
+    .base-top { animation: draw 280ms ease-out 100ms forwards }
+    .cup { opacity: 0; transform-origin: 64px 88px; animation: cup-pop 520ms ease-in-out 140ms forwards }
+    .spark-l { opacity: 0; transform-origin: 22px 20px; animation: spark-pop 400ms ease-out 440ms forwards }
+    .spark-r { opacity: 0; transform-origin: 106px 24px; animation: spark-pop 400ms ease-out 500ms forwards }
+    .spark-t { opacity: 0; transform-origin: 64px 11px; animation: spark-pop 380ms ease-out 520ms forwards }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+    @keyframes cup-pop {
+      0% { transform: scale(.3); opacity: 0 }
+      65% { transform: scale(1.08); opacity: 1 }
+      100% { transform: scale(1); opacity: 1 }
+    }
+    @keyframes spark-pop {
+      0% { transform: scale(.2); opacity: 0 }
+      60% { transform: scale(1.18); opacity: 1 }
+      100% { transform: scale(1); opacity: 1 }
+    }
+  </style>
+  <ellipse cx="64" cy="110" rx="30" ry="4.5" fill="#94a3b8" fill-opacity="0.4"/>
+  <path class="base-bottom" d="M36 102 H92" fill="none" stroke="#b45309" stroke-width="8" stroke-linecap="round"
+    stroke-dasharray="58 58" stroke-dashoffset="58"/>
+  <path class="base-top" d="M47 92 H81" fill="none" stroke="#d97706" stroke-width="7" stroke-linecap="round"
+    stroke-dasharray="36 36" stroke-dashoffset="36"/>
+  <g class="cup">
+    <path d="M40 34 H28 Q22 34 22 42 V48 Q22 61 36 62 H42" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+    <path d="M88 34 H100 Q106 34 106 42 V48 Q106 61 92 62 H86" fill="none" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+    <rect x="58" y="72" width="12" height="17" rx="3" fill="#d97706"/>
+    <path d="M38 25 H90 V48 C90 66 78 76 64 76 C50 76 38 66 38 48 Z" fill="#f59e0b"/>
+    <path d="M64 25 H90 V48 C90 66 78 76 64 76 Z" fill="#fbbf24"/>
+    <rect x="35" y="22" width="58" height="8" rx="4" fill="#fde047"/>
+    <polygon points="64,38 66.5,44.6 73.5,44.9 68,49.3 69.9,56.1 64,52.2 58.1,56.1 60,49.3 54.5,44.9 61.5,44.6" fill="#fef9c3"/>
+  </g>
+  <path class="spark-l" d="M22 10 Q22 20 32 20 Q22 20 22 30 Q22 20 12 20 Q22 20 22 10 Z" fill="#fbbf24"/>
+  <path class="spark-r" d="M106 15 Q106 24 115 24 Q106 24 106 33 Q106 24 97 24 Q106 24 106 15 Z" fill="#f472b6"/>
+  <circle class="spark-t" cx="64" cy="11" r="4" fill="#38bdf8"/>
+</svg>

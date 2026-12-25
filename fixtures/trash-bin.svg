@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Trash bin lid bounce">
+  <style>
+    .lid { transform-origin: 96px 45px; animation: flip 900ms ease-in-out forwards }
+    .bin { transform-origin: 64px 114px; animation: bounce 900ms ease-in-out forwards }
+    @keyframes flip {
+      0% { transform: rotate(0deg) }
+      30% { transform: rotate(24deg) }
+      54% { transform: rotate(20deg) }
+      78% { transform: rotate(-3deg) }
+      90% { transform: rotate(2deg) }
+      100% { transform: rotate(0deg) }
+    }
+    @keyframes bounce {
+      0%, 58% { transform: scale(1, 1) }
+      76% { transform: scale(1.06, 0.93) }
+      90% { transform: scale(0.98, 1.03) }
+      100% { transform: scale(1, 1) }
+    }
+  </style>
+  <g class="lid">
+    <path d="M50 41 V32 Q50 26 56 26 H72 Q78 26 78 32 V41" fill="none" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+    <rect x="26" y="40" width="76" height="10" rx="5" fill="#475569"/>
+  </g>
+  <g class="bin">
+    <path d="M34 54 H94 L88 108 Q87 114 80 114 H48 Q41 114 40 108 Z" fill="#64748b"/>
+    <path d="M38 54 H90 L85 106 Q84 110 80 110 H48 Q44 110 43 106 Z" fill="#94a3b8"/>
+    <path d="M50 64 V100" stroke="#475569" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M64 64 V100" stroke="#475569" stroke-width="5.5" stroke-linecap="round"/>
+    <path d="M78 64 V100" stroke="#475569" stroke-width="5.5" stroke-linecap="round"/>
+  </g>
+</svg>

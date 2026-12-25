@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="AI sparkles">
+  <style>
+    .star { animation: twinkle 1.8s ease-in-out infinite }
+    .a { transform-origin: 50px 68px }
+    .b { transform-origin: 92px 36px; animation-delay: -600ms }
+    .c { transform-origin: 96px 86px; animation-delay: -1200ms }
+    @keyframes twinkle {
+      0%, 100% { transform: scale(.58); opacity: .45 }
+      45% { transform: scale(1.08); opacity: 1 }
+      70% { transform: scale(.88); opacity: .88 }
+    }
+  </style>
+  <circle cx="28" cy="30" r="4.5" fill="#a78bfa"/>
+  <circle cx="30" cy="100" r="3.5" fill="#fbbf24"/>
+  <circle cx="72" cy="106" r="3.5" fill="#f472b6"/>
+  <path class="star a" d="M50 32 Q56 62 86 68 Q56 74 50 104 Q44 74 14 68 Q44 62 50 32 Z" fill="#7c3aed"/>
+  <path class="star b" d="M92 16 Q95.5 32.5 112 36 Q95.5 39.5 92 56 Q88.5 39.5 72 36 Q88.5 32.5 92 16 Z" fill="#ec4899"/>
+  <path class="star c" d="M96 70 Q99 83 112 86 Q99 89 96 102 Q93 89 80 86 Q93 83 96 70 Z" fill="#f59e0b"/>
+</svg>

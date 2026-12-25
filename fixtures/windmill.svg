@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Spinning geometric windmill loader">
+  <style>
+    .wheel { transform-origin: 64px 64px; animation: spin 1.8s linear infinite }
+    @keyframes spin {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(360deg) }
+    }
+  </style>
+  <g class="wheel">
+    <path d="M64 64 L64 20 Q86 22 90 42 Z" fill="#4f46e5"/>
+    <path d="M64 64 L64 20 L76 42 Z" fill="#818cf8"/>
+    <path d="M64 64 L108 64 Q106 86 86 90 Z" fill="#06b6d4"/>
+    <path d="M64 64 L108 64 L86 76 Z" fill="#67e8f9"/>
+    <path d="M64 64 L64 108 Q42 106 38 86 Z" fill="#10b981"/>
+    <path d="M64 64 L64 108 L52 86 Z" fill="#6ee7b7"/>
+    <path d="M64 64 L20 64 Q22 42 42 38 Z" fill="#f59e0b"/>
+    <path d="M64 64 L20 64 L42 52 Z" fill="#fcd34d"/>
+  </g>
+  <circle cx="64" cy="64" r="10" fill="#1e293b"/>
+  <circle cx="64" cy="64" r="4.5" fill="#f8fafc"/>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Security lock closed">
+  <style>
+    .shackle { animation: close 400ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .body { transform-origin: 64px 78px; animation: bounce 500ms cubic-bezier(0.22, 1, 0.36, 1) 260ms forwards }
+    .keyhole { opacity: 0; transform-origin: 64px 77px; animation: pulse 400ms cubic-bezier(0.22, 1, 0.36, 1) 500ms forwards }
+    @keyframes close {
+      0% { transform: translateY(-11px) }
+      72% { transform: translateY(2px) }
+      100% { transform: translateY(0px) }
+    }
+    @keyframes bounce {
+      0% { transform: scale(1, 1) }
+      30% { transform: scale(1.07, .93) }
+      66% { transform: scale(.97, 1.04) }
+      100% { transform: scale(1, 1) }
+    }
+    @keyframes pulse {
+      0% { opacity: 0; transform: scale(.45) }
+      60% { opacity: 1; transform: scale(1.18) }
+      100% { opacity: 1; transform: scale(1) }
+    }
+  </style>
+  <g class="shackle" fill="none" stroke-linecap="round">
+    <path d="M44 58 V40 C44 26 53 18 64 18 C75 18 84 26 84 40 V58" stroke="#64748b" stroke-width="10"/>
+    <path d="M44 56 V40 C44 28 52 21 62 20" stroke="#94a3b8" stroke-width="3"/>
+  </g>
+  <g class="body">
+    <rect x="28" y="54" width="72" height="56" rx="14" fill="#1e3a8a"/>
+    <rect x="28" y="50" width="72" height="54" rx="14" fill="#2563eb"/>
+    <path d="M58 50 H86 Q100 50 100 64 V92 Q68 83 58 50 Z" fill="#3b82f6"/>
+    <circle cx="64" cy="72" r="8" fill="#1e3a8a"/>
+    <rect x="60.5" y="75" width="7" height="15" rx="3.5" fill="#1e3a8a"/>
+  </g>
+  <g class="keyhole">
+    <circle cx="64" cy="72" r="5.5" fill="#34d399"/>
+    <rect x="61.5" y="75" width="5" height="13" rx="2.5" fill="#34d399"/>
+  </g>
+</svg>

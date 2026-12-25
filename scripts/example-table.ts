@@ -4,6 +4,7 @@ import { pathToFileURL } from 'node:url';
 
 interface Asset {
   id: string;
+  category: string;
   name: { en: string; zh: string };
   frames: number;
   json: string;
@@ -23,15 +24,15 @@ async function table() {
   assert.ok(original.indexOf(start) < original.indexOf(end));
   const { examples }: { examples: Asset[] } = JSON.parse(await readFile('app/dist/examples/catalog.json', 'utf8'));
   assert.ok(examples.length);
-  const rows = examples.map(({ id, name, frames, json, loop, edit }) => {
+  const rows = examples.map(({ id, category, name, frames, json, loop, edit }) => {
     const zhTarget = new URL(edit);
     zhTarget.pathname = '/zh/';
-    return `| [${name.en}](../fixtures/${id}.svg) | [Edit](${edit}) · [${name.zh}](${zhTarget}) | [${frames} frames](${json}) | ${loop ? 'Loop' : 'Once'} |`;
+    return `| [${name.en}](../fixtures/${id}.svg) | ${category} | [Edit](${edit}) · [${name.zh}](${zhTarget}) | [${frames} frames](${json}) | ${loop ? 'Loop' : 'Once'} |`;
   });
   const current = [
     original.slice(0, original.indexOf(start) + start.length), '',
-    '| Editable source | Preview and edit | Lottie JSON at 60 fps | Player mode |',
-    '| --- | --- | --- | --- |', ...rows, '', original.slice(original.indexOf(end)),
+    '| Editable source | Category | Preview and edit | Lottie JSON at 60 fps | Player mode |',
+    '| --- | --- | --- | --- | --- |', ...rows, '', original.slice(original.indexOf(end)),
   ].join('\n');
   return { original, current };
 }

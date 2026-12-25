@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Meshed gears turning">
+  <style>
+    .gear-a { transform-origin: 46px 46px; animation: cw 2s linear infinite }
+    .gear-b { transform-origin: 82px 82px; animation: ccw 2s linear infinite }
+    @keyframes cw {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(360deg) }
+    }
+    @keyframes ccw {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(-360deg) }
+    }
+  </style>
+  <g class="gear-a">
+    <g stroke="#4f46e5" stroke-width="8.5" stroke-linecap="round">
+      <line x1="21" y1="46" x2="71" y2="46"/>
+      <line x1="46" y1="21" x2="46" y2="71"/>
+      <line x1="28.3" y1="28.3" x2="63.7" y2="63.7"/>
+      <line x1="63.7" y1="28.3" x2="28.3" y2="63.7"/>
+    </g>
+    <circle cx="46" cy="46" r="20.5" fill="#4f46e5"/>
+    <circle cx="46" cy="46" r="13.5" fill="#6366f1"/>
+    <circle cx="46" cy="46" r="8" fill="#e0e7ff"/>
+    <circle cx="46" cy="46" r="3.8" fill="#312e81"/>
+  </g>
+  <g class="gear-b">
+    <g stroke="#0d9488" stroke-width="8.5" stroke-linecap="round">
+      <line x1="58.9" y1="72.4" x2="105.1" y2="91.6"/>
+      <line x1="72.4" y1="58.9" x2="91.6" y2="105.1"/>
+      <line x1="91.6" y1="58.9" x2="72.4" y2="105.1"/>
+      <line x1="105.1" y1="72.4" x2="58.9" y2="91.6"/>
+    </g>
+    <circle cx="82" cy="82" r="20.5" fill="#0d9488"/>
+    <circle cx="82" cy="82" r="13.5" fill="#14b8a6"/>
+    <circle cx="82" cy="82" r="8" fill="#ccfbf1"/>
+    <circle cx="82" cy="82" r="3.8" fill="#115e59"/>
+  </g>
+</svg>

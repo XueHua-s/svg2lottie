@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Mail opened">
+  <style>
+    .letter { animation: rise 620ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .badge { transform-origin: 102px 32px; animation: pop 900ms ease-out forwards }
+    @keyframes rise {
+      0%, 14% { transform: translateY(18px) }
+      72% { transform: translateY(-3px) }
+      100% { transform: translateY(0px) }
+    }
+    @keyframes pop {
+      0%, 48% { transform: scale(0.2); opacity: 0 }
+      80% { transform: scale(1.16); opacity: 1 }
+      100% { transform: scale(1); opacity: 1 }
+    }
+  </style>
+  <path d="M18 54 L57 22 Q64 16 71 22 L110 54 Z" fill="#1e40af"/>
+  <rect x="16" y="50" width="96" height="58" rx="10" fill="#1d4ed8"/>
+  <g class="letter">
+    <rect x="28" y="30" width="72" height="58" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>
+    <rect x="40" y="42" width="32" height="6" rx="3" fill="#3b82f6"/>
+    <rect x="40" y="54" width="48" height="5" rx="2.5" fill="#94a3b8"/>
+    <rect x="40" y="64" width="36" height="5" rx="2.5" fill="#cbd5e1"/>
+  </g>
+  <path d="M16 54 L60 83 Q64 86 68 83 L112 54 V98 Q112 108 102 108 H26 Q16 108 16 98 Z" fill="#3b82f6"/>
+  <path d="M23 108 L60 81 Q64 78 68 81 L105 108 Z" fill="#60a5fa"/>
+  <g class="badge">
+    <circle cx="102" cy="32" r="14" fill="#ffffff"/>
+    <circle cx="102" cy="32" r="10.5" fill="#ef4444"/>
+    <circle cx="99.5" cy="29.5" r="3" fill="#fca5a5"/>
+  </g>
+</svg>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Cloud sync">
+  <style>
+    .arrows { transform-origin: 64px 64px; animation: spin 1.6s linear infinite }
+    @keyframes spin {
+      from { transform: rotate(0deg) }
+      to { transform: rotate(360deg) }
+    }
+  </style>
+  <path d="M46 76 H80 C86 76 90 72 90 66.5 C90 61.5 86.2 57.5 81.2 57.2 C79.5 50.5 73.5 46 66.2 46 C59.8 46 54.4 49.7 52 55.2 C45.2 55.5 40 60.4 40 66.5 C40 72 44 76 46 76 Z"
+    fill="#0ea5e9"/>
+  <path d="M57 55 Q65 49 74 54" fill="none" stroke="#bae6fd" stroke-width="3" stroke-linecap="round"/>
+  <g class="arrows">
+    <path d="M28 38.8 A44 44 0 0 1 103.9 45.4" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round"/>
+    <path d="M107.3 52.6 L109.9 37.1 L93.6 44.7 Z" fill="#2563eb"/>
+    <path d="M100 89.2 A44 44 0 0 1 24.1 82.6" fill="none" stroke="#10b981" stroke-width="7" stroke-linecap="round"/>
+    <path d="M20.7 75.4 L18.1 90.9 L34.4 83.3 Z" fill="#10b981"/>
+  </g>
+</svg>

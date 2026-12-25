@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Flame hot">
+  <style>
+    .outer { transform-origin: 64px 96px; animation: flame-outer 600ms ease-in-out infinite alternate }
+    .inner { transform-origin: 64px 96px; animation: flame-inner 600ms ease-in-out infinite alternate }
+    @keyframes flame-outer {
+      from { transform: scale(1.03, .94) }
+      to { transform: scale(.94, 1.07) }
+    }
+    @keyframes flame-inner {
+      from { transform: scale(.92, 1.08) }
+      to { transform: scale(1.08, .9) }
+    }
+  </style>
+  <ellipse cx="64" cy="105" rx="26" ry="6" fill="#fed7aa"/>
+  <g class="outer">
+    <path d="M64 20 C76 38 96 54 96 76 C96 93 82 104 64 104 C46 104 32 93 32 76 C32 58 44 46 50 36 C51 45 55 48 57 42 C60 35 61 27 64 20 Z" fill="#ea580c"/>
+    <path d="M64 34 C74 48 86 61 86 78 C86 91 76 100 64 100 C52 100 42 91 42 78 C42 62 54 48 64 34 Z" fill="#f97316"/>
+  </g>
+  <g class="inner">
+    <path d="M64 52 C72 64 78 73 78 83 C78 92 72 97 64 97 C56 97 50 92 50 83 C50 73 56 64 64 52 Z" fill="#fbbf24"/>
+    <path d="M64 66 C69 74 72 80 72 86 C72 91 68.5 95 64 95 C59.5 95 56 91 56 86 C56 80 59 74 64 66 Z" fill="#fef08a"/>
+  </g>
+</svg>

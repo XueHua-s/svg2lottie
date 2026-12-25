@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Database sync">
+  <style>
+    .dot { animation: pulse 1.5s ease-in-out infinite }
+    .d1 { transform-origin: 86px 49px }
+    .d2 { transform-origin: 86px 73px; animation-delay: -1000ms }
+    .d3 { transform-origin: 86px 97px; animation-delay: -500ms }
+    .bar { animation: glow 1.5s ease-in-out infinite }
+    .b2 { animation-delay: -1000ms }
+    .b3 { animation-delay: -500ms }
+    @keyframes pulse {
+      0%, 100% { transform: scale(.78); opacity: .3 }
+      25% { transform: scale(1.22); opacity: 1 }
+      55% { transform: scale(.86); opacity: .4 }
+    }
+    @keyframes glow {
+      0%, 100% { opacity: .28 }
+      25% { opacity: 1 }
+      55% { opacity: .38 }
+    }
+  </style>
+  <path d="M24 78 V96 C24 104 42 110 64 110 C86 110 104 104 104 96 V78 Z" fill="#1e3a5f"/>
+  <ellipse cx="64" cy="78" rx="40" ry="12" fill="#2563eb"/>
+  <path d="M24 54 V72 C24 80 42 86 64 86 C86 86 104 80 104 72 V54 Z" fill="#234b7a"/>
+  <ellipse cx="64" cy="54" rx="40" ry="12" fill="#3b82f6"/>
+  <path d="M24 30 V48 C24 56 42 62 64 62 C86 62 104 56 104 48 V30 Z" fill="#2b5d94"/>
+  <ellipse cx="64" cy="30" rx="40" ry="12" fill="#60a5fa"/>
+  <ellipse cx="64" cy="29" rx="28" ry="6.5" fill="#93c5fd"/>
+  <line class="bar" x1="38" y1="49" x2="64" y2="49" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+  <line class="bar b2" x1="38" y1="73" x2="64" y2="73" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+  <line class="bar b3" x1="38" y1="97" x2="64" y2="97" stroke="#7dd3fc" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="86" cy="49" r="6" fill="#0f172a"/>
+  <circle cx="86" cy="73" r="6" fill="#0f172a"/>
+  <circle cx="86" cy="97" r="6" fill="#0f172a"/>
+  <circle class="dot d1" cx="86" cy="49" r="4.5" fill="#34d399"/>
+  <circle class="dot d2" cx="86" cy="73" r="4.5" fill="#34d399"/>
+  <circle class="dot d3" cx="86" cy="97" r="4.5" fill="#34d399"/>
+</svg>

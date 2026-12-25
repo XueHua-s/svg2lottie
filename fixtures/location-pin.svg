@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Hovering location pin">
+  <style>
+    .pin { animation: hover 1.5s ease-in-out infinite }
+    .shadow { transform-origin: 64px 109px; animation: shadow-scale 1.5s ease-in-out infinite }
+    @keyframes hover {
+      0%, 100% { transform: translateY(0px) }
+      50% { transform: translateY(-14px) }
+    }
+    @keyframes shadow-scale {
+      0%, 100% { transform: scale(1.1); opacity: 0.85 }
+      50% { transform: scale(0.66); opacity: 0.4 }
+    }
+  </style>
+  <ellipse class="shadow" cx="64" cy="109" rx="22" ry="6" fill="#64748b"/>
+  <g class="pin">
+    <path d="M64 103 C64 103 32 72 32 49 C32 31.3 46.3 17 64 17 C81.7 17 96 31.3 96 49 C96 72 64 103 64 103 Z" fill="#dc2626"/>
+    <path d="M64 98 C64 98 34 69 34 48 C34 31.4 47.4 18 64 18 C80.6 18 94 31.4 94 48 C94 69 64 98 64 98 Z" fill="#ef4444"/>
+    <path d="M44 47 A20 20 0 0 1 60 29" fill="none" stroke="#fca5a5" stroke-width="4.5" stroke-linecap="round"/>
+    <circle cx="64" cy="48" r="14" fill="#ffffff"/>
+    <circle cx="64" cy="48" r="7" fill="#fee2e2"/>
+  </g>
+</svg>

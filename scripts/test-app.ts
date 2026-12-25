@@ -84,6 +84,23 @@ async function testConverter(page: Page) {
   assert.equal(JSON.parse(await download(page, 'checkmark.json')).op, Math.ceil(0.65 * 30) + 1);
 }
 
+async function testLanguageSwitcher(page: Page, hops: readonly (readonly [string, string])[], getWasm: () => number) {
+  for (const [href, htmlLang] of hops) {
+    const menu = page.locator('details.lang-menu');
+    await menu.locator('summary').click();
+    assert.ok(await menu.evaluate(node => (node as HTMLDetailsElement).open));
+    assert.equal(await menu.locator('.lang-list a').count(), 8);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'menu open ' + href);
+    const wasmBefore = getWasm();
+    await Promise.all([page.waitForURL(u => u.pathname === href), menu.locator(`.lang-list a[href="${href}"]`).click()]);
+    assert.equal(await page.locator('html').getAttribute('lang'), htmlLang);
+    await page.locator('.good').waitFor();
+    assert.equal(getWasm(), wasmBefore, 'cold load on ' + href + ' should not fetch WASM');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), href);
+    assert.equal(await page.locator('.lang-menu .lang-list a[aria-current="true"]').getAttribute('href'), href);
+  }
+}
+
 const policy = (await readFile('app/dist/_headers', 'utf8')).match(/Content-Security-Policy: (.+)/)?.[1];
 assert.ok(policy);
 const origin = process.env.CONVERTER_ORIGIN;
@@ -144,10 +161,21 @@ try {
       await page.locator('.good').waitFor();
       assert.equal(await page.locator('textarea').inputValue(), await readFile('fixtures/pulse.svg', 'utf8'));
       assert.equal(JSON.parse(await download(page, 'pulse.json')).op, 78);
+      await testLanguageSwitcher(
+        page,
+        zh ? [['/de/', 'de'], ['/ko/', 'ko'], ['/pt/', 'pt']] : [['/ja/', 'ja'], ['/es/', 'es'], ['/fr/', 'fr']],
+        () => wasmRequests,
+      );
+      if (!zh) {
+        await page.goto(url + '/ja/');
+        await page.locator('.good').waitFor();
+        await page.locator('textarea').fill('<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="4"/><text>A</text></svg>');
+        assert.match(await page.locator('.omissions').innerText(), /1 個の要素をスキップ.*1 行 57 列.*<text>/);
+      }
       assert.deepEqual(problems, []);
       await page.close();
     }
-    console.log('Astro static site, desktop and mobile conversion verified', url, browser.version());
+    console.log('Astro static site, 8-language switcher, desktop and mobile conversion verified', url, browser.version());
   } finally {
     await browser.close();
   }

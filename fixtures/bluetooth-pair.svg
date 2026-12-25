@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Bluetooth pair">
+  <style>
+    .badge { transform-origin: 64px 64px; animation: settle 450ms ease-out forwards }
+    .arc-in { opacity: .16; animation: light-up 300ms ease-out 250ms forwards }
+    .arc-out { opacity: .16; animation: light-up 350ms ease-out 450ms forwards }
+    @keyframes settle {
+      0% { transform: scale(.86) }
+      60% { transform: scale(1.06) }
+      100% { transform: scale(1) }
+    }
+    @keyframes light-up {
+      from { opacity: .16 }
+      to { opacity: 1 }
+    }
+  </style>
+  <g fill="none" stroke-width="6.5" stroke-linecap="round">
+    <path class="arc-in" d="M31 48 Q22 64 31 80" stroke="#0ea5e9"/>
+    <path class="arc-in" d="M97 48 Q106 64 97 80" stroke="#0ea5e9"/>
+    <path class="arc-out" d="M20 38 Q7 64 20 90" stroke="#38bdf8"/>
+    <path class="arc-out" d="M108 38 Q121 64 108 90" stroke="#38bdf8"/>
+  </g>
+  <g class="badge">
+    <rect x="40" y="30" width="48" height="72" rx="24" fill="#1d4ed8"/>
+    <rect x="40" y="26" width="48" height="72" rx="24" fill="#2563eb"/>
+    <rect x="45" y="31" width="38" height="62" rx="19" fill="#3b82f6"/>
+    <g stroke="#ffffff" stroke-width="4.5" stroke-linecap="round">
+      <line x1="64" y1="43" x2="64" y2="81"/>
+      <line x1="64" y1="43" x2="75" y2="53"/>
+      <line x1="75" y1="53" x2="53" y2="71"/>
+      <line x1="64" y1="81" x2="75" y2="71"/>
+      <line x1="75" y1="71" x2="53" y2="53"/>
+    </g>
+  </g>
+</svg>

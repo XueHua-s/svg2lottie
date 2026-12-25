@@ -1,90 +1,76 @@
 ---
 import { Code } from 'astro:components';
+import { getCopy, pagePath, type Lang } from './i18n';
 import { features, repo, skill } from './site';
 import build from '../../examples/react-native/build-pulse.mts?raw';
 import component from '../../examples/react-native/Pulse.tsx?raw';
 import pulse from '../../fixtures/pulse.svg?raw';
 import './styles/guide.css';
 
-interface Props { zh: boolean; home: string; examples: string }
-const { zh, home, examples } = Astro.props;
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const home = pagePath('converter', lang);
+const examples = pagePath('gallery', lang);
+const copy = getCopy(lang).guide;
 const example = repo + '/tree/main/examples/react-native';
 ---
 <article class="guide">
-  <nav class="breadcrumb" aria-label={zh ? '面包屑导航' : 'Breadcrumb'}>
-    <a class="back" href={home}>← {zh ? '在线转换器' : 'SVG to Lottie converter'}</a>
+  <nav class="breadcrumb" aria-label={copy.breadcrumbLabel}>
+    <a class="back" href={home}>← {copy.backLink}</a>
   </nav>
-  <h1>{zh ? <>用 SVG 和 CSS 制作<br/>React Native 动画</> : 'SVG to Lottie for React Native and Expo'}</h1>
-  <p class="lead">{zh
-    ? '以 Expo 项目中的状态指示灯为例，和 AI 编程助手一起修改 SVG 和 CSS 关键帧，用 Node.js 编译出 Lottie JSON，再交给手机端的播放器。'
-    : 'Build a pulsing status indicator. Edit SVG and CSS keyframes with a coding agent, compile the motion in Node.js and ship the resulting Lottie JSON to your app.'}</p>
+  <h1>
+    {copy.headingLines.map((line, index) => (
+      <>{index > 0 && <br/>}{line}</>
+    ))}
+  </h1>
+  <p class="lead">{copy.lead}</p>
   <section class="specimen">
     <div class="swatch">
-      <img src="/examples/pulse.svg" width="112" height="112" alt={zh ? 'React Native 紫色脉冲状态指示灯 SVG 动画预览' : 'Animated purple pulsing status indicator SVG for React Native Lottie'}/>
+      <img src="/examples/pulse.svg" width="112" height="112" alt={copy.swatchAlt}/>
     </div>
     <div>
-      <h2>{zh ? '脉冲指示灯' : 'Pulse indicator'}</h2>
-      <p>64 × 64 <span>·</span> 60 FPS <span>·</span> {zh ? '78 帧' : '78 frames'}</p>
+      <h2>{copy.specimenTitle}</h2>
+      <p>64 × 64 <span>·</span> 60 FPS <span>·</span> {copy.framesLabel}</p>
       <div class="files">
-        <a href={home + '#pulse'}>{zh ? '编辑示例' : 'Edit example'} →</a>
+        <a href={home + '#pulse'}>{copy.editExample} →</a>
         <a href="/examples/pulse.svg" download>pulse.svg ↓</a>
         <a href="/examples/pulse.json" download>pulse.json ↓</a>
       </div>
     </div>
   </section>
-  <h2 id="prompt">{zh ? '1. 用 AI 生成可编辑的 SVG' : '1. Prompt an AI agent for editable SVG'}</h2>
-  <p>{zh
-    ? '要把节奏调慢，改一个时长值就能重新生成全部关键帧。可以把以下需求交给编程助手。'
-    : 'Keep the SVG as your source file. A timing change then takes one CSS edit. Try this prompt in your coding agent.'}</p>
-  <blockquote>{zh
-    ? '生成 assets/pulse.svg，画布为 64 × 64，中心放一个直径 36 的紫色圆点。用内嵌 CSS @keyframes 让它在 650 毫秒内从 70% 放大到 100%，透明度从 0.4 升到 1，然后沿原路循环。以图形中心为缩放原点，使用 ease-in-out。用 svg2lottie 在构建时生成 60 FPS 的 Lottie JSON。'
-    : 'Create assets/pulse.svg with a 36 px purple dot centered in a 64 × 64 viewBox. Use embedded CSS @keyframes to scale from 70% to 100% around its center and increase opacity from 0.4 to 1 over 650 ms. Ease in and out, then reverse and repeat. Build 60 fps Lottie JSON with svg2lottie.'}</blockquote>
-  <p>{zh ? '也可以直接下载上面的 pulse.svg，保存到 ' : 'Or save the pulse.svg download above as '}<code>assets/pulse.svg</code>{zh ? '。' : '.'}</p>
+  <h2 id="prompt">{copy.step1Title}</h2>
+  <p>{copy.step1Body}</p>
+  <blockquote>{copy.promptQuote}</blockquote>
+  <p>{copy.saveBefore}<code>assets/pulse.svg</code>{copy.saveAfter}</p>
   <details>
-    <summary>{zh ? '展开 SVG 和 CSS 源码' : 'Show SVG and CSS source'}</summary>
+    <summary>{copy.sourceSummary}</summary>
     <Code code={pulse.trim()} lang="xml" theme="github-light"/>
   </details>
-  <h2 id="compile">{zh ? '2. 在打包前生成 Lottie JSON' : '2. Compile the animation before bundling'}</h2>
-  <p>{zh
-    ? '在现有 Expo 项目根目录使用符合 SDK 要求的 Node.js 22 或更高版本。把编译器装成开发依赖，让 Expo 选择匹配的播放器版本。'
-    : 'Start in an existing Expo project with Node.js 22+ compatible with your SDK. Install the compiler as a development dependency and let Expo select the player version.'}</p>
+  <h2 id="compile">{copy.step2Title}</h2>
+  <p>{copy.step2Body}</p>
   <Code code={'npm install --save-dev svg2lottie tsx @types/node@22\nnpx expo install lottie-react-native'} lang="sh" theme="github-light"/>
-  <p>{zh ? '如果项目没有使用 Expo，请把第二条命令换成' : 'For React Native without Expo, replace the second command with the '}
-    <a href="https://github.com/lottie-react-native/lottie-react-native#installation">{zh ? '对应版本的原生播放器安装步骤' : 'native player installation steps'}</a>{zh ? '。' : '.'}</p>
+  <p>{copy.noExpoBefore}<a href="https://github.com/lottie-react-native/lottie-react-native#installation">{copy.noExpoLink}</a>{copy.noExpoAfter}</p>
   <h3>build-pulse.mts</h3>
   <Code code={build.trim()} lang="ts" theme="github-light"/>
-  <p>{zh ? '在项目根目录保存脚本。每次修改 SVG 后执行以下命令，构建失败时停止打包。' : 'Save the script at the project root. Run it after each SVG edit and stop the app build if it fails.'}</p>
+  <p>{copy.runScriptBody}</p>
   <Code code="npx tsx build-pulse.mts" lang="sh" theme="github-light"/>
-  <p>{zh
-    ? 'compile 返回 JSON 字符串。这个示例在写入文件前，检查同一个形状上是否同时包含缩放与透明度动画。换成其他动画时，请根据预期调整检查。'
-    : 'compile returns a JSON string. This example checks for animated scale and opacity on the same shape before writing the file. Adapt the check for other designs.'}</p>
-  <p>{zh
-    ? '编写自定义 SVG 时，可用 '
-    : 'When authoring custom SVGs, call '}<code>compileWithDiagnostics(svg, fps)</code>{zh
-    ? ' 在写入 JSON 前检查被跳过的元素（如 <text> 或 <use>）警告。'
-    : ' to inspect warnings for skipped elements such as <text> or <use> before writing the JSON.'}</p>
-  <h2 id="play">{zh ? '3. 用 lottie-react-native 播放' : '3. Play the JSON with lottie-react-native'}</h2>
-  <p>{zh
-    ? '将组件放在项目根目录，在界面中渲染 <Pulse />。Metro 会打包静态 JSON。手机端无需加载 WASM，也无需运行 SVG 编译器。'
-    : 'Save this component at the root and render <Pulse /> in a screen. Metro bundles the static JSON. The mobile runtime needs neither WebAssembly nor the SVG compiler.'}</p>
-  <p>{zh
-    ? '从 0.1.x 升级时，请重新生成并替换旧 JSON。保留字段顺序，确保 Android 先读取形状类型，再读取路径。'
-    : 'Upgrading from 0.1.x? Regenerate older JSON assets. Keep the field order so Android reads the shape type before the path.'}
-    {' '}<a href={repo + '/blob/main/docs/mobile-playback.md'}>{zh ? '查看原生播放验证' : 'Native playback results'}</a>
-  </p>
+  <p>{copy.compileNote}</p>
+  <p>{copy.diagBefore}<code>compileWithDiagnostics(svg, fps)</code>{copy.diagAfter}</p>
+  <h2 id="play">{copy.step3Title}</h2>
+  <p>{copy.step3Body}</p>
+  <p>{copy.upgradeBody} <a href={repo + '/blob/main/docs/mobile-playback.md'}>{copy.nativeResultsLink}</a></p>
   <h3>Pulse.tsx</h3>
   <Code code={component.trim()} lang="tsx" theme="github-light"/>
-  <h2 id="verify">{zh ? '4. 验证一次完整循环' : '4. Check one complete loop'}</h2>
-  <p>{zh
-    ? '第 0 帧的缩放为 70%，透明度为 40%。第 39 帧达到峰值，完整往返用时 1.3 秒，共 78 帧。将 650ms 改为 900ms 并重新编译，预期变成 108 帧。请在目标设备检查循环衔接。'
-    : 'Start at 70% scale and 40% opacity. The dot peaks at frame 39. Both directions take 1.3 seconds, or 78 frames. Change 650ms to 900ms and rebuild for a 108-frame cycle. Check the loop seam on your target devices.'}</p>
-  <p>{zh
-    ? '适合加载图标、透明度变化和描边动画。文字、引用元素等可能被跳过。渐变、滤镜、SMIL 与路径变形超出支持范围。'
-    : 'This workflow fits loading icons, fades and stroke reveals. Text and references can disappear. Gradients, filters, SMIL and path morphs are outside the supported subset.'}</p>
+  <h2 id="verify">{copy.step4Title}</h2>
+  <p>{copy.step4Body}</p>
+  <p>{copy.subsetNote}</p>
   <div class="files">
-    <a href={examples}>{zh ? '更多动画示例' : 'More animation examples'} →</a>
-    <a href={example}>{zh ? '示例代码' : 'Example files'} ↗</a>
-    <a href={features}>{zh ? '支持矩阵' : 'Supported SVG and CSS'} ↗</a>
-    <a href={skill}>{zh ? 'Agent 技能' : 'Agent skill'} ↗</a>
+    <a href={examples}>{copy.moreExamples} →</a>
+    <a href={example}>{copy.exampleFiles} ↗</a>
+    <a href={features}>{copy.supportMatrix} ↗</a>
+    <a href={skill}>{copy.agentSkill} ↗</a>
   </div>
 </article>

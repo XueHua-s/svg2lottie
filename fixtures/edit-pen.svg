@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Edit pen drawing signature">
+  <style>
+    .line { animation: draw 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .pen { animation: glide 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards }
+    .dot { opacity: 0; transform-origin: 92px 96px; animation: pop 250ms ease-out 650ms forwards }
+    @keyframes draw {
+      to { stroke-dashoffset: 0 }
+    }
+    @keyframes glide {
+      from { transform: translateX(0px) }
+      to { transform: translateX(58px) }
+    }
+    @keyframes pop {
+      0% { transform: scale(0.2); opacity: 0 }
+      70% { transform: scale(1.25); opacity: 1 }
+      100% { transform: scale(1); opacity: 1 }
+    }
+  </style>
+  <path d="M20 96 H108" fill="none" stroke="#cbd5e1" stroke-width="7" stroke-linecap="round"/>
+  <path class="line" d="M20 96 H78" fill="none" stroke="#2563eb" stroke-width="7" stroke-linecap="round"
+    stroke-dasharray="62 62" stroke-dashoffset="62"/>
+  <circle class="dot" cx="92" cy="96" r="4.5" fill="#10b981"/>
+  <g class="pen">
+    <path d="M20 92 L22 74 L35 83 Z" fill="#fde68a"/>
+    <path d="M20 92 L21 83 L27.5 87.5 Z" fill="#1e293b"/>
+    <path d="M22 74 L43 40 L56 49 L35 83 Z" fill="#2563eb"/>
+    <path d="M26 77 L47 43 L51 46 L30 80 Z" fill="#60a5fa"/>
+    <path d="M43 40 L47 34 L60 43 L56 49 Z" fill="#cbd5e1"/>
+    <path d="M47 34 L50 29 Q54 24 60 28 L61 29 Q66 33 63 39 L60 43 Z" fill="#f43f5e"/>
+  </g>
+</svg>

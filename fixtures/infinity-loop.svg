@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" aria-label="Stadium pill track loader">
+  <style>
+    .runner { animation: travel 1.5s linear infinite }
+    .tail { animation-delay: -750ms }
+    @keyframes travel {
+      from { stroke-dashoffset: 0 }
+      to { stroke-dashoffset: -226.230077 }
+    }
+  </style>
+  <path d="M42 42 H86 A22 22 0 0 1 86 86 H42 A22 22 0 0 1 42 42 Z"
+    fill="#6366f1" fill-opacity="0.08" stroke="#94a3b8" stroke-opacity="0.35" stroke-width="11"/>
+  <path class="runner" d="M42 42 H86 A22 22 0 0 1 86 86 H42 A22 22 0 0 1 42 42 Z"
+    fill="none" stroke="#4f46e5" stroke-width="11" stroke-linecap="round" stroke-dasharray="72 154.230077"/>
+  <path class="runner tail" d="M42 42 H86 A22 22 0 0 1 86 86 H42 A22 22 0 0 1 42 42 Z"
+    fill="none" stroke="#06b6d4" stroke-width="11" stroke-linecap="round" stroke-dasharray="28 198.230077"/>
+</svg>

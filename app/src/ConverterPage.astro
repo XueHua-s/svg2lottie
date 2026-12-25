@@ -1,8 +1,9 @@
 ---
 import Converter from './Converter';
+import { getCopy, pagePath, type Lang } from './i18n';
 import LandingSeo from './LandingSeo.astro';
 import Layout from './Layout.astro';
-import { features, npm, pages, type Lang } from './site';
+import { features, npm } from './site';
 import './styles/workspace.css';
 
 interface Props {
@@ -10,33 +11,34 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const zh = lang === 'zh';
-const [, mobile, collection] = pages;
+const { converterPage: copy, converter: widgetCopy } = getCopy(lang);
+const galleryPath = pagePath('gallery', lang);
+const guidePath = pagePath('guide', lang);
 ---
 <Layout kind="converter" lang={lang}>
   <section class="intro">
-    <h1>SVG <svg width="52" height="40" viewBox="0 0 52 40" fill="none" aria-hidden="true"><path d="M5 20H45M30 5L45 20L30 35" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sr">{zh ? '转' : 'to'}</span> Lottie</h1>
-    <p>{zh ? '用 Rust + WebAssembly 在本地将 SVG 与 CSS @keyframes 编译为确定性 Lottie JSON，专为 AI 编程助手与跨端应用打造。' : 'Compile animated SVG and CSS @keyframes into deterministic Lottie JSON locally with Rust + WebAssembly.'}</p>
+    <h1>SVG <svg width="52" height="40" viewBox="0 0 52 40" fill="none" aria-hidden="true"><path d="M5 20H45M30 5L45 20L30 35" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg><span class="sr">{copy.toWord}</span> Lottie</h1>
+    <p>{copy.introLead}</p>
   </section>
-  <Converter zh={zh} galleryUrl={collection[lang].path} client:load />
-  <noscript>{zh ? '请启用 JavaScript 运行本地转换器。' : 'Enable JavaScript to run the local converter.'}</noscript>
+  <Converter lang={lang} copy={widgetCopy} galleryUrl={galleryPath} client:load />
+  <noscript>{copy.noscript}</noscript>
   <section class="support">
     <div>
-      <h2>{zh ? '支持哪些动画？' : 'What converts?'}</h2>
-      <p>{zh ? '支持路径、基础形状、纯色、变换、透明度和部分描边动画。文本请先转曲，展开 use 引用。渐变、滤镜、SMIL 和路径变形暂不支持。' : 'Use paths, basic shapes, solid colors and CSS keyframes for transforms, opacity and stroke offsets. Outline text and expand use references. Gradients, filters, SMIL and path morphing are unsupported.'}</p>
-      <a href={features}>{zh ? '查看完整支持矩阵' : 'See the support matrix'} ↗</a>
+      <h2>{copy.whatConvertsTitle}</h2>
+      <p>{copy.whatConvertsBody}</p>
+      <a href={features}>{copy.whatConvertsLink} ↗</a>
     </div>
     <div>
-      <h2>{zh ? '在项目中使用' : 'Use in your project'}</h2>
+      <h2>{copy.useInProjectTitle}</h2>
       <code>npm install svg2lottie</code>
-      <p>{zh ? 'svg2lottie 提供零依赖 CLI（npx svg2lottie），并与 Node.js 22+ 及 Vite 共用同一套 WebAssembly 编译器和 TypeScript 类型。' : 'svg2lottie ships a zero-dependency CLI (npx svg2lottie) alongside the shared Node.js 22+ and Vite WebAssembly compiler and TypeScript types.'}</p>
-      <a href={npm}>{zh ? '查看 npm 示例' : 'View npm examples'} ↗</a>
+      <p>{copy.useInProjectBody}</p>
+      <a href={npm}>{copy.useInProjectLink} ↗</a>
     </div>
     <div>
-      <h2>{zh ? '用 AI 制作移动端动画' : 'Author app animations with AI'}</h2>
-      <p>{zh ? '和编程助手一起编辑 SVG 和 CSS 关键帧，在构建时生成 JSON，再交给手机端的 Lottie 播放器。' : 'Edit SVG and CSS keyframes with a coding agent. Generate JSON at build time and play it with lottie-react-native.'}</p>
-      <a href={mobile[lang].path}>{zh ? 'React Native 与 Expo 动画教程' : 'React Native and Expo guide'} →</a>
+      <h2>{copy.authorTitle}</h2>
+      <p>{copy.authorBody}</p>
+      <a href={guidePath}>{copy.authorLink} →</a>
     </div>
   </section>
-  <LandingSeo zh={zh}/>
+  <LandingSeo lang={lang}/>
 </Layout>

@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ## [Unreleased]
 
+### Added
+- Expand the public website (`app/`) to 8 languages (`en`, `zh`, `ja`, `ko`, `es`, `fr`, `de`, `pt`) with localized converter, examples gallery, and React Native & Expo guide routes, an accessible language switcher menu, localized skipped-element warning diagnostics, and updated `hreflang` / sitemap / structured data / `catalog.json` entries.
+- Add 90 new MIT-licensed animated SVG + CSS fixtures across four balanced categories (25 loaders, 25 icons, 25 interactions, and 25 status indicators), expanding the animation gallery to 100 categorized examples with 8-language names, summaries, and AI editing prompts.
+- Add instant search, category filter pills (`loaders`, `icons`, `interactions`, `status`), and a light/dark canvas backdrop toggle to the animation gallery.
+
+### Changed
+- Update both root READMEs (`README.md` and `README.zh-CN.md`) with direct links to the 100-example gallery (including `https://svg2lottie.pages.dev/zh/examples/` in `README.md`) and the 8-language website routes.
+
 ### Fixed
 - Preserve SVG `fill-rule` (`nonzero` and `evenodd`) in Lottie fills, including CSS cascade and group inheritance, instead of always emitting non-zero.
 
