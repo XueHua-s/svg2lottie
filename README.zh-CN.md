@@ -8,9 +8,9 @@
 
 <p>告别手写或让大模型硬编易错的原始 Lottie JSON。用清晰可读的 SVG + CSS 维护加载图标、勾选动效与微交互，几秒内改好时长并本地重新编译。</p>
 
-<p><strong><a href="https://svg2lottie.pages.dev/zh/">在线转换</a></strong> · <a href="https://www.npmjs.com/package/svg2lottie">npm 包</a> · <a href="https://svg2lottie.pages.dev/zh/react-native/">React Native 与 Expo</a> · <a href="./skills/svg-to-lottie/SKILL.md">Agent 技能</a> · <a href="./docs/supported-matrix.md">功能支持矩阵</a> · <a href="https://github.com/XueHua-s/svg2lottie/discussions">社区讨论</a></p>
+<p><strong><a href="https://svg2lottie.pages.dev/zh/">在线转换</a></strong> · <a href="https://svg2lottie.pages.dev/zh/examples/">动画示例库</a> · <a href="https://www.npmjs.com/package/svg2lottie">npm 包</a> · <a href="https://svg2lottie.pages.dev/zh/react-native/">React Native 与 Expo</a> · <a href="./skills/svg-to-lottie/SKILL.md">Agent 技能</a> · <a href="./docs/supported-matrix.md">功能支持矩阵</a> · <a href="https://github.com/XueHua-s/svg2lottie/discussions">社区讨论</a></p>
 
-<p><a href="./README.md">English</a> · <a href="./README.zh-CN.md">简体中文</a></p>
+<p><a href="./README.md">English</a> · <a href="./README.zh-CN.md">简体中文</a> · 官网多语言：<a href="https://svg2lottie.pages.dev/">EN</a> · <a href="https://svg2lottie.pages.dev/zh/">中文</a> · <a href="https://svg2lottie.pages.dev/ja/">日本語</a> · <a href="https://svg2lottie.pages.dev/ko/">한국어</a> · <a href="https://svg2lottie.pages.dev/es/">Español</a> · <a href="https://svg2lottie.pages.dev/fr/">Français</a> · <a href="https://svg2lottie.pages.dev/de/">Deutsch</a> · <a href="https://svg2lottie.pages.dev/pt/">Português</a></p>
 
 [![npm 版本](https://img.shields.io/npm/v/svg2lottie?style=flat-square&logo=npm)](https://www.npmjs.com/package/svg2lottie)
 [![许可证：MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
@@ -40,8 +40,8 @@
 
 | 目标 | 从这里开始 |
 | --- | --- |
-| 在线把 SVG + CSS 动画转成 Lottie | [在线转换器](https://svg2lottie.pages.dev/zh/)，支持时间轴拖动、遗漏诊断与 JSON 下载 |
-| 从应用交互或动态图标开始创作 | [十套可编辑动画](https://svg2lottie.pages.dev/zh/examples/)，附带可复制的中英文 AI 提示词 |
+| 在线把 SVG + CSS 动画转成 Lottie | [在线转换器](https://svg2lottie.pages.dev/zh/)，官网支持 8 种语言（English、简体中文、日本語、한국어、Español、Français、Deutsch、Português），提供时间轴拖动、遗漏诊断与 JSON 下载 |
+| 从应用交互或动态图标开始创作 | [100 套可编辑动画](https://svg2lottie.pages.dev/zh/examples/)（[English Examples](https://svg2lottie.pages.dev/examples/)），支持即时搜索、分类/深浅画布筛选与 8 语言可复制 AI 提示词 |
 | 给 React Native 或 Expo 项目生成动画资源 | [Node.js 构建脚本与 LottieView 组件](examples/react-native/)（`lottie-react-native`） |
 | 核对 Android / iOS 播放与 0.2.0 迁移 | [原生播放验证矩阵](docs/mobile-playback.md)（`lottie-android`、`lottie-ios`） |
 | 让 Claude、Codex、Cursor 复用这套流程 | [Agent 技能](skills/svg-to-lottie/SKILL.md)与[纯文本 API、对比和 FAQ](https://svg2lottie.pages.dev/llms-full.txt) |
@@ -51,7 +51,7 @@
 
 ## 动画库
 
-从[支付成功](https://svg2lottie.pages.dev/zh/#payment)、[正在输入](https://svg2lottie.pages.dev/zh/#typing)、[连接已恢复](https://svg2lottie.pages.dev/zh/#reconnect)或[音频波形](https://svg2lottie.pages.dev/zh/#equalizer)开始。每套示例都提供可编辑的 SVG 和 CSS 源码，以及 60 FPS 的 Lottie JSON 下载。可以[查看全部源文件](examples/)，也可以让工具读取 [JSON 目录](https://svg2lottie.pages.dev/examples/catalog.json)，获取播放方式、帧数、尺寸和中英文修改提示词。
+在[中文动画示例库](https://svg2lottie.pages.dev/zh/examples/)（或 [English Examples](https://svg2lottie.pages.dev/examples/)）中浏览 **100 套可编辑 SVG 与 Lottie 动画**，涵盖加载器、动态图标、微交互与状态指示四大分类（每类 25 套），支持即时搜索、分类与播放方式筛选，以及深浅画布背景切换。可直接试玩[双轨加载](https://svg2lottie.pages.dev/zh/#orbit)、[AI 星光](https://svg2lottie.pages.dev/zh/#sparkles)、[支付成功](https://svg2lottie.pages.dev/zh/#payment)、[正在输入](https://svg2lottie.pages.dev/zh/#typing)、[连接已恢复](https://svg2lottie.pages.dev/zh/#reconnect)、[安全上锁](https://svg2lottie.pages.dev/zh/#lock)或[音频波形](https://svg2lottie.pages.dev/zh/#equalizer)。每套示例都提供可编辑的 SVG 和 CSS 源码，以及 60 FPS 的 Lottie JSON 下载。可以[查看全部源文件](examples/)，也可以让工具读取 [JSON 目录](https://svg2lottie.pages.dev/examples/catalog.json)，获取分类、播放方式、帧数、尺寸与 8 种语言的 AI 修改提示词。
 
 ## 用 AI 为 React Native 和 Expo 制作动画
 

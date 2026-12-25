@@ -8,9 +8,9 @@
 
 <p>Stop hand-editing or letting LLMs hallucinate raw Lottie JSON. Keep spinners, checkmarks, and micro-interactions in readable SVG + CSS, tweak timing in seconds, and compile locally.</p>
 
-<p><strong><a href="https://svg2lottie.pages.dev/">Try the live converter</a></strong> · <a href="https://www.npmjs.com/package/svg2lottie">npm package</a> · <a href="https://svg2lottie.pages.dev/react-native/">React Native &amp; Expo</a> · <a href="./skills/svg-to-lottie/SKILL.md">Agent skill</a> · <a href="./docs/supported-matrix.md">Supported features</a> · <a href="https://github.com/XueHua-s/svg2lottie/discussions">Discussions</a></p>
+<p><strong><a href="https://svg2lottie.pages.dev/">Try the live converter</a></strong> · <a href="https://svg2lottie.pages.dev/examples/">Examples</a> (<a href="https://svg2lottie.pages.dev/zh/examples/">中文动画示例库</a>) · <a href="https://www.npmjs.com/package/svg2lottie">npm package</a> · <a href="https://svg2lottie.pages.dev/react-native/">React Native &amp; Expo</a> · <a href="./skills/svg-to-lottie/SKILL.md">Agent skill</a> · <a href="./docs/supported-matrix.md">Supported features</a> · <a href="https://github.com/XueHua-s/svg2lottie/discussions">Discussions</a></p>
 
-<p><a href="./README.zh-CN.md">简体中文</a> · <a href="./README.md">English</a></p>
+<p><a href="./README.zh-CN.md">简体中文</a> · <a href="./README.md">English</a> · Website: <a href="https://svg2lottie.pages.dev/">EN</a> · <a href="https://svg2lottie.pages.dev/zh/">中文</a> · <a href="https://svg2lottie.pages.dev/ja/">日本語</a> · <a href="https://svg2lottie.pages.dev/ko/">한국어</a> · <a href="https://svg2lottie.pages.dev/es/">Español</a> · <a href="https://svg2lottie.pages.dev/fr/">Français</a> · <a href="https://svg2lottie.pages.dev/de/">Deutsch</a> · <a href="https://svg2lottie.pages.dev/pt/">Português</a></p>
 
 [![npm version](https://img.shields.io/npm/v/svg2lottie?style=flat-square&logo=npm)](https://www.npmjs.com/package/svg2lottie)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg?style=flat-square)](LICENSE)
@@ -40,8 +40,8 @@
 
 | Goal | Where to start |
 | --- | --- |
-| Convert SVG + CSS animation to Lottie online | [Live browser converter](https://svg2lottie.pages.dev/) with timeline scrubbing, diagnostics, and JSON download |
-| Start from an animated icon or app interaction | [Ten editable SVG and Lottie examples](https://svg2lottie.pages.dev/examples/) with copyable AI prompts |
+| Convert SVG + CSS animation to Lottie online | [Live browser converter](https://svg2lottie.pages.dev/) in 8 languages (English, 简体中文, 日本語, 한국어, Español, Français, Deutsch, Português) with timeline scrubbing, diagnostics, and JSON download |
+| Start from an animated icon or app interaction | [100 editable SVG and Lottie examples](https://svg2lottie.pages.dev/examples/) ([中文动画示例库](https://svg2lottie.pages.dev/zh/examples/)) with instant search, category & backdrop filters, and copyable AI prompts |
 | Build an asset for React Native or Expo | [Node.js build script and LottieView component](examples/react-native/) (`lottie-react-native`) |
 | Check Android & iOS playback and 0.2.0 migration | [Native playback matrix](docs/mobile-playback.md) (`lottie-android`, `lottie-ios`) |
 | Give Claude, Codex, or Cursor this workflow | [Agent skill](skills/svg-to-lottie/SKILL.md) and [plain-text API, comparison & FAQ](https://svg2lottie.pages.dev/llms-full.txt) |
@@ -51,7 +51,7 @@ Supported inputs include `<path>`, basic shapes, solid colors, transforms, opaci
 
 ## Animation gallery
 
-Try a [payment confirmation](https://svg2lottie.pages.dev/#payment), [typing indicator](https://svg2lottie.pages.dev/#typing), [connection restored](https://svg2lottie.pages.dev/#reconnect), or [audio waveform](https://svg2lottie.pages.dev/#equalizer). Each example pairs editable SVG and CSS with a 60 fps Lottie JSON download. [Browse the source files](examples/) or read the [JSON catalog](https://svg2lottie.pages.dev/examples/catalog.json) for playback mode, timing, dimensions, and bilingual editing prompts.
+Explore **100 editable SVG and Lottie examples** across four balanced categories (25 loaders, 25 animated icons, 25 micro-interactions, and 25 status indicators) in the [English animation gallery](https://svg2lottie.pages.dev/examples/) or the [中文动画示例库](https://svg2lottie.pages.dev/zh/examples/) — with instant search, category and playback filters, and a light/dark preview canvas toggle. Try an [orbital loader](https://svg2lottie.pages.dev/#orbit), [AI sparkles](https://svg2lottie.pages.dev/#sparkles), [payment confirmation](https://svg2lottie.pages.dev/#payment), [typing indicator](https://svg2lottie.pages.dev/#typing), [connection restored](https://svg2lottie.pages.dev/#reconnect), [security lock](https://svg2lottie.pages.dev/#lock), or [audio waveform](https://svg2lottie.pages.dev/#equalizer). Each example pairs editable SVG and CSS with a 60 fps Lottie JSON download. [Browse the source files](examples/) or read the [JSON catalog](https://svg2lottie.pages.dev/examples/catalog.json) for categories, playback mode, timing, dimensions, and 8-language editing prompts.
 
 ## React Native and Expo with AI-assisted animation
 
