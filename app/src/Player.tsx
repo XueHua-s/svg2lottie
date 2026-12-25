@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Moon, Sun, Pause, Play, RotateCcw } from 'lucide-react';
 import type { AnimationItem } from 'lottie-web';
+import type { ConverterCopy } from './i18n';
 
 interface Props {
-  zh: boolean;
+  copy: ConverterCopy['player'];
   json: string;
   frames: number;
   fps: number;
@@ -23,7 +24,7 @@ function updateReadout(
 }
 
 /** Only pass the compiler's JSON to the player. The source stays in the editor. */
-export function Player({ zh, json, frames, fps, onReady, onFailure }: Props) {
+export function Player({ copy, json, frames, fps, onReady, onFailure }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const item = useRef<AnimationItem | null>(null);
   const range = useRef<HTMLInputElement>(null);
@@ -96,17 +97,17 @@ export function Player({ zh, json, frames, fps, onReady, onFailure }: Props) {
   }
   return <>
     <div className={'stage' + (dark ? ' dark' : '')}>
-      <div className="art" ref={host} role="img" aria-label={zh ? '生成的 Lottie 动画' : 'Rendered Lottie animation'} />
-      <button className="square shade" aria-label={zh ? '切换预览背景' : 'Toggle background'}
+      <div className="art" ref={host} role="img" aria-label={copy.artLabel} />
+      <button className="square shade" aria-label={copy.toggleBg}
         aria-pressed={dark} onClick={() => setDark(!dark)}>{dark ? <Sun/> : <Moon/>}</button>
     </div>
     <div className="transport">
       <button className="circle" onClick={toggle} disabled={frames <= 1}
-        aria-label={playing ? (zh ? '暂停' : 'Pause') : (zh ? '播放' : 'Play')}>
+        aria-label={playing ? copy.pause : copy.play}>
         {playing ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}
       </button>
-      <button className="square" onClick={() => pauseAt(0)} aria-label={zh ? '回到首帧' : 'Go to first frame'}><RotateCcw/></button>
-      <input ref={range} type="range" aria-label={zh ? '帧' : 'Frame'} min={0} max={maxFrame} defaultValue={0}
+      <button className="square" onClick={() => pauseAt(0)} aria-label={copy.firstFrame}><RotateCcw/></button>
+      <input ref={range} type="range" aria-label={copy.frameSlider} min={0} max={maxFrame} defaultValue={0}
         disabled={frames <= 1} onChange={event => pauseAt(event.currentTarget.valueAsNumber)}/>
       <span ref={clock}>0.00 / {totalLabel}</span>
     </div>

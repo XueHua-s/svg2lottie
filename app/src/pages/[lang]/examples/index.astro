@@ -1,0 +1,16 @@
+---
+import Layout from '../../../Layout.astro';
+import Gallery from '../../../gallery/Gallery.astro';
+import { gallery } from '../../../gallery/build';
+import { NON_EN_LANGS, type NonEnLang } from '../../../i18n';
+
+export function getStaticPaths() {
+  return NON_EN_LANGS.map(lang => ({ params: { lang } }));
+}
+
+const { lang } = Astro.params as { lang: NonEnLang };
+const items = (await gallery).map(({ info }) => info);
+---
+<Layout kind="gallery" lang={lang} galleryItems={items}>
+  <Gallery lang={lang}/>
+</Layout>

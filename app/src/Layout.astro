@@ -1,10 +1,8 @@
 ---
 import fontUrl from '@fontsource-variable/plus-jakarta-sans/files/plus-jakarta-sans-latin-wght-normal.woff2?url';
+import { getCopy, hreflangLinks, LANGS, LOCALE_META, pagePath, type Lang, type PageKind } from './i18n';
 import { buildPageSchemas, type SchemaInput } from './schema';
-import {
-  features, getPage, npm, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, pages, repo,
-  type Lang, type PageKind,
-} from './site';
+import { features, getPage, npm, OG_IMAGE_HEIGHT, OG_IMAGE_WIDTH, repo } from './site';
 import './styles/site.css';
 
 interface Props {
@@ -14,15 +12,18 @@ interface Props {
 }
 
 const { kind, lang, galleryItems } = Astro.props;
-const zh = lang === 'zh';
+const meta = LOCALE_META[lang];
+const { chrome } = getCopy(lang);
 const page = getPage(kind);
 const { title, description, path, image, ogImageAlt } = page[lang];
-const [converter, mobile, collection] = pages;
 const home = Astro.site!;
 const url = new URL(path, home);
-const enUrl = new URL(page.en.path, home);
-const zhUrl = new URL(page.zh.path, home);
 const preview = new URL(image, home);
+const alternates = hreflangLinks(kind, home);
+const alternateOgLocales = LANGS.filter(code => code !== lang).map(code => LOCALE_META[code].ogLocale);
+const converterPath = pagePath('converter', lang);
+const galleryPath = pagePath('gallery', lang);
+const guidePath = pagePath('guide', lang);
 const schemas = buildPageSchemas({
   kind,
   lang,
@@ -33,12 +34,9 @@ const schemas = buildPageSchemas({
   imageAlt: ogImageAlt,
   galleryItems,
 });
-const articleTags = zh
-  ? ['SVG 动画', 'CSS 关键帧', 'Lottie JSON', 'React Native', 'Expo']
-  : ['SVG animation', 'CSS keyframes', 'Lottie JSON', 'React Native', 'Expo'];
 ---
 <!doctype html>
-<html lang={zh ? 'zh-CN' : 'en'}>
+<html lang={meta.htmlLang}>
   <head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
@@ -47,8 +45,8 @@ const articleTags = zh
     <meta name="theme-color" content="#faf9ff"/>
     <meta property="og:type" content={kind === 'guide' ? 'article' : 'website'}/>
     <meta property="og:site_name" content="svg2lottie"/>
-    <meta property="og:locale" content={zh ? 'zh_CN' : 'en_US'}/>
-    <meta property="og:locale:alternate" content={zh ? 'en_US' : 'zh_CN'}/>
+    <meta property="og:locale" content={meta.ogLocale}/>
+    {alternateOgLocales.map(locale => <meta property="og:locale:alternate" content={locale}/>)}
     <meta property="og:title" content={title}/>
     <meta property="og:description" content={description}/>
     <meta property="og:url" content={url}/>
@@ -57,19 +55,16 @@ const articleTags = zh
     <meta property="og:image:width" content={String(OG_IMAGE_WIDTH)}/>
     <meta property="og:image:height" content={String(OG_IMAGE_HEIGHT)}/>
     <meta property="og:image:alt" content={ogImageAlt}/>
-    {kind === 'guide' && articleTags.map(tag => <meta property="article:tag" content={tag}/>)}
+    {kind === 'guide' && chrome.articleTags.map(tag => <meta property="article:tag" content={tag}/>)}
     <meta name="twitter:card" content="summary_large_image"/>
     <meta name="twitter:title" content={title}/>
     <meta name="twitter:description" content={description}/>
     <meta name="twitter:image" content={preview}/>
     <meta name="twitter:image:alt" content={ogImageAlt}/>
     <link rel="canonical" href={url}/>
-    <link rel="alternate" hreflang="en" href={enUrl}/>
-    <link rel="alternate" hreflang="zh-CN" href={zhUrl}/>
-    <link rel="alternate" hreflang="zh-Hans" href={zhUrl}/>
-    <link rel="alternate" hreflang="x-default" href={enUrl}/>
+    {alternates.map(({ hreflang, href }) => <link rel="alternate" hreflang={hreflang} href={href}/>)}
     <link rel="describedby" href="/llms.txt" type="text/plain"/>
-    <link rel="alternate" type="text/plain" href="/llms-full.txt" title={zh ? '完整纯文本文档' : 'Full plain-text documentation'}/>
+    <link rel="alternate" type="text/plain" href="/llms-full.txt" title={chrome.fullDocsTitle}/>
     <link rel="preload" href={fontUrl} as="font" type="font/woff2" crossorigin/>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg"/>
     <link rel="icon" href="/favicon.ico" sizes="48x48"/>
@@ -79,26 +74,50 @@ const articleTags = zh
   </head>
   <body>
     <header>
-      <nav aria-label={zh ? '主导航' : 'Primary'}>
-        <a class="brand" href={converter[lang].path}>
+      <nav aria-label={chrome.navLabel}>
+        <a class="brand" href={converterPath}>
           <img src="/favicon.svg" alt="" width="34" height="34"/>svg2lottie
         </a>
         <div class="nav-links">
-          <a href={converter[lang].path} aria-current={kind === 'converter' ? 'page' : undefined}>
-            {zh ? '在线转换' : 'Converter'}
+          <a href={converterPath} aria-current={kind === 'converter' ? 'page' : undefined}>
+            {chrome.converter}
           </a>
-          <a href={collection[lang].path} aria-current={kind === 'gallery' ? 'page' : undefined}>
-            {zh ? '动画库' : 'Gallery'}
+          <a href={galleryPath} aria-current={kind === 'gallery' ? 'page' : undefined}>
+            {chrome.gallery}
           </a>
-          <a href={mobile[lang].path} aria-current={kind === 'guide' ? 'page' : undefined}>
+          <a href={guidePath} aria-current={kind === 'guide' ? 'page' : undefined}>
             React Native
           </a>
         </div>
-        <a href={features} class="docs">{zh ? '支持范围' : 'Supported SVG'}</a>
+        <a href={features} class="docs">{chrome.supportedSvg}</a>
         <a href={npm} class="docs">npm</a>
-        <a href={page[zh ? 'en' : 'zh'].path} lang={zh ? 'en' : 'zh-CN'} hreflang={zh ? 'en' : 'zh-CN'}>
-          {zh ? 'English' : '简体中文'}
-        </a>
+        <details class="lang-menu">
+          <summary aria-label={chrome.languageLabel}>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+            </svg>
+            <span class="lang-current">{meta.label}</span>
+            <svg class="lang-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m6 9 6 6 6-6"/>
+            </svg>
+          </summary>
+          <div class="lang-list">
+            {LANGS.map(code => {
+              const item = LOCALE_META[code];
+              return (
+                <a
+                  href={pagePath(kind, code)}
+                  lang={item.htmlLang}
+                  hreflang={item.htmlLang}
+                  aria-current={code === lang ? 'true' : undefined}
+                >
+                  <span>{item.label}</span>
+                  <span class="lang-code" aria-hidden="true">{code.toUpperCase()}</span>
+                </a>
+              );
+            })}
+          </div>
+        </details>
         <a class="github" href={repo}>
           <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" fill="none" aria-hidden="true">
             <path d="m12 2 3.1 6.5 7.3 1-5.2 5.1 1.2 7.2-6.4-3.4-6.4 3.4 1.2-7.2-5.2-5.1 7.3-1z"/>
@@ -112,12 +131,27 @@ const articleTags = zh
     </main>
     <footer>
       <span>svg2lottie · MIT</span>
-      <a href={converter[lang].path}>{zh ? '在线转换' : 'Converter'}</a>
-      <a href={collection[lang].path}>{zh ? '动画库' : 'Gallery'}</a>
-      <a href={mobile[lang].path}>React Native</a>
+      <a href={converterPath}>{chrome.converter}</a>
+      <a href={galleryPath}>{chrome.gallery}</a>
+      <a href={guidePath}>React Native</a>
       <a href="/llms.txt">llms.txt</a>
-      <a href={repo + '/issues'}>{zh ? '反馈问题' : 'Report an issue'} ↗</a>
-      <a href="/notices.txt">{zh ? '开源许可' : 'Licenses'}</a>
+      <a href={repo + '/issues'}>{chrome.reportIssue} ↗</a>
+      <a href="/notices.txt">{chrome.licenses}</a>
     </footer>
   </body>
 </html>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('.lang-menu');
+  if (menu) {
+    document.addEventListener('click', event => {
+      if (menu.open && event.target instanceof Node && !menu.contains(event.target)) menu.open = false;
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && menu.open) {
+        menu.open = false;
+        menu.querySelector('summary')?.focus();
+      }
+    });
+  }
+</script>

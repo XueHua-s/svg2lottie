@@ -6,5 +6,5 @@ import { gallery } from '../../gallery/build';
 const items = (await gallery).map(({ info }) => info);
 ---
 <Layout kind="gallery" lang="en" galleryItems={items}>
-  <Gallery zh={false} home="/" mobile="/react-native/"/>
+  <Gallery lang="en"/>
 </Layout>

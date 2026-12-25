@@ -1,14 +1,14 @@
 ---
-import { landingContent } from './landing-content';
+import { getLandingCopy, type Lang } from './i18n';
 import { features, skill } from './site';
 import './styles/landing.css';
 
 interface Props {
-  zh: boolean;
+  lang: Lang;
 }
 
-const { zh } = Astro.props;
-const copy = landingContent[zh ? 'zh' : 'en'];
+const { lang } = Astro.props;
+const copy = getLandingCopy(lang);
 ---
 <div class="landing-seo">
   <section class="seo-block" id="why-svg-css">
@@ -49,10 +49,10 @@ const copy = landingContent[zh ? 'zh' : 'en'];
     <div class="skill-bar">
       <strong>{copy.skillLabel}</strong>
       <code>npx skills add XueHua-s/svg2lottie --skill svg-to-lottie</code>
-      <a href={skill}>{zh ? '查看 SKILL.md' : 'Read SKILL.md'} ↗</a>
+      <a href={skill}>{copy.readSkill} ↗</a>
       <a href="/llms.txt">llms.txt →</a>
       <a href="/llms-full.txt">llms-full.txt →</a>
-      <a href={features}>{zh ? '完整支持矩阵' : 'Support matrix'} ↗</a>
+      <a href={features}>{copy.supportMatrix} ↗</a>
     </div>
   </section>
 

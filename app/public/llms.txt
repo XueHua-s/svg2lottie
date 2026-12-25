@@ -22,8 +22,8 @@ Non-goals and hard limits: outputs compact Lottie v5 JSON only (no `.lottie`/Dot
 
 ## Animation examples
 
-- [Machine-readable catalog](https://svg2lottie.pages.dev/examples/catalog.json): JSON index of all 10 examples with provenance, `.svg`/`.json`/editor URLs, dimensions, frame counts, duration, features, and EN/ZH editing prompts.
-- [Editable SVG, matching Lottie JSON and AI prompts](https://svg2lottie.pages.dev/examples/): Interactive gallery of 10 MIT-licensed app animations with downloadable SVG + 60 fps Lottie JSON.
+- [Machine-readable catalog](https://svg2lottie.pages.dev/examples/catalog.json): JSON index of all 100 examples across 4 categories (`loaders`, `icons`, `interactions`, `status`) with provenance, `.svg`/`.json`/localized editor URLs, dimensions, frame counts, duration, features, and 8-language AI prompts.
+- [Editable SVG, matching Lottie JSON and AI prompts](https://svg2lottie.pages.dev/examples/): Interactive gallery of 100 MIT-licensed app animations with instant search, category filtering, light/dark canvas preview, and downloadable SVG + 60 fps Lottie JSON.
 - [Connection restored, editable one-shot animation](https://svg2lottie.pages.dev/#reconnect): Opens `reconnect.svg` directly in the live browser converter.
 - [Editable pulse SVG with CSS](https://svg2lottie.pages.dev/examples/pulse.svg): Raw source fixture for the 64×64 pulsing indicator.
 - [Compiled 60 fps Lottie JSON](https://svg2lottie.pages.dev/examples/pulse.json): Matching 78-frame compiled Lottie v5 JSON output.
@@ -34,12 +34,15 @@ Non-goals and hard limits: outputs compact Lottie v5 JSON only (no `.lottie`/Dot
 - [Native playback matrix and Android migration](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/docs/mobile-playback.md): Expo Go Android 15 and iOS 26.2 simulator checks plus 0.1.x-to-0.2.0 `ty`-first key-order migration.
 - [Build script and React Native component](https://github.com/XueHua-s/svg2lottie/tree/main/examples/react-native): Runnable `build-pulse.mts` and `Pulse.tsx` reference implementation.
 
-## 中文文档与在线工具
+## Localized editions
 
-- [中文在线转换器](https://svg2lottie.pages.dev/zh/): 本地浏览器 Rust + WebAssembly 转换器，支持 CSS 关键帧预览、跳过元素诊断与零上传导出。
-- [中文动画示例与提示词](https://svg2lottie.pages.dev/zh/examples/): 10 款 MIT 许可应用动画的 SVG 源码、60 FPS Lottie JSON 与中文 AI 修改提示词。
-- [React Native 与 Expo 动画教程](https://svg2lottie.pages.dev/zh/react-native/): 面向 React Native / Expo 的构建期编译指南与 Android 0.2.0 升级说明。
-- [中文项目说明 (README.zh-CN.md)](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/README.zh-CN.md): Rust、WebAssembly、npm 包与移动端播放的完整中文文档。
+- 简体中文 (`zh-CN`): [中文在线转换器](https://svg2lottie.pages.dev/zh/) · [中文动画示例与提示词](https://svg2lottie.pages.dev/zh/examples/) · [React Native 与 Expo 动画教程](https://svg2lottie.pages.dev/zh/react-native/) · [中文项目说明 (README.zh-CN.md)](https://raw.githubusercontent.com/XueHua-s/svg2lottie/main/README.zh-CN.md)
+- 日本語 (`ja`): [オンライン変換ツール](https://svg2lottie.pages.dev/ja/) · [アニメーションギャラリー](https://svg2lottie.pages.dev/ja/examples/) · [React Native ガイド](https://svg2lottie.pages.dev/ja/react-native/)
+- 한국어 (`ko`): [온라인 변환기](https://svg2lottie.pages.dev/ko/) · [애니메이션 갤러리](https://svg2lottie.pages.dev/ko/examples/) · [React Native 가이드](https://svg2lottie.pages.dev/ko/react-native/)
+- Español (`es`): [Conversor online](https://svg2lottie.pages.dev/es/) · [Galería de ejemplos](https://svg2lottie.pages.dev/es/examples/) · [Guía React Native](https://svg2lottie.pages.dev/es/react-native/)
+- Français (`fr`): [Convertisseur en ligne](https://svg2lottie.pages.dev/fr/) · [Galerie d’exemples](https://svg2lottie.pages.dev/fr/examples/) · [Guide React Native](https://svg2lottie.pages.dev/fr/react-native/)
+- Deutsch (`de`): [Online-Konverter](https://svg2lottie.pages.dev/de/) · [Animationsgalerie](https://svg2lottie.pages.dev/de/examples/) · [React Native Leitfaden](https://svg2lottie.pages.dev/de/react-native/)
+- Português (`pt`): [Conversor online](https://svg2lottie.pages.dev/pt/) · [Galeria de exemplos](https://svg2lottie.pages.dev/pt/examples/) · [Guia React Native](https://svg2lottie.pages.dev/pt/react-native/)
 
 ## Optional
 
